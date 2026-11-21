@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronLeft, MapPin, Store, UserRound } from 'lucide-react'
+import { ChevronLeft, MapPin, QrCode, Store, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { QrShare } from '@/components/qr-share'
 import { VerifiedBadge } from '@/components/verified-badge'
 import { api, ApiError } from '@/lib/api'
 import { useT } from '@/lib/i18n'
@@ -19,6 +21,7 @@ export function ShopPublicPage() {
   const { slug = '' } = useParams()
   const [page, setPage] = useState(0)
   const shop = useQuery({ queryKey: ['shop', slug], queryFn: () => api.shop(slug), retry: false })
+  const [qrOpen, setQrOpen] = useState(false)
   const products = useQuery({
     queryKey: ['products', 'shop', slug, page],
     queryFn: () => api.products({ shop: slug, page, size: SIZE }),
@@ -73,7 +76,23 @@ export function ShopPublicPage() {
                 <span>{t('On Sodo Gebeya since {date}', { date: since })}</span>
               </p>
             </div>
+            {/* Customers can share a shop they like: its QR opens this page with all its products */}
+            <Button variant="outline" className="shrink-0 rounded-full" onClick={() => setQrOpen(true)}>
+              <QrCode className="size-4" /> {t('QR code')}
+            </Button>
           </div>
+          <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+              <DialogHeader><DialogTitle>{t('{name}: QR code', { name: s.name })}</DialogTitle></DialogHeader>
+              <QrShare
+                url={`${window.location.origin}/shops/${encodeURIComponent(s.slug ?? slug)}?ref=qr`}
+                title={s.name}
+                subtitle={t('Scan to see all our products')}
+                amharic="ሁሉንም ምርቶቻችንን ለማየት ስካን ያድርጉ"
+                fileName={s.slug ?? slug}
+              />
+            </DialogContent>
+          </Dialog>
           {s.description && <p className="max-w-3xl whitespace-pre-line px-5 pb-6 text-sm text-pretty sm:px-6">{s.description}</p>}
           {s.socials && (s.socials.instagram || s.socials.facebook || s.socials.telegram) && (
             <div className="space-y-2 px-5 pb-6 sm:px-6">

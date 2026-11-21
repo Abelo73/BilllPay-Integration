@@ -9,6 +9,7 @@ import { SellerShopPage } from './shop-settings'
 import { SellerPlanPage } from './plan'
 import { SellerProblemsPage } from '../problem'
 import { SellerVerifyPage } from './verify'
+import { SellerShopQrPage } from './shop-qr'
 
 const sellerRoutes: RouteObject[] = [
   {
@@ -23,6 +24,7 @@ const sellerRoutes: RouteObject[] = [
       { path: 'problems', element: <SellerProblemsPage /> },
       { path: 'plan', element: <SellerPlanPage /> },
       { path: 'shop', element: <SellerShopPage /> },
+      { path: 'qr', element: <SellerShopQrPage /> },
       { path: 'verify', element: <SellerVerifyPage /> },
     ],
   },

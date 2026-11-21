@@ -19,6 +19,7 @@ const TABS = [
   { to: '/seller/money', label: 'Money' },
   { to: '/seller/plan', label: 'Plan' },
   { to: '/seller/shop', label: 'Shop details' },
+  { to: '/seller/qr', label: 'Shop QR' },
   { to: '/seller/verify', label: 'Get verified' },
 ]
 
