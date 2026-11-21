@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Search, X } from 'lucide-react'
+import { ArrowUpDown, LayoutGrid, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
@@ -14,7 +14,10 @@ import { useT } from '@/lib/i18n'
 import { recordInterest } from '@/lib/interests'
 import { specsApi } from '@/lib/specs-api'
 import { cn } from '@/lib/utils'
-import { PriceRange, SaveSearchButton } from '@/components/save-search'
+import { SaveSearchButton } from '@/components/save-search'
+import { CategoryFinder } from '@/components/category-finder'
+import { ShopFilters } from '@/components/shop-filters'
+import { activeFilterCount, PRICE_PRESETS, type ShopFilterValues } from '@/lib/shop-filters'
 import { SearchSuggestions } from '@/components/search-suggestions'
 import { rememberSearch } from '@/lib/recent-searches'
 
@@ -33,6 +36,8 @@ export function ShopPage() {
   const areas = useQuery({ queryKey: ['areas'], queryFn: publicTrustApi.areas, staleTime: 10 * 60_000 })
   const [search, setSearch] = useState(q)
   const [typing, setTyping] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
@@ -103,17 +108,46 @@ export function ShopPage() {
     update(changes)
   }
 
+  // Filters as one set: the sheet edits a draft of these, and the chips below the search remove them one by one.
+  const filterValues: ShopFilterValues = {
+    minPrice, maxPrice, condition, area, near,
+    specs: Object.fromEntries(Object.entries(specFilters).map(([k, v]) => [k.slice(5), v])),
+  }
+  const applyFilters = (next: ShopFilterValues) => {
+    const changes: Record<string, string | null> = {
+      minPrice: next.minPrice || null, maxPrice: next.maxPrice || null, condition: next.condition || null, area: next.area || null,
+    }
+    for (const k of Object.keys(specFilters)) changes[k] = null
+    for (const [k, v] of Object.entries(next.specs)) if (v) changes[`spec.${k}`] = v
+    update(changes)
+    if (next.near !== near) setNear(next.near)
+  }
+  const activeCount = activeFilterCount(filterValues)
+  const facetLabel = (key: string) => facets.data?.facets.find((f) => f.key === key)?.label ?? key
+  const conditionLabel: Record<string, string> = { NEW: 'New', LIKE_NEW: 'Like new', USED: 'Used' }
+  const priceLabel = () => {
+    const preset = PRICE_PRESETS.find((p) => p.min === minPrice && p.max === maxPrice)
+    if (preset) return t(preset.label) + ' ' + t('birr')
+    if (minPrice && maxPrice) return `${Number(minPrice).toLocaleString()} – ${Number(maxPrice).toLocaleString()} ${t('birr')}`
+    return minPrice ? t('From {n} birr', { n: Number(minPrice).toLocaleString() }) : t('Up to {n} birr', { n: Number(maxPrice).toLocaleString() })
+  }
+  const mains = all.filter((c) => !c.parentId)
+  const total = products.data?.totalElements
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t('Shop')}</h1>
-        <p className="text-muted-foreground">{t('Everything in stock, priced in Ethiopian Birr.')}</p>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-semibold tracking-tight">{current ? t(current.name) : t('Shop')}</h1>
+          <p className="text-muted-foreground">{t('Everything in stock, priced in Ethiopian Birr.')}</p>
+        </div>
       </div>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-5 space-y-3">
+        {/* One line: search, Filters, Sort */}
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -128,11 +162,17 @@ export function ShopPage() {
                 if (e.key === 'Escape') setTyping(false)
               }}
               placeholder={t('Search products')}
-              className="pl-8"
+              className="h-12 rounded-2xl bg-card pl-11 pr-10 text-base shadow-sm"
               role="combobox"
               aria-expanded={typing}
               aria-autocomplete="list"
             />
+            {search && (
+              <button type="button" aria-label={t('Clear')} onClick={() => { setSearch(''); update({ q: null }) }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
+                <X className="size-4" />
+              </button>
+            )}
             {typing && (
               <SearchSuggestions
                 term={search}
@@ -142,12 +182,28 @@ export function ShopPage() {
                   update({ q: picked || null })
                   rememberSearch(picked)
                 }}
+                onPickCategory={(slug) => {
+                  setSearch('')
+                  setTyping(false)
+                  const changes: Record<string, string | null> = { category: slug, q: null }
+                  for (const k of Object.keys(specFilters)) changes[k] = null
+                  update(changes)
+                }}
               />
             )}
           </div>
+          <Button variant="outline" className="relative h-12 shrink-0 rounded-2xl bg-card px-4" onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontal className="size-5" />
+            <span className="hidden sm:inline">{t('Filters')}</span>
+            {activeCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{activeCount}</span>
+            )}
+          </Button>
           <Select value={sort} onValueChange={(v) => update({ sort: v === 'newest' ? null : v })}>
-            <SelectTrigger className="h-10 w-44 shrink-0 bg-card sm:w-52" aria-label={t('Sort')}>
-              <SelectValue />
+            {/* On a phone just the sort icon; on a wider screen the chosen order in words */}
+            <SelectTrigger className="h-12 w-12 shrink-0 justify-center rounded-2xl bg-card px-0 sm:w-48 sm:justify-between sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block" aria-label={t('Sort')}>
+              <ArrowUpDown className="size-5 sm:hidden" />
+              <span className="hidden sm:inline"><SelectValue /></span>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="newest">{t('Newest')}</SelectItem>
@@ -158,60 +214,53 @@ export function ShopPage() {
           </Select>
         </div>
 
+        {/* Categories: the main ones as quick chips, and a finder for all of them */}
         <div className="smooth-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [&>*]:shrink-0 [&>*]:whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <button type="button" onClick={() => setFinderOpen(true)}
+            className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 px-3.5 py-1.5 text-sm font-semibold text-primary transition hover:bg-primary/10">
+            <LayoutGrid className="size-4" /> {t('All categories')}
+          </button>
           <Chip active={!category} onClick={() => pickCategory(null)}>{t('All')}</Chip>
-          {all.filter((c) => !c.parentId).map((c) => (
+          {mains.map((c) => (
             <Chip key={c.slug} active={main?.id === c.id} onClick={() => pickCategory(c.slug)}>
-              {c.name}
+              {t(c.name)}
             </Chip>
           ))}
         </div>
 
         {subs.length > 0 && main && (
           <div className="smooth-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [&>*]:shrink-0 [&>*]:whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('{name} types', { name: main.name })}>
-            <SubChip active={current?.id === main.id} onClick={() => pickCategory(main.slug)}>{t('All {name}', { name: main.name.toLowerCase() })}</SubChip>
+            <SubChip active={current?.id === main.id} onClick={() => pickCategory(main.slug)}>{t('All {name}', { name: t(main.name).toLowerCase() })}</SubChip>
             {subs.map((s) => (
-              <SubChip key={s.slug} active={current?.id === s.id} onClick={() => pickCategory(s.slug)}>{s.name}</SubChip>
+              <SubChip key={s.slug} active={current?.id === s.id} onClick={() => pickCategory(s.slug)}>{t(s.name)}</SubChip>
             ))}
           </div>
         )}
 
-        <div className="rounded-2xl border bg-card p-3 sm:p-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <PriceRange min={minPrice} max={maxPrice} onChange={(a, b) => update({ minPrice: a || null, maxPrice: b || null })} />
-            <label className="space-y-1.5 text-xs font-semibold text-muted-foreground">
-              {t('Condition')}
-              <select value={condition} onChange={(e) => update({ condition: e.target.value || null })}
-                className={cn('block h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground', condition && 'border-primary')}>
-                <option value="">{t('Any condition')}</option>
-                <option value="NEW">{t('New')}</option>
-                <option value="LIKE_NEW">{t('Like new')}</option>
-                <option value="USED">{t('Used')}</option>
-              </select>
-            </label>
-            <label className="space-y-1.5 text-xs font-semibold text-muted-foreground">
-              {t('Area')}
-              <select value={area} onChange={(e) => update({ area: e.target.value || null })}
-                className={cn('block h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground', area && 'border-primary')}>
-                <option value="">{t('Anywhere in Sodo')}</option>
-                {areas.data?.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </label>
-            <label className="space-y-1.5 text-xs font-semibold text-muted-foreground" title={t('Listings from your area come first')}>
-              {t('I am in (near me first)')}
-              <select value={near} onChange={(e) => setNear(e.target.value)}
-                className={cn('block h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground', near && 'border-primary')}>
-                <option value="">{t('Not set')}</option>
-                {areas.data?.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </label>
-          </div>
-          <div className="mt-3 flex justify-end">
+        {/* What is on, each removable; the count; save this search */}
+        <div className="flex flex-wrap items-center gap-2">
+          {total !== undefined && (
+            <span className="mr-1 text-sm font-semibold tabular-nums">{t('{n} results', { n: total.toLocaleString() })}</span>
+          )}
+          {q && <ActiveChip onRemove={() => { setSearch(''); update({ q: null }) }}>“{q}”</ActiveChip>}
+          {(minPrice || maxPrice) && <ActiveChip onRemove={() => update({ minPrice: null, maxPrice: null })}>{priceLabel()}</ActiveChip>}
+          {condition && <ActiveChip onRemove={() => update({ condition: null })}>{t(conditionLabel[condition] ?? condition)}</ActiveChip>}
+          {area && <ActiveChip onRemove={() => update({ area: null })}>{area}</ActiveChip>}
+          {Object.entries(specFilters).map(([k, v]) => (
+            <ActiveChip key={k} onRemove={() => update({ [k]: null })}>{t(facetLabel(k.slice(5)))}: {v === 'true' ? t('Yes') : v === 'false' ? t('No') : v}</ActiveChip>
+          ))}
+          {(activeCount > 0 || q) && (
+            <button type="button" className="text-sm font-semibold text-primary hover:underline"
+              onClick={() => { setSearch(''); applyFilters({ minPrice: '', maxPrice: '', condition: '', area: '', near, specs: {} }); update({ q: null }) }}>
+              {t('Clear all')}
+            </button>
+          )}
+          <div className="ml-auto">
             <SaveSearchButton
               input={{
                 q: q || undefined,
                 category: category || undefined,
-                specs: Object.fromEntries(Object.entries(specFilters).map(([k, v]) => [k.slice(5), v])),
+                specs: filterValues.specs,
                 minPrice: minPrice ? Number(minPrice) : null,
                 maxPrice: maxPrice ? Number(maxPrice) : null,
               }}
@@ -221,34 +270,9 @@ export function ShopPage() {
         </div>
       </div>
 
-      {!!facets.data?.facets.length && (
-        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-3">
-          {facets.data.facets.map((f) => {
-            const key = `spec.${f.key}` as const
-            const val = specFilters[key] ?? ''
-            return (
-              <label key={f.key} className="space-y-1 text-xs font-medium text-muted-foreground">
-                {f.label}
-                <select
-                  value={val}
-                  onChange={(e) => update({ [key]: e.target.value || null })}
-                  className={cn('block h-9 min-w-32 rounded-lg border bg-background px-2 text-sm text-foreground', val && 'border-primary')}
-                >
-                  <option value="">{t('Any')}</option>
-                  {f.values.map((v) => (
-                    <option key={v.value} value={v.value}>
-                      {f.type === 'YES_NO' ? (v.value === 'true' ? t('Yes') : t('No')) : v.value} ({v.count})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )
-          })}
-          {Object.keys(specFilters).length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => pickCategory(category)}><X /> {t('Clear filters')}</Button>
-          )}
-        </div>
-      )}
+      <CategoryFinder open={finderOpen} onOpenChange={setFinderOpen} categories={all} currentSlug={category} onPick={pickCategory} />
+      <ShopFilters open={filtersOpen} onOpenChange={setFiltersOpen} values={filterValues} areas={areas.data ?? []}
+        facets={facets.data?.facets ?? []} onApply={applyFilters} />
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {products.isLoading && Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)}
@@ -304,6 +328,18 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     >
       {children}
     </button>
+  )
+}
+
+function ActiveChip({ onRemove, children }: { onRemove: () => void; children: React.ReactNode }) {
+  const t = useT()
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 py-1 pl-3 pr-1 text-sm font-medium text-primary">
+      {children}
+      <button type="button" onClick={onRemove} aria-label={t('Remove')} className="rounded-full p-0.5 hover:bg-primary/15">
+        <X className="size-3.5" />
+      </button>
+    </span>
   )
 }
 
