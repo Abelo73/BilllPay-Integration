@@ -257,6 +257,7 @@ function Footer() {
     { to: '/work', label: 'Jobs' },
     { to: '/sell', label: 'Sell on Sodo Gebeya' },
     { to: '/qr', label: 'Our QR code' },
+    { to: '/invite', label: 'Invite friends' },
   ]
   const help = [
     { to: '/#faq', label: 'Questions' },

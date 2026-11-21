@@ -313,7 +313,10 @@ export const fulfilParcel = (orderNumber: string, parcelNo: number, status: stri
     { method: 'POST', body: JSON.stringify({ status, note }) },
   )
 
+export type AdminInvites = { totals: { joined: number; joinedThisMonth: number; inviters: number }; inviters: { userId: string; fullName: string; email: string | null; phone: string | null; code: string; joined: number; joinedThisMonth: number; lastJoinedAt: string }[] }
+
 export const adminApi = {
+  invites: () => request<AdminInvites>('/invites'),
   /** With 2-step sign-in on, the answer is a challenge; the session comes from verify() after the code. */
   login: (email: string, password: string) =>
     request<StaffSession | StaffChallenge>('/auth/login', {

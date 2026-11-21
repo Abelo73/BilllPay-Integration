@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Briefcase, Camera, ChevronRight, KeyRound, Loader2, LogOut, MapPin, MessageCircle, Package, Plus, ShieldAlert, Store, Trash2, UserRound } from 'lucide-react'
+import { Briefcase, Camera, UserPlus, ChevronRight, KeyRound, Loader2, LogOut, MapPin, MessageCircle, Package, Plus, ShieldAlert, Store, Trash2, UserRound } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -519,6 +519,7 @@ export function AccountPage() {
     { label: t('Chats'), hint: t('Talk to sellers'), icon: MessageCircle, to: '/chats', tone: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300' },
     { label: t('Addresses'), hint: t('Delivery places'), icon: MapPin, to: '/account?tab=addresses', tone: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
     { label: t('Jobs'), hint: t('Work near you'), icon: Briefcase, to: '/jobs', tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
+    { label: t('Invite friends'), hint: t('See the top inviters'), icon: UserPlus, to: '/invite', tone: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' },
   ]
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">

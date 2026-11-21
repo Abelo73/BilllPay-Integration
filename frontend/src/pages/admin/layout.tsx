@@ -42,6 +42,7 @@ import {
   GalleryHorizontal,
   FileText,
   GraduationCap,
+  UserPlus,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -99,6 +100,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { to: '/admin/listing-reports', label: 'Listing reports', icon: Flag, badge: 'listings' },
       { to: '/admin/chat-reports', label: 'Chat reports', icon: MessageSquareWarning },
       { to: '/admin/reviews', label: 'Reviews', icon: Star },
+      { to: '/admin/invites', label: 'Top inviters', icon: UserPlus },
     ],
   },
   {

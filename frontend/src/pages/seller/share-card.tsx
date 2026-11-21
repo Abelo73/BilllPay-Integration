@@ -47,6 +47,7 @@ export function ShareShopCard({ shop }: { shop: MyShop }) {
             <Link to="/seller/qr"><QrCode /> {t('QR code')}</Link>
           </Button>
         </div>
+        <Link to="/invite" className="block text-center text-sm font-semibold text-primary hover:underline">{t('Invite friends to Sodo Gebeya and see the top inviters')}</Link>
       </div>
     </div>
   )

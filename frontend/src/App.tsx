@@ -38,6 +38,8 @@ import { ShopPage } from '@/pages/shop'
 import { CategoriesPage } from '@/pages/categories'
 import { ShopPublicPage } from '@/pages/shop-page'
 import { SiteQrPage } from '@/pages/site-qr'
+import { InvitePage } from '@/pages/invite'
+import { InviteClaimer } from '@/components/invite-claimer'
 
 const AdminApp = lazy(() => import('@/pages/admin/routes'))
 const SellerApp = lazy(() => import('@/pages/seller/routes'))
@@ -78,6 +80,7 @@ const router = createBrowserRouter([
       { path: '/people/:id', element: <PublicProfilePage /> },
       { path: '/shops/:slug', element: <ShopPublicPage /> },
       { path: '/qr', element: <SiteQrPage /> },
+      { path: '/invite', element: <InvitePage /> },
       { path: '/sell', element: <Suspense fallback={spinner}><SellPage /></Suspense> },
       { path: '/seller/*', element: <Suspense fallback={spinner}><SellerApp /></Suspense> },
       { path: '/checkout', element: <CheckoutPage /> },
@@ -126,6 +129,7 @@ export default function App() {
         <Toaster richColors position="top-center" />
         <MessageAlerts />
         <InstallBanner />
+        <InviteClaimer />
       </QueryClientProvider>
     </ThemeProvider>
   )
