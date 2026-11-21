@@ -308,7 +308,7 @@ function LinkMaker({ campaigns }: { campaigns: TrafficSummary['campaigns'] }) {
       <Dialog open={qr} onOpenChange={setQr}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><DialogTitle>QR poster for this link</DialogTitle></DialogHeader>
-          <QrShare url={link} title="Sodo Gebeya" subtitle="The online market of Wolaita Sodo" amharic="በስልክዎ ካሜራ ስካን ያድርጉ" fileName={`sodo-gebeya-${channel}-${slug || 'link'}`} />
+          <QrShare url={link} title="Buy and sell in Wolaita Sodo" subtitle="Shops, people, jobs and services, on your phone" amharic="በስልክዎ ካሜራ ስካን ያድርጉ" fileName={`sodo-gebeya-${channel}-${slug || 'link'}`} />
         </DialogContent>
       </Dialog>
     </CardContent></Card>
