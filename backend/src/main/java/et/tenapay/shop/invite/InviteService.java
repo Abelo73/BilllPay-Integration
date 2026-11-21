@@ -29,7 +29,16 @@ public class InviteService {
 	private static final ZoneId SODO = ZoneId.of("Africa/Addis_Ababa");
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	public record Mine(String code, long joined, long joinedThisMonth, Integer rank, List<Joined> recent) {
+	public record Mine(String code, long joined, long joinedThisMonth, Integer rank, List<Joined> recent, long opened,
+			List<Opened> openedFrom) {
+	}
+
+	/** How many different phones opened the link, from where (Telegram, Facebook, QR code...). */
+	public record Opened(String source, long people) {
+	}
+
+	/** For the team: who invited whom, and where the new person came from. */
+	public record Referral(String invitee, String inviteePhone, String inviter, String inviterPhone, String source, Instant at) {
 	}
 
 	public record Joined(String name, Instant at) {
@@ -92,12 +101,17 @@ public class InviteService {
 				select u.full_name, r.created_at from invite_referrals r join users u on u.id = r.invitee_id
 				where r.inviter_id = ? order by r.created_at desc limit 10
 				""", (rs, i) -> new Joined(shortName(rs.getString(1)), rs.getTimestamp(2).toInstant()), userId);
-		return new Mine(code, joined, thisMonth, rank, recent);
+		List<Opened> from = jdbc.query("""
+				select source, count(distinct visitor_id) from traffic_visits where invite_code = ?
+				group by source order by 2 desc
+				""", (rs, i) -> new Opened(rs.getString(1), rs.getLong(2)), code);
+		long opened = count("select count(distinct visitor_id) from traffic_visits where invite_code = ?", code);
+		return new Mine(code, joined, thisMonth, rank, recent, opened, from);
 	}
 
 	/** Credits the inviter behind {@code code} for the signed-in person's new account, if every rule allows it. */
 	@Transactional
-	public Claim claim(UUID inviteeId, String code) {
+	public Claim claim(UUID inviteeId, String code, UUID visitorId) {
 		String clean = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
 		List<UUID> inviter = jdbc.queryForList("select id from users where invite_code = ? and enabled = true", UUID.class, clean);
 		if (clean.isEmpty() || inviter.isEmpty()) {
@@ -112,7 +126,12 @@ public class InviteService {
 			return new Claim(false, "NOT_NEW");
 		}
 		try {
-			jdbc.update("insert into invite_referrals (inviter_id, invitee_id) values (?, ?)", inviter.get(0), inviteeId);
+			// where this phone first came from with the invite (Telegram, Facebook, QR code...), if the visit was counted
+			List<String> source = visitorId == null ? List.of() : jdbc.queryForList("""
+					select source from traffic_visits where visitor_id = ? and invite_code = ? order by started_at limit 1
+					""", String.class, visitorId, clean);
+			jdbc.update("insert into invite_referrals (inviter_id, invitee_id, source) values (?, ?, ?)", inviter.get(0), inviteeId,
+					source.isEmpty() ? null : source.get(0));
 			return new Claim(true, null);
 		} catch (DuplicateKeyException already) {
 			return new Claim(false, "ALREADY_INVITED");
@@ -148,6 +167,15 @@ public class InviteService {
 				limit ?
 				""", (rs, i) -> new AdminRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
 				rs.getString(5), rs.getLong(6), rs.getLong(7), rs.getTimestamp(8).toInstant()), month, limit);
+	}
+
+	public List<Referral> recentReferrals(int limit) {
+		return jdbc.query("""
+				select i.full_name, i.phone, u.full_name, u.phone, r.source, r.created_at
+				from invite_referrals r join users i on i.id = r.invitee_id join users u on u.id = r.inviter_id
+				order by r.created_at desc limit ?
+				""", (rs, n) -> new Referral(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+				rs.getTimestamp(6).toInstant()), limit);
 	}
 
 	public Map<String, Long> totals() {

@@ -22,7 +22,7 @@ import jakarta.validation.constraints.Size;
 @RestController
 public class InviteController {
 
-	public record ClaimRequest(@NotBlank @Size(max = 20) String code) {
+	public record ClaimRequest(@NotBlank @Size(max = 20) String code, java.util.UUID visitorId) {
 	}
 
 	private final InviteService invites;
@@ -42,7 +42,7 @@ public class InviteController {
 		if (me.role() != Role.CUSTOMER) {
 			return new InviteService.Claim(false, "NOT_NEW"); // staff accounts are never credited
 		}
-		return invites.claim(me.id(), req.code());
+		return invites.claim(me.id(), req.code(), req.visitorId());
 	}
 
 	@GetMapping("/api/invites/leaderboard")
@@ -52,6 +52,6 @@ public class InviteController {
 
 	@GetMapping("/api/admin/invites")
 	public Map<String, Object> admin() {
-		return Map.of("totals", invites.totals(), "inviters", invites.adminList(100));
+		return Map.of("totals", invites.totals(), "inviters", invites.adminList(100), "referrals", invites.recentReferrals(200));
 	}
 }

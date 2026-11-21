@@ -172,4 +172,7 @@ export const shop: Record<string, string> = {
   'Join me on Sodo Gebeya, the online market of Wolaita Sodo:': 'የወላይታ ሶዶ የኦንላይን ገበያ በሆነው በሶዶ ገበያ ይቀላቀሉኝ፦',
   'The online market of Wolaita Sodo': 'የወላይታ ሶዶ የኦንላይን ገበያ',
   'Welcome to Sodo Gebeya! Your friend’s invite counted.': 'ወደ ሶዶ ገበያ እንኳን ደህና መጡ! የጓደኛዎ ግብዣ ተቆጥሯል።',
+  '{n} people opened your link': '{n} ሰዎች ሊንክዎን ከፍተዋል',
+  'Does Sodo Gebeya record my visits?': 'ሶዶ ገበያ ጉብኝቶቼን ይመዘግባል?',
+  'Yes, on our own server only, to improve the market: the pages you open, what you search for, where the link came from (for example Telegram), your type of phone, and your IP address with its rough place. The full IP address is deleted after 30 days. We never sell it or give it to advertisers.': 'አዎ፣ ገበያውን ለማሻሻል በራሳችን ሰርቨር ብቻ፦ የሚከፍቷቸው ገጾች፣ የሚፈልጉት ነገር፣ ሊንኩ ከየት እንደመጣ (ለምሳሌ ቴሌግራም)፣ የስልክዎ አይነት፣ እና የአይፒ አድራሻዎ ከግምታዊ ቦታው ጋር። ሙሉ የአይፒ አድራሻው ከ30 ቀን በኋላ ይሰረዛል። ለማንም አንሸጠውም፣ ለማስታወቂያ ሰጪዎችም አንሰጥም።',
 }

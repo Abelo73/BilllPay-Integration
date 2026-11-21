@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import { publicTrustApi } from '@/lib/trust-api'
+import { trackSearch } from '@/lib/track'
 import { useT } from '@/lib/i18n'
 import { recordInterest } from '@/lib/interests'
 import { specsApi } from '@/lib/specs-api'
@@ -84,6 +85,12 @@ export function ShopPage() {
     if (current) recordInterest({ kind: 'category', category: current.slug, categoryName: current.name })
   }, [current])
   const results = products.data?.content
+  // the Traffic page: what people search for, and which searches find nothing (things to bring sellers for)
+  useEffect(() => {
+    if (!q || !products.data || products.isPlaceholderData) return
+    const timer = setTimeout(() => trackSearch(q, products.data.totalElements), 2000)
+    return () => clearTimeout(timer)
+  }, [q, products.data, products.isPlaceholderData])
   useEffect(() => {
     if (!q || !results) return
     const timer = setTimeout(() => {

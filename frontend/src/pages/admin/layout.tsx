@@ -43,6 +43,7 @@ import {
   FileText,
   GraduationCap,
   UserPlus,
+  Activity,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -65,6 +66,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
     label: 'Today',
     items: [
       { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/admin/traffic', label: 'Traffic', icon: Activity },
       { to: '/admin/orders', label: 'Orders', icon: Package, badge: 'review' },
       { to: '/admin/problems', label: 'Problems', icon: AlertTriangle, badge: 'problems' },
       { to: '/admin/verifications', label: 'Verifications', icon: BadgeCheck, badge: 'verifications' },

@@ -313,10 +313,33 @@ export const fulfilParcel = (orderNumber: string, parcelNo: number, status: stri
     { method: 'POST', body: JSON.stringify({ status, note }) },
   )
 
-export type AdminInvites = { totals: { joined: number; joinedThisMonth: number; inviters: number }; inviters: { userId: string; fullName: string; email: string | null; phone: string | null; code: string; joined: number; joinedThisMonth: number; lastJoinedAt: string }[] }
+export type AdminInvites = { totals: { joined: number; joinedThisMonth: number; inviters: number }; inviters: { userId: string; fullName: string; email: string | null; phone: string | null; code: string; joined: number; joinedThisMonth: number; lastJoinedAt: string }[]; referrals: { invitee: string; inviteePhone: string | null; inviter: string; inviterPhone: string | null; source: string | null; at: string }[] }
+
+type Named = { name: string; visitors: number }
+export type TrafficSummary = {
+  days: number
+  fullIpDays: number
+  totals: { visitors: number; visits: number; pageviews: number; new_visitors: number; avg_seconds: number; signups: number; live_now: number }
+  series: { at: string; visitors: number; visits: number; pageviews: number }[]
+  sources: { source: string; visitors: number; visits: number; pageviews: number; signups: number }[]
+  campaigns: { source: string; campaign: string; visitors: number; visits: number }[]
+  referrers: { host: string; visitors: number }[]
+  pages: { path: string; name: string | null; views: number; visitors: number }[]
+  searches: { term: string; times: number; empty: number; results: number | null }[]
+  emptySearches: { term: string; times: number }[]
+  devices: Named[]; os: Named[]; browsers: Named[]; countries: Named[]
+  cities: { name: string; country: string; visitors: number }[]
+  invites: { code: string; inviter: string | null; visitors: number; visits: number; joined: number }[]
+}
+export type TrafficVisit = { id: string; started_at: string; last_seen_at: string; ip: string | null; ip_trimmed: boolean; country: string | null; region: string | null; city: string | null; source: string; campaign: string | null; referrer_host: string | null; landing_path: string | null; invite_code: string | null; device: string | null; os: string | null; browser: string | null; pages: number; new_visitor: boolean; user_name: string | null; user_phone: string | null; visits_by_this_phone: number }
+export type TrafficEvent = { at: string; kind: 'PAGE' | 'SEARCH'; path: string | null; term: string | null; results: number | null; name: string | null }
 
 export const adminApi = {
   invites: () => request<AdminInvites>('/invites'),
+  traffic: (days: number) => request<TrafficSummary>(`/traffic?days=${days}`),
+  trafficVisits: (p: { source?: string; signedIn?: boolean; q?: string; page?: number }) =>
+    request<TrafficVisit[]>(`/traffic/visits?${new URLSearchParams({ source: p.source ?? '', signedIn: String(!!p.signedIn), q: p.q ?? '', page: String(p.page ?? 0), size: '50' })}`),
+  trafficTrail: (id: string) => request<TrafficEvent[]>(`/traffic/visits/${id}`),
   /** With 2-step sign-in on, the answer is a challenge; the session comes from verify() after the code. */
   login: (email: string, password: string) =>
     request<StaffSession | StaffChallenge>('/auth/login', {

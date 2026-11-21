@@ -105,7 +105,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 	}
 
 	/** The visitor's address, or null when the request comes straight from inside (not limited). */
-	static String clientOf(HttpServletRequest r) {
+	public static String clientOf(HttpServletRequest r) {
 		String forwarded = r.getHeader("X-Forwarded-For");
 		boolean fromInside = internal(r.getRemoteAddr());
 		if (forwarded != null && !forwarded.isBlank() && fromInside) {

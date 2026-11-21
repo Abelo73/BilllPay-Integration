@@ -143,6 +143,10 @@ services:
       # The browser sends the page's address with every sign-in and form; the backend accepts only these. Defaults to
       # the shop's own address, so the live site is never refused ("Invalid CORS request", 403).
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-${APP_PUBLIC_BASE_URL}}
+      # the free IP-to-location file for the Traffic page (about 130 MB, downloaded by the app, kept across deploys)
+      APP_GEOIP_DIR: /data/geo
+    volumes:
+      - geodata:/data/geo
     depends_on:
       postgres:
         condition: service_healthy
@@ -174,3 +178,4 @@ volumes:
   kafkadata: {}
   mediadata: {}
   maildata: {}
+  geodata: {}

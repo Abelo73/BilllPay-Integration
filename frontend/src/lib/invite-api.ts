@@ -1,12 +1,13 @@
 import { request } from '@/lib/api'
+import { visitorId } from '@/lib/track'
 
-export type MyInvites = { code: string; joined: number; joinedThisMonth: number; rank: number | null; recent: { name: string; at: string }[] }
+export type MyInvites = { code: string; joined: number; joinedThisMonth: number; rank: number | null; recent: { name: string; at: string }[]; opened: number; openedFrom: { source: string; people: number }[] }
 export type Leader = { rank: number; name: string; joined: number; me: boolean }
 export type InviteClaim = { credited: boolean; reason: 'NOT_FOUND' | 'SELF' | 'ALREADY_INVITED' | 'NOT_NEW' | null }
 
 export const inviteApi = {
   mine: () => request<MyInvites>('/me/invites'),
-  claim: (code: string) => request<InviteClaim>('/me/invites/claim', { method: 'POST', body: JSON.stringify({ code }) }),
+  claim: (code: string) => request<InviteClaim>('/me/invites/claim', { method: 'POST', body: JSON.stringify({ code, visitorId: visitorId() }) }),
   leaderboard: (period: 'month' | 'all') => request<Leader[]>(`/invites/leaderboard?period=${period}`),
 }
 

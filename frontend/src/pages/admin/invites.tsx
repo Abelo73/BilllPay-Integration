@@ -44,6 +44,26 @@ export function AdminInvitesPage() {
           )}
         </CardContent>
       </Card>
+      <Card className="max-w-4xl">
+        <CardContent className="overflow-x-auto p-0">
+          <h2 className="p-4 pb-0 font-bold">Who invited whom</h2>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted-foreground"><tr>
+              <th className="p-3">New person</th><th className="p-3">Invited by</th><th className="p-3">Came from</th><th className="p-3">When</th></tr></thead>
+            <tbody className="divide-y">
+              {q.data?.referrals.map((r, i) => (
+                <tr key={i}>
+                  <td className="p-3"><span className="font-semibold">{r.invitee}</span><span className="block text-xs text-muted-foreground">{r.inviteePhone}</span></td>
+                  <td className="p-3"><span className="font-semibold">{r.inviter}</span><span className="block text-xs text-muted-foreground">{r.inviterPhone}</span></td>
+                  <td className="p-3">{r.source ?? <span className="text-muted-foreground">Not known</span>}</td>
+                  <td className="p-3 text-muted-foreground">{new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+                </tr>
+              ))}
+              {q.data?.referrals.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No one has joined through an invite yet.</td></tr>}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
     </>
   )
 }

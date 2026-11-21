@@ -137,6 +137,11 @@ telegram:
 
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5280}
+  # the Traffic page: full visitor IP addresses are kept this many days, then cut to their network part; the free
+  # DB-IP Lite location file is downloaded into geoip-dir (blank = no location, e.g. tests and the laptop)
+  traffic:
+    full-ip-days: ${APP_TRAFFIC_FULL_IP_DAYS:30}
+    geoip-dir: ${APP_GEOIP_DIR:}
   # BillPay requires https return/cancel URLs; locally set this to the ngrok URL (see BillPayRedirectController)
   redirect-base-url: ${APP_REDIRECT_BASE_URL:}
   cors-origins: ${APP_CORS_ORIGINS:http://localhost:5280}

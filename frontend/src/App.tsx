@@ -40,6 +40,7 @@ import { ShopPublicPage } from '@/pages/shop-page'
 import { SiteQrPage } from '@/pages/site-qr'
 import { InvitePage } from '@/pages/invite'
 import { InviteClaimer } from '@/components/invite-claimer'
+import { trackPage } from '@/lib/track'
 
 const AdminApp = lazy(() => import('@/pages/admin/routes'))
 const SellerApp = lazy(() => import('@/pages/seller/routes'))
@@ -120,6 +121,10 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+// each page opened counts for the team's Traffic page
+trackPage()
+router.subscribe(() => trackPage())
 
 export default function App() {
   return (

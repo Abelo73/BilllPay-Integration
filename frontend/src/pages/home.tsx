@@ -570,6 +570,7 @@ function Faq({ payments }: { payments: boolean }) {
       ? { q: 'What if the item is wrong or never arrives?', a: 'When you pay online, your money is held until you tap "I received my items". If something is wrong, don\'t confirm, and contact us: we sort it out with the seller.' }
       : { q: 'How do I pay?', a: 'You and the seller agree: cash or mobile money when you meet. Never pay before you\'ve seen the item, and prefer sellers with the Verified badge.' },
     { q: 'How do I get the Verified badge?', a: 'Open Sell → Get verified, add photos of your ID and a selfie holding it. Our team checks it, usually within a day.' },
+    { q: 'Does Sodo Gebeya record my visits?', a: 'Yes, on our own server only, to improve the market: the pages you open, what you search for, where the link came from (for example Telegram), your type of phone, and your IP address with its rough place. The full IP address is deleted after 30 days. We never sell it or give it to advertisers.' },
     { q: 'Can employers see my phone number?', a: 'No. Your number stays private on your profile. Employers contact you in the app, and only see your number if you apply to their job.' },
   ]
   return (

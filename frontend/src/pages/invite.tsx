@@ -86,6 +86,19 @@ export function InvitePage() {
         </div>
       )}
 
+      {customer && mine.data && mine.data.opened > 0 && (
+        <div className="mt-3 rounded-2xl border bg-card p-4">
+          <p className="text-sm font-semibold">{t('{n} people opened your link', { n: mine.data.opened })}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {mine.data.openedFrom.map((o) => (
+              <span key={o.source} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
+                {t(o.source)} <span className="tabular-nums text-muted-foreground">{o.people}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="mt-8 grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <section className="rounded-3xl border bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -147,7 +160,7 @@ export function InvitePage() {
         <Dialog open={qrOpen} onOpenChange={setQrOpen}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
             <DialogHeader><DialogTitle>{t('Your invite QR code')}</DialogTitle></DialogHeader>
-            <QrShare url={link} title={t('Join me on Sodo Gebeya')} subtitle={t('The online market of Wolaita Sodo')}
+            <QrShare url={`${link}&ref=qr`} title={t('Join me on Sodo Gebeya')} subtitle={t('The online market of Wolaita Sodo')}
               amharic="በስልክዎ ካሜራ ስካን ያድርጉ" fileName={`sodo-gebeya-invite-${mine.data.code}`} />
           </DialogContent>
         </Dialog>
