@@ -6,7 +6,7 @@
  *  - Images and icons: shown from cache, refreshed in the background.
  * Bump VERSION to drop old caches.
  */
-const VERSION = 'v1'
+const VERSION = 'v2-gifaata' // new icons and theme: a new version clears the old cached copies
 const SHELL = `sodo-shell-${VERSION}`
 const STATIC = `sodo-static-${VERSION}`
 const PRECACHE = ['/', '/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
