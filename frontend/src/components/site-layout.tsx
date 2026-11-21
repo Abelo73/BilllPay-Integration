@@ -101,6 +101,8 @@ function Header() {
   const inMarketplace = pathname.startsWith('/shop') || pathname.startsWith('/categories') || pathname.startsWith('/product')
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-lg print:hidden">
+      {/* Gifaata theme: the woven band of Wolaita cultural clothing, as a thin hem along the top */}
+      <div className="gifaata-band h-1.5" aria-hidden />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem]">
         <Logo withPlace />
         <nav aria-label="Main" className="mx-auto hidden items-center gap-7 md:flex">
@@ -263,19 +265,20 @@ function Footer() {
     { to: '/docs/Sodo_Gebeya_How_To_Use.pdf', label: 'How to use (PDF)' },
   ]
   return (
-    <footer className="relative isolate mt-12 overflow-hidden bg-[#0E5A43] pb-20 text-white md:pb-0 print:hidden">
+    <footer className="relative isolate mt-12 overflow-hidden bg-[#161616] pb-20 text-white md:pb-0 print:hidden">
+      <div className="gifaata-band h-3" aria-hidden />
       <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 -z-10 h-32 w-full opacity-30" aria-hidden>
-        <path d="M0 110 C200 60 340 120 520 80 S860 40 1040 90 S1300 70 1440 100 V160 H0Z" fill="#0B4A37" />
-        <path d="M0 135 C240 100 420 150 640 120 S1000 100 1200 130 S1380 120 1440 128 V160 H0Z" fill="#093C2D" />
+        <path d="M0 110 C200 60 340 120 520 80 S860 40 1040 90 S1300 70 1440 100 V160 H0Z" fill="#2A2420" />
+        <path d="M0 135 C240 100 420 150 640 120 S1000 100 1200 130 S1380 120 1440 128 V160 H0Z" fill="#C1121F" fillOpacity="0.35" />
         {[120, 160, 300, 900, 960, 1220].map((x, i) => (
-          <path key={x} d={`M${x} ${118 - (i % 2) * 8} l14 -34 l14 34Z`} fill="#0B4A37" />
+          <path key={x} d={`M${x} ${118 - (i % 2) * 8} l14 -34 l14 34Z`} fill="#2A2420" />
         ))}
       </svg>
       <InstallApp className="mx-4 mt-8 sm:mx-auto sm:max-w-xl" />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
         <div className="space-y-3">
           <Logo onDark />
-          <p className="text-sm font-semibold text-[#F2C77E]">{t('Buy. Sell. Grow Together.')}</p>
+          <p className="text-sm font-semibold text-[#F2B300]">{t('Buy. Sell. Grow Together.')}</p>
           <p className="max-w-xs text-sm text-white/70">
             {payments
               ? t('The online market for Wolaita Sodo: buy from local shops and people, pay with BillPay, get it delivered in town.')

@@ -62,91 +62,93 @@
     --color-market: var(--market);
     --color-market-deep: var(--market-deep);
 }
-/* Sodo Gebeya palette (see the design canvas): warm off-white ground, deep green for trust, amber for boosts and offers. */
+/* Sodo Gebeya, Gifaata theme: Wolaita Gifaata clothing, natural cotton white with woven bands of red, golden yellow and black.
+   Wolaita red for the brand and actions, Gifaata gold for offers and boosts (a deep ochre wherever text sits on or in it,
+   for contrast; the bright gold #F2B300 is for the woven band and the logo), weave black for text. Green stays for success only. */
 :root {
-    /* Brand guide: Sodo green #0E5A43, light green #13785A, market amber #E39B2D, deep amber #B8741A, ink #13201A, mist #F4F8F6 */
-    --background: #F4F8F6;
-    --foreground: #13201A;
+    /* Brand: Wolaita red #C1121F, Gifaata gold #F2B300, weave black #161616, cotton white #FBF8F1, accent orange #E2661B */
+    --background: #FBF8F1;
+    --foreground: #161616;
     --card: #FFFFFF;
-    --card-foreground: #13201A;
+    --card-foreground: #161616;
     --popover: #FFFFFF;
-    --popover-foreground: #13201A;
-    --primary: #0E5A43;
+    --popover-foreground: #161616;
+    --primary: #C1121F;
     --primary-foreground: #FFFFFF;
-    --secondary: #E7EFEB;
-    --secondary-foreground: #13201A;
-    --muted: #E7EFEB;
-    --muted-foreground: #53625A;
-    --accent: #DDEFE6;
-    --accent-foreground: #0E5A43;
-    --destructive: #B42318;
-    --border: #DCE6E1;
-    --input: #CCD9D2;
-    --ring: #13785A;
-    --chart-1: #0E5A43;
-    --chart-2: #E39B2D;
-    --chart-3: #13785A;
-    --chart-4: #B42318;
-    --chart-5: #53625A;
+    --secondary: #F3EDE1;
+    --secondary-foreground: #161616;
+    --muted: #F3EDE1;
+    --muted-foreground: #5E574C;
+    --accent: #FBE7E8;
+    --accent-foreground: #9E0F1A;
+    --destructive: #D92D20;
+    --border: #E8E1D3;
+    --input: #DDD4C2;
+    --ring: #C1121F;
+    --chart-1: #C1121F;
+    --chart-2: #F2B300;
+    --chart-3: #161616;
+    --chart-4: #E2661B;
+    --chart-5: #5E574C;
     --radius: 0.875rem;
     --sidebar: #FFFFFF;
-    --sidebar-foreground: #13201A;
-    --sidebar-primary: #0E5A43;
+    --sidebar-foreground: #161616;
+    --sidebar-primary: #C1121F;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #DDEFE6;
-    --sidebar-accent-foreground: #0E5A43;
-    --sidebar-border: #DCE6E1;
-    --sidebar-ring: #13785A;
-    --brand: #0E5A43;
+    --sidebar-accent: #FBE7E8;
+    --sidebar-accent-foreground: #9E0F1A;
+    --sidebar-border: #E8E1D3;
+    --sidebar-ring: #C1121F;
+    --brand: #C1121F;
     --brand-foreground: #FFFFFF;
     --success: #13785A;
-    --warning: #E39B2D;
-    --amber-soft: #FBEFD9;
-    --amber-ink: #8A5512;
-    --market: #E39B2D;
-    --market-deep: #B8741A;
+    --warning: #D98E04;
+    --amber-soft: #FDF3D3;
+    --amber-ink: #7A5300;
+    --market: #9A6A00;
+    --market-deep: #7A5300;
 }
 
 .dark {
-    --background: #0F1915;
-    --foreground: #EDF3F0;
-    --card: #15221C;
-    --card-foreground: #EDF3F0;
-    --popover: #15221C;
-    --popover-foreground: #EDF3F0;
-    --primary: #3FB58A;
-    --primary-foreground: #06140E;
-    --secondary: #1C2B24;
-    --secondary-foreground: #EDF3F0;
-    --muted: #1C2B24;
-    --muted-foreground: #9DB0A6;
-    --accent: #173A2D;
-    --accent-foreground: #CBEBDD;
-    --destructive: #F0645A;
+    --background: #14110F;
+    --foreground: #F4EFE6;
+    --card: #1E1A16;
+    --card-foreground: #F4EFE6;
+    --popover: #1E1A16;
+    --popover-foreground: #F4EFE6;
+    --primary: #E5484D;
+    --primary-foreground: #160606;
+    --secondary: #27211C;
+    --secondary-foreground: #F4EFE6;
+    --muted: #27211C;
+    --muted-foreground: #A89F92;
+    --accent: #3A1A1C;
+    --accent-foreground: #F8CFD1;
+    --destructive: #FF6B5E;
     --border: rgb(255 255 255 / 10%);
     --input: rgb(255 255 255 / 16%);
-    --ring: #3FB58A;
-    --chart-1: #3FB58A;
-    --chart-2: #E39B2D;
-    --chart-3: #6FD3AE;
-    --chart-4: #F0645A;
-    --chart-5: #9DB0A6;
-    --sidebar: #15221C;
-    --sidebar-foreground: #EDF3F0;
-    --sidebar-primary: #3FB58A;
-    --sidebar-primary-foreground: #06140E;
-    --sidebar-accent: #173A2D;
-    --sidebar-accent-foreground: #CBEBDD;
+    --ring: #E5484D;
+    --chart-1: #E5484D;
+    --chart-2: #F2B300;
+    --chart-3: #F4EFE6;
+    --chart-4: #F08A4B;
+    --chart-5: #A89F92;
+    --sidebar: #1E1A16;
+    --sidebar-foreground: #F4EFE6;
+    --sidebar-primary: #E5484D;
+    --sidebar-primary-foreground: #160606;
+    --sidebar-accent: #3A1A1C;
+    --sidebar-accent-foreground: #F8CFD1;
     --sidebar-border: rgb(255 255 255 / 10%);
-    --sidebar-ring: #3FB58A;
-    --brand: #3FB58A;
-    --brand-foreground: #06140E;
+    --sidebar-ring: #E5484D;
+    --brand: #E5484D;
+    --brand-foreground: #160606;
     --success: #3FB58A;
-    --warning: #E39B2D;
-    --amber-soft: #3A2C12;
-    --amber-ink: #F2C77E;
-    --market: #E39B2D;
-    --market-deep: #F2B45C;
+    --warning: #F2B300;
+    --amber-soft: #3A2E0C;
+    --amber-ink: #F7D46B;
+    --market: #C08600;
+    --market-deep: #F2B300;
 }
 
 @layer base {
@@ -164,6 +166,12 @@
     }
 }
 @layer utilities {
+  /* Gifaata woven band (the dress hem): black, red, gold, red, black, a cotton gap, black, gold, black. A border or divider, never behind text. */
+  .gifaata-band {
+    background-image: linear-gradient(180deg,
+      #161616 0 6.25%, #C1121F 6.25% 27.1%, #F2B300 27.1% 39.6%, #C1121F 39.6% 60.4%, #161616 60.4% 66.7%,
+      #FBF8F1 66.7% 75%, #161616 75% 81.25%, #F2B300 81.25% 93.75%, #161616 93.75% 100%);
+  }
   .bg-grid {
     background-image: linear-gradient(to right, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px),
       linear-gradient(to bottom, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px);
