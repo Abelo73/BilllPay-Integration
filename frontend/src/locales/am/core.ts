@@ -206,4 +206,16 @@ export const core: Record<string, string> = {
   'Categories': 'ምድቦች',
   'for buyers': 'ለገዢዎች',
   'Every listing in Sodo, in one place.': 'በሶዶ ያሉ ሁሉም ማስታወቂያዎች፣ በአንድ ቦታ።',
+  // ---- install prompt (needs a native speaker's check) ----
+  'Sodo Gebeya on your phone': 'ሶዶ ገበያ በስልክዎ ላይ',
+  'Install the app in one tap. No Play Store, no big download.': 'መተግበሪያውን በአንድ ንክኪ ይጫኑ። Play Store አያስፈልግም፣ ትልቅ ማውረድ የለም።',
+  'Opens in one tap from your home screen': 'ከመነሻ ገጽዎ በአንድ ንክኪ ይከፈታል',
+  'Works on slow connections': 'ዝግ ባለ ኢንተርኔትም ይሰራል',
+  'Takes almost no space on your phone': 'በስልክዎ ላይ ብዙ ቦታ አይይዝም',
+  'Install, free': 'በነጻ ይጫኑ',
+  'On iPhone, in Safari:': 'በአይፎን፣ በSafari ውስጥ፦',
+  'Sodo Gebeya is installed': 'ሶዶ ገበያ ተጭኗል',
+  'Find it on your home screen next time.': 'በሚቀጥለው ጊዜ በመነሻ ገጽዎ ላይ ያገኙታል።',
+  'Not now': 'አሁን አይደለም',
+  'Install the app': 'መተግበሪያውን ይጫኑ',
 }
