@@ -141,4 +141,9 @@ export const shop: Record<string, string> = {
   'Shop QR': 'የሱቅ QR',
   'Our QR code': 'የእኛ QR ኮድ',
   'Something went wrong. Please try again.': 'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
+  'Your shop link': 'የሱቅዎ ሊንክ',
+  'Share it on Telegram, WhatsApp or Facebook: people see all your products.': 'በቴሌግራም፣ በዋትስአፕ ወይም በፌስቡክ ያጋሩት፦ ሰዎች ሁሉንም ምርቶችዎን ያያሉ።',
+  'Your link works once Sodo Gebeya approves your shop.': 'ሊንክዎ የሚሰራው ሶዶ ገበያ ሱቅዎን ካጸደቀ በኋላ ነው።',
+  'Copy': 'ቅዳ',
+  'Share my shop': 'ሱቄን አጋራ',
 }

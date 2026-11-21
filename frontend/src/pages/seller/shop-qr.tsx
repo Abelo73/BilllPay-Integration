@@ -13,7 +13,7 @@ export function SellerShopQrPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold">{t('Your shop QR code')}</h2>
+        <h2 className="text-xl font-bold">{t('Share my shop')}</h2>
         <p className="text-sm text-muted-foreground">{t('Customers scan it and see all your products. Print it for your shop or share it online.')}</p>
       </div>
       {shop.status !== 'APPROVED' && (

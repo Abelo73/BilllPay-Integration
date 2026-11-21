@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { PackageCheck, Plus, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,6 +10,8 @@ import { useT } from '@/lib/i18n'
 import { sellerApi } from '@/lib/seller-api'
 import { cn } from '@/lib/utils'
 import { OrderLine } from './shared'
+import { ShareShopCard } from './share-card'
+import type { MyShop } from '@/lib/seller-api'
 
 function Tile({ value, label, to, warn }: { value: number; label: string; to: string; warn?: boolean }) {
   return (
@@ -26,11 +28,13 @@ export function SellerHomePage() {
 
   const { payments } = useFeatures()
   const t = useT()
+  const shop = useOutletContext<MyShop>()
 
   if (isLoading || !data) return <Skeleton className="h-96 rounded-2xl" />
 
   return (
     <div className="space-y-5 pb-20 md:pb-0">
+      <ShareShopCard shop={shop} />
       {!payments && (
         <div className="space-y-3 rounded-2xl bg-[#13201A] p-5 text-white">
           <div>
