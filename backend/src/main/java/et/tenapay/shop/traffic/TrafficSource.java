@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  * Where a visit came from and on what device, worked out on the server from what the browser sends (the tracked link's
  * ?src=, the page that linked here, the browser's user agent). Pure functions, so they are easy to test.
  */
-final class TrafficSource {
+public final class TrafficSource {
 
 	private TrafficSource() {
 	}
@@ -105,14 +105,14 @@ final class TrafficSource {
 		}
 	}
 
-	static String device(String ua) {
+	public static String device(String ua) {
 		if (ua == null) return "Other";
 		if (ua.matches("(?i).*(ipad|tablet|kindle|silk|playbook).*") || (ua.contains("Android") && !ua.contains("Mobile"))) return "Tablet";
 		if (ua.matches("(?i).*(mobi|iphone|ipod|android|opera mini|blackberry|windows phone).*")) return "Phone";
 		return "Computer";
 	}
 
-	static String os(String ua) {
+	public static String os(String ua) {
 		if (ua == null) return "Other";
 		if (ua.contains("Android")) return "Android";
 		if (ua.matches(".*(iPhone|iPad|iPod).*")) return "iPhone/iPad";
@@ -123,7 +123,7 @@ final class TrafficSource {
 		return "Other";
 	}
 
-	static String browser(String ua) {
+	public static String browser(String ua) {
 		if (ua == null) return "Other";
 		String app = app(ua);
 		if (app != null) return app + " app";

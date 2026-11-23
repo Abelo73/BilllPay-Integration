@@ -334,7 +334,33 @@ export type TrafficSummary = {
 export type TrafficVisit = { id: string; started_at: string; last_seen_at: string; ip: string | null; ip_trimmed: boolean; country: string | null; region: string | null; city: string | null; source: string; campaign: string | null; referrer_host: string | null; landing_path: string | null; invite_code: string | null; device: string | null; os: string | null; browser: string | null; pages: number; new_visitor: boolean; user_name: string | null; user_phone: string | null; visits_by_this_phone: number }
 export type TrafficEvent = { at: string; kind: 'PAGE' | 'SEARCH'; path: string | null; term: string | null; results: number | null; name: string | null }
 
+export type PersonRow = { id: string; full_name: string; phone: string | null; email: string | null; created_at: string; last_seen: string | null; enabled: boolean; language: string
+  google: boolean; phone_verified: boolean; email_verified: boolean; visits: number; messages: number; messages_in_period: number; conversations: number
+  shop_name: string | null; shop_slug: string | null; shop_status: string | null; listings: number; orders: number; paid_orders: number; favourites: number
+  invited: number; invited_by: string | null; first_source: string | null; telegram: boolean; pro: boolean; cv: boolean }
+export type PeopleSummary = {
+  totals: { customers: number; new_customers: number; active: number; chatting: number; sellers: number; sellers_with_listings: number; buyers: number; telegram: number; inactive: number }
+  signups: { day: string; people: number }[]
+  methods: { method: string; people: number }[]
+  topChatters: { id: string; full_name: string; shop_name: string | null; messages: number; conversations: number }[]
+  chats: { messages: number; conversations: number; new_conversations: number }
+}
+export type PersonDetail = {
+  person: PersonRow
+  logins: { created_at: string; success: boolean; reason: string | null; portal: string; ip: string | null; device: string | null }[]
+  visits: { id: string; started_at: string; last_seen_at: string; source: string; campaign: string | null; pages: number; device: string | null; os: string | null; browser: string | null; city: string | null; country: string | null; ip: string | null; ip_trimmed: boolean }[]
+  conversations: { id: number; created_at: string; last_message_at: string | null; my_side: 'buyer' | 'seller'; other_party: string; product: string | null; messages: number; my_messages: number; blocked: boolean }[]
+  orders: { order_number: string; status: string; total: number; currency: string; created_at: string; paid_at: string | null }[]
+  listings: { name: string; slug: string; price: number; active: boolean; created_at: string }[]
+  invited: { full_name: string; source: string | null; created_at: string }[]
+  jobs: { applications: number; posts: number }
+}
+
 export const adminApi = {
+  peopleSummary: (days: number) => request<PeopleSummary>(`/people/summary?days=${days}`),
+  people: (p: { days: number; filter: string; q: string; sort: string; page: number }) =>
+    request<{ content: PersonRow[]; total: number; page: number }>(`/people?${new URLSearchParams({ days: String(p.days), filter: p.filter, q: p.q, sort: p.sort, page: String(p.page) })}`),
+  person: (id: string) => request<PersonDetail>(`/people/${id}`),
   invites: () => request<AdminInvites>('/invites'),
   traffic: (days: number) => request<TrafficSummary>(`/traffic?days=${days}`),
   trafficVisits: (p: { source?: string; signedIn?: boolean; q?: string; page?: number }) =>
