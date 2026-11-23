@@ -11,6 +11,7 @@ import { sellerApi } from '@/lib/seller-api'
 import { cn } from '@/lib/utils'
 import { OrderLine } from './shared'
 import { ShareShopCard } from './share-card'
+import { ViewsCard } from './views-card'
 import type { MyShop } from '@/lib/seller-api'
 
 function Tile({ value, label, to, warn }: { value: number; label: string; to: string; warn?: boolean }) {
@@ -35,6 +36,7 @@ export function SellerHomePage() {
   return (
     <div className="space-y-5 pb-20 md:pb-0">
       <ShareShopCard shop={shop} />
+      <ViewsCard />
       {!payments && (
         <div className="space-y-3 rounded-2xl bg-[#13201A] p-5 text-white">
           <div>

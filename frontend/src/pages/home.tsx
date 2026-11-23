@@ -172,7 +172,7 @@ function QuickActions({ jobsOn }: { jobsOn: boolean }) {
 function Headline() {
   const t = useT()
   return (
-    <h1 className="text-[2.35rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+    <h1 className="text-[clamp(1.9rem,9vw,2.35rem)] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
       {t('Discover. Buy. Sell.')}
       <br />
       {t('All in')}{' '}
@@ -192,8 +192,8 @@ function Hero({ jobsOn }: { jobsOn: boolean }) {
   return (
     <section className="relative isolate overflow-hidden">
       {/* phone: the photo first, edge to edge, with the orange and green wave under it */}
-      <div className="relative aspect-[16/10] w-full sm:hidden">
-        <HeroSlider variant="phone" />
+      <div className="relative aspect-[5/4] w-full sm:hidden">
+        <HeroSlider variant="phone" jobsOn={jobsOn} />
         <svg viewBox="0 0 400 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-12 w-full" aria-hidden>
           <path d="M0 30 C120 0 260 70 400 20 V60 H0Z" className="fill-market" />
           <path d="M0 42 C130 14 270 76 400 34 V60 H0Z" className="fill-primary" />
@@ -223,14 +223,14 @@ function Hero({ jobsOn }: { jobsOn: boolean }) {
         </div>
 
         {/* wide screens: the advert in a rounded panel with a wave along the bottom, the orange marks and the "Support local" note */}
-        <div className="relative hidden lg:block">
+        <div className="relative hidden min-w-0 lg:block">
           <span className="absolute -left-3 top-8 z-10 flex flex-col gap-2" aria-hidden>
             <span className="h-1.5 w-7 -rotate-[35deg] rounded-full bg-market" />
             <span className="ml-3 h-1.5 w-8 -rotate-[10deg] rounded-full bg-market" />
             <span className="ml-1 h-1.5 w-6 rotate-[20deg] rounded-full bg-market" />
           </span>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-2xl shadow-primary/20">
-            <HeroSlider variant="hero" />
+            <HeroSlider variant="hero" jobsOn={jobsOn} />
             <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-16 w-full" aria-hidden>
               <path d="M0 60 C140 20 260 90 400 30 V80 H0Z" className="fill-primary" />
             </svg>

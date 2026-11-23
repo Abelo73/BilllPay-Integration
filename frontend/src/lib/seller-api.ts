@@ -5,6 +5,14 @@ import { sessionToken } from '@/store/session'
 export type ShopStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED'
 
 /** The seller's own shop (also what staff see). */
+export type SellerViews = {
+  days: number
+  totals: { views: number; people: number; shop_views: number; product_views: number; reveals: number; chats: number }
+  series: { day: string; views: number; people: number }[]
+  products: { id: number; name: string; slug: string; views: number; people: number }[]
+  sources: { source: string; people: number }[]
+}
+
 export type MyShop = {
   id: number
   kind: ShopKind
@@ -133,6 +141,7 @@ export const sellerApi = {
   addShopPhoto: (file: File) => upload<GalleryPhoto[]>('/seller/shop/photos', file),
   removeShopPhoto: (id: number) => request<GalleryPhoto[]>(`/seller/shop/photos/${id}`, { method: 'DELETE' }),
   summary: () => request<SellerSummary>('/seller/summary'),
+  views: (days: number) => request<SellerViews>(`/seller/stats/views?days=${days}`),
 
   orders: (p: { tab: SellerOrderTab; q?: string; page?: number }) =>
     request<Page<SellerOrderRow>>(`/seller/orders?${qs(p)}`),

@@ -151,6 +151,20 @@ public abstract class IntegrationTest {
 		}
 	}
 
+	/** New shops open at once by default; the tests were written for the approval queue, so they switch it on. */
+	@BeforeEach
+	void shopApprovalOn() {
+		if (!shopApprovalOn) {
+			Res r = put("/api/admin/features/shop_approval", java.util.Map.of("value", "true"), adminToken());
+			if (r.status() != 200) {
+				throw new AssertionError("could not switch shop approval on: " + r.status() + " " + r.raw());
+			}
+			shopApprovalOn = true;
+		}
+	}
+
+	protected static volatile boolean shopApprovalOn;
+
 	/** Set false by a test that switches payments off (and back on) itself. */
 	protected static volatile boolean onlinePaymentsOn;
 

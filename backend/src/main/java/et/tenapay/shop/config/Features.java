@@ -61,6 +61,8 @@ public class Features {
 	public static final String BOOST_PRICE_7 = "boost_price_7d";
 	public static final String BOOST_PRICE_14 = "boost_price_14d";
 	public static final String PRO_PLAN = "pro_plan";
+	public static final String SHOP_APPROVAL = "shop_approval";
+	public static final String LATEST_AS_ADS = "latest_as_ads";
 	public static final String PRO_PLAN_PRICE = "pro_plan_price";
 	public static final String FREE_PLAN_MAX_PRODUCTS = "free_plan_max_products";
 	public static final String PRO_COMMISSION_OFF = "pro_commission_off";
@@ -110,6 +112,10 @@ public class Features {
 			new Def(FEATURED_TALENT_PRICE, Type.NUMBER, "49", "Jobs and CVs", "Featured talent (birr a month)", null, true),
 			new Def(STUDENT_BADGE, Type.SWITCH, "true", "Jobs and CVs", "J7 · Verified student badge",
 					"Students upload their student ID; staff check it.", true),
+			new Def(SHOP_APPROVAL, Type.SWITCH, "false", "Selling", "New shops need approval",
+					"On: Sodo Gebeya checks each new shop before its products show. Off: new shops are open at once and post for free.", true),
+			new Def(LATEST_AS_ADS, Type.SWITCH, "true", "Selling", "Newest listings fill the ad spots",
+					"The home page's Top listings show paid boosts first, then the newest listings, so the spot is never empty.", true),
 			new Def(BOOSTS, Type.SWITCH, "true", "Selling", "M16 · Boosts", "Sellers pay to put a listing on top of search and the home page.", true),
 			new Def(BOOST_PRICE_3, Type.NUMBER, "50", "Selling", "Boost 3 days (birr)", null, true),
 			new Def(BOOST_PRICE_7, Type.NUMBER, "100", "Selling", "Boost 7 days (birr)", null, true),

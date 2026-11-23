@@ -28,6 +28,9 @@ export function SellerProductsPage() {
   const t = useT()
   const features = useFeatures()
   const [boosting, setBoosting] = useState<{ id: number; name: string } | null>(null)
+  // views per product in the last 30 days (from the shop's Views card)
+  const views = useQuery({ queryKey: ['seller-views', 30], queryFn: () => sellerApi.views(30), staleTime: 120_000 })
+  const viewsOf = (id: number) => views.data?.products.find((v) => v.id === id)?.views ?? 0
   const [params, setParams] = useSearchParams()
   const status = params.get('status') ?? 'all'
   const q = params.get('q') ?? ''
@@ -95,7 +98,7 @@ export function SellerProductsPage() {
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="truncate text-sm font-bold">{p.name}</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    {formatETB(p.price)} · {t('{n} available', { n: p.available })}{p.reserved > 0 && ` · ${t('{n} held', { n: p.reserved })}`}
+                    {formatETB(p.price)} · {t('{n} available', { n: p.available })}{p.reserved > 0 && ` · ${t('{n} held', { n: p.reserved })}`}{views.data && ` · ${t('{n} views (30 days)', { n: viewsOf(p.id) })}`}
                   </p>
                   <StockBadge p={p} />
                 </div>

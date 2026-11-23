@@ -32,6 +32,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ShopService {
 
 	private final ShopRepository shops;
+	private final et.tenapay.shop.config.Features features;
 	private final ImageProcessor images;
 	private final MediaStorage storage;
 	private final SmsService sms;
@@ -69,10 +70,15 @@ public class ShopService {
 			shop.setPhone(PhoneAuthService.mobile(f.phone()));
 			shop.setArea(blankToNull(f.area()));
 			shop.setAddressLine(blankToNull(f.addressLine()));
-			shop.setStatus(ShopStatus.PENDING);
+			// approval is a switch (Admin → Features → "New shops need approval"); off = the shop is open at once
+			boolean check = features.on(et.tenapay.shop.config.Features.SHOP_APPROVAL);
+			shop.setStatus(check ? ShopStatus.PENDING : ShopStatus.APPROVED);
+			if (!check) {
+				shop.setDecidedAt(Instant.now());
+			}
 			shops.save(shop);
 			metrics.shopEvent("opened");
-			log.info("Shop #{} \"{}\" opened by {}, waiting for approval", shop.getId(), shop.getName(), ownerId);
+			log.info("Shop #{} \"{}\" opened by {}, {}", shop.getId(), shop.getName(), ownerId, check ? "waiting for approval" : "open at once");
 			return shop;
 		});
 	}

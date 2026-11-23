@@ -219,6 +219,53 @@ public class SellerController {
 						Long.class, shop.getId())));
 	}
 
+	// ---------- views (from the website's visit counting) ----------
+
+	/**
+	 * How many times the shop page and each product were opened in the last {@code days} days, by how many people, from
+	 * where, and what followed (asked for the number, started a chat). The seller's own visits are left out.
+	 */
+	@GetMapping("/stats/views")
+	@Transactional(readOnly = true)
+	public java.util.Map<String, Object> views(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "30") int days) {
+		Shop shop = shopService.requireMine();
+		int d = Math.min(Math.max(days, 1), 365);
+		java.sql.Timestamp from = java.sql.Timestamp.from(LocalDate.now(ADDIS_ABABA).minusDays(d - 1L).atStartOfDay(ADDIS_ABABA).toInstant());
+		String shopPath = "/shops/" + shop.getSlug();
+		String pv = """
+				with pv as (
+				  select e.at, v.visitor_id, v.source, pr.id as product_id, pr.name, pr.slug
+				  from traffic_events e join traffic_visits v on v.id = e.visit_id
+				  left join products pr on pr.shop_id = ? and e.path = '/product/' || pr.slug
+				  where e.kind = 'PAGE' and e.at >= ? and (e.path = ? or pr.id is not null)
+				    and (v.user_id is null or v.user_id <> ?)
+				)
+				""";
+		Object[] base = { shop.getId(), from, shopPath, shop.getOwnerId() };
+		java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+		out.put("days", d);
+		java.util.Map<String, Object> totals = new java.util.LinkedHashMap<>(jdbc.queryForMap(pv + """
+				select count(*) as views, count(distinct visitor_id) as people,
+				  count(*) filter (where product_id is null) as shop_views, count(*) filter (where product_id is not null) as product_views
+				from pv
+				""", base));
+		totals.put("reveals", jdbc.queryForObject("select count(*) from contact_reveals where shop_id = ? and created_at >= ?", Long.class, shop.getId(), from));
+		totals.put("chats", jdbc.queryForObject("select count(*) from conversations where shop_id = ? and created_at >= ?", Long.class, shop.getId(), from));
+		out.put("totals", totals);
+		out.put("series", jdbc.queryForList(pv + """
+				select to_char(date_trunc('day', at at time zone 'Africa/Addis_Ababa'), 'YYYY-MM-DD') as day, count(*) as views, count(distinct visitor_id) as people
+				from pv group by 1 order by 1
+				""", base));
+		out.put("products", jdbc.queryForList(pv + """
+				select product_id as id, name, slug, count(*) as views, count(distinct visitor_id) as people
+				from pv where product_id is not null group by product_id, name, slug order by views desc
+				""", base));
+		out.put("sources", jdbc.queryForList(pv + """
+				select source, count(distinct visitor_id) as people from pv group by source order by people desc
+				""", base));
+		return out;
+	}
+
 	// ---------- products ----------
 
 	@GetMapping("/categories")
