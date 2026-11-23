@@ -97,7 +97,7 @@ export function ForgotPasswordPage() {
           )}
 
           <p className="text-center text-sm">
-            <Link to="/login?method=email" className="font-semibold text-brand hover:underline">{t('Back to sign in')}</Link>
+            <Link to="/login?method=email" className="font-semibold text-brand hover:underline">{t('Back to sign in')}</Link> · <Link to="/help?topic=forgot#talk" className="font-semibold text-brand hover:underline">{t('No access to your email? Tell us')}</Link>
           </p>
         </CardContent>
       </Card>

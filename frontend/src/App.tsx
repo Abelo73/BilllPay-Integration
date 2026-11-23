@@ -41,6 +41,7 @@ import { SiteQrPage } from '@/pages/site-qr'
 import { InvitePage } from '@/pages/invite'
 import { AboutPage } from '@/pages/about'
 import { PrivacyPage } from '@/pages/privacy'
+import { HelpPage } from '@/pages/help'
 import { InviteClaimer } from '@/components/invite-claimer'
 import { trackPage } from '@/lib/track'
 
@@ -86,6 +87,7 @@ const router = createBrowserRouter([
       { path: '/invite', element: <InvitePage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/help', element: <HelpPage /> },
       { path: '/sell', element: <Suspense fallback={spinner}><SellPage /></Suspense> },
       { path: '/seller/*', element: <Suspense fallback={spinner}><SellerApp /></Suspense> },
       { path: '/checkout', element: <CheckoutPage /> },

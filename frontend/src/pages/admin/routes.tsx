@@ -5,6 +5,7 @@ import { AdminRidersPage } from './riders'
 import { AdminInvitesPage } from './invites'
 import { AdminTrafficPage } from './traffic'
 import { AdminPeoplePage } from './people'
+import { AdminSupportPage } from './support'
 import { AdminCategoriesPage } from './categories'
 import { AdminCategoryFieldsPage } from './category-fields'
 import { AdminChatReportsPage } from './chat-reports'
@@ -65,6 +66,7 @@ const adminRoutes: RouteObject[] = [
       { path: 'invites', element: <AdminInvitesPage /> },
       { path: 'traffic', element: <AdminTrafficPage /> },
       { path: 'people', element: <AdminPeoplePage /> },
+      { path: 'support', element: <AdminSupportPage /> },
       { path: 'payouts', element: <AdminPayoutsPage /> },
       { path: 'problems', element: <AdminProblemsPage /> },
       { path: 'problems/:id', element: <AdminProblemPage /> },

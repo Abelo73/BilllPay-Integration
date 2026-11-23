@@ -176,9 +176,22 @@ function EmailSignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
         <Link to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="text-sm font-semibold text-brand hover:underline">{t('Forgot password?')}</Link>
       </div>
       <ErrorBox error={login.error} />
+      {login.error instanceof ApiError && login.error.code === 'ACCOUNT_LOCKED' && (
+        <div className="rounded-lg border bg-card p-3 text-sm">
+          <p>{t('Don\u2019t want to wait? Reset your password: it unlocks at once.')}</p>
+          <Link to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="font-semibold text-primary hover:underline">{t('Reset and unlock')}</Link>
+        </div>
+      )}
+      {login.error instanceof ApiError && login.error.code === 'ACCOUNT_DISABLED' && (
+        <div className="rounded-lg border bg-card p-3 text-sm">
+          <p>{t('If you think it\u2019s a mistake, ask us to check it.')}</p>
+          <Link to={`/help?topic=blocked${email ? `&email=${encodeURIComponent(email)}` : ''}#talk`} className="font-semibold text-primary hover:underline">{t('Ask us to check')}</Link>
+        </div>
+      )}
       <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={login.isPending}>
         {login.isPending && <Loader2 className="animate-spin" />} {t('Sign in')}
       </Button>
+      <p className="text-center text-sm"><Link to="/help" className="font-semibold text-primary hover:underline">{t('Need help signing in?')}</Link></p>
     </form>
   )
 }

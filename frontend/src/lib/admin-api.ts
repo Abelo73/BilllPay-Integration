@@ -356,7 +356,12 @@ export type PersonDetail = {
   jobs: { applications: number; posts: number }
 }
 
+export type SupportRequest = { id: number; topic: string; full_name: string; phone: string; email: string | null; message: string | null; status: 'OPEN' | 'DONE'
+  note: string | null; done_by: string | null; created_at: string; account_id: string | null; account_name: string | null; account_enabled: boolean | null; account_locked: boolean | null; account_role: string | null }
+
 export const adminApi = {
+  support: (status: string) => request<{ requests: SupportRequest[]; open: number }>(`/support?status=${status}`),
+  supportDone: (id: number, note?: string) => request<{ done: boolean }>(`/support/${id}/done`, { method: 'POST', body: JSON.stringify({ note: note ?? null }) }),
   peopleSummary: (days: number) => request<PeopleSummary>(`/people/summary?days=${days}`),
   people: (p: { days: number; filter: string; q: string; sort: string; page: number }) =>
     request<{ content: PersonRow[]; total: number; page: number }>(`/people?${new URLSearchParams({ days: String(p.days), filter: p.filter, q: p.q, sort: p.sort, page: String(p.page) })}`),

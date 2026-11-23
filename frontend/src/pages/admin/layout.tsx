@@ -45,6 +45,7 @@ import {
   UserPlus,
   Activity,
   Contact,
+  LifeBuoy,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -60,7 +61,7 @@ import { problemAdminApi } from '@/lib/dispute-api'
 import { promoAdminApi } from '@/lib/promo-api'
 import { cn } from '@/lib/utils'
 
-type Item = { to: string; label: string; icon: typeof Package; end?: boolean; adminOnly?: boolean; badge?: 'review' | 'webhooks' | 'sellers' | 'verifications' | 'listings' | 'payouts' | 'jobs' | 'cv' | 'students' | 'problems' | 'promo' }
+type Item = { to: string; label: string; icon: typeof Package; end?: boolean; adminOnly?: boolean; badge?: 'review' | 'webhooks' | 'sellers' | 'verifications' | 'listings' | 'payouts' | 'jobs' | 'cv' | 'students' | 'problems' | 'promo' | 'support' }
 
 const GROUPS: { label: string; items: Item[] }[] = [
   {
@@ -69,6 +70,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/admin/traffic', label: 'Traffic', icon: Activity },
       { to: '/admin/people', label: 'Customers', icon: Contact },
+      { to: '/admin/support', label: 'Help requests', icon: LifeBuoy, badge: 'support' },
       { to: '/admin/orders', label: 'Orders', icon: Package, badge: 'review' },
       { to: '/admin/problems', label: 'Problems', icon: AlertTriangle, badge: 'problems' },
       { to: '/admin/verifications', label: 'Verifications', icon: BadgeCheck, badge: 'verifications' },
@@ -299,6 +301,7 @@ export function AdminLayout() {
   const workQueue = useQuery({ queryKey: ['admin-work-counts'], queryFn: workAdminApi.counts, enabled: signedIn, refetchInterval: 60_000 })
   const problemQueue = useQuery({ queryKey: ['admin-problem-count'], queryFn: problemAdminApi.count, enabled: signedIn, refetchInterval: 60_000 })
   const promoQueue = useQuery({ queryKey: ['admin-promo-counts'], queryFn: promoAdminApi.counts, enabled: signedIn, refetchInterval: 60_000 })
+  const supportQueue = useQuery({ queryKey: ['admin-support-count'], queryFn: () => adminApi.support('OPEN'), enabled: signedIn, refetchInterval: 60_000 })
 
   const staff = adminToken.session()
   if (!signedIn) {
@@ -317,6 +320,7 @@ export function AdminLayout() {
     students: workQueue.data?.studentsWaiting ?? 0,
     problems: problemQueue.data?.open ?? 0,
     promo: (promoQueue.data?.boosts ?? 0) + (promoQueue.data?.plans ?? 0),
+    support: supportQueue.data?.open ?? 0,
   }
 
   const toggle = () => {

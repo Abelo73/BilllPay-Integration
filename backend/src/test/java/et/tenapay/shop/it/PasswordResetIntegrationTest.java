@@ -49,6 +49,23 @@ class PasswordResetIntegrationTest extends IntegrationTest {
 	}
 
 	@Test
+	void resettingThePasswordEndsALockFromWrongPasswords() {
+		String email = unique("lock") + "@it.test";
+		assertThat(post("/api/auth/register", Map.of("fullName", "Locked Person", "email", email, "password", "Locked-pass-2026")).status()).isEqualTo(200);
+		for (int i = 0; i < 5; i++) {
+			post("/api/auth/login", Map.of("email", email, "password", "wrong-password-" + i));
+		}
+		Res locked = post("/api/auth/login", Map.of("email", email, "password", "Locked-pass-2026"));
+		assertThat(locked.body().path("code").asString()).as(locked.raw()).isEqualTo("ACCOUNT_LOCKED");
+
+		assertThat(post("/api/auth/password/forgot", Map.of("email", email)).status()).isEqualTo(200);
+		String code = resetCodeEmailed(email);
+		assertThat(post("/api/auth/password/reset", Map.of("email", email, "code", code, "newPassword", "New-locked-pass-2026")).status()).isEqualTo(200);
+		Res in = post("/api/auth/login", Map.of("email", email, "password", "New-locked-pass-2026"));
+		assertThat(in.status()).as("no 15-minute wait after a reset: " + in.raw()).isEqualTo(200);
+	}
+
+	@Test
 	void forgotThenResetThenSignIn() {
 		String email = unique("reset") + "@it.test";
 		Res reg = post("/api/auth/register", Map.of("fullName", "Forgetful Person", "email", email, "password", "Old-pass-2026"));

@@ -15,7 +15,7 @@ import {
   Store,
   Truck,
   User,
-  Wrench, Info } from 'lucide-react'
+  Wrench, Info, LifeBuoy } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 
@@ -144,6 +144,7 @@ function MobileMenu() {
     { to: '/work', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/favourites', label: 'Favourites', icon: Heart },
     { to: '/about', label: 'About us', icon: Info },
+    { to: '/help', label: 'Help and support', icon: LifeBuoy },
     ...(payments ? [{ to: '/orders/track', label: 'Track order', icon: Truck }] : []),
     ...(session ? [{ to: '/account', label: 'My orders', icon: Package }] : []),
   ]
@@ -262,6 +263,7 @@ function Footer() {
   ]
   const help = [
     { to: '/about', label: 'About us' },
+    { to: '/help', label: 'Help and support' },
     { to: '/#faq', label: 'Questions' },
     ...(payments ? [{ to: '/orders/track', label: 'Track your order' }] : []),
     { to: '/categories', label: 'All categories' },

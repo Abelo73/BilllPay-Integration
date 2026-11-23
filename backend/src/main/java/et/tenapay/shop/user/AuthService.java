@@ -75,7 +75,7 @@ public class AuthService {
 					"Too many failed sign-in attempts. Try again after " + TIME.format(attempt.user().getLockedUntil()) + ".",
 					Map.of("lockedUntil", attempt.user().getLockedUntil()));
 			case "DISABLED" -> throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED",
-					"This account is disabled. Contact support.");
+					"This account is blocked. If you think it is a mistake, ask us to check it on the Help page or call +251 914 088 572.");
 			default -> throw new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Invalid email or password.");
 		}
 	}
@@ -176,7 +176,7 @@ public class AuthService {
 				throw new ApiException(HttpStatus.FORBIDDEN, "USE_ADMIN_PAGE", "Admin accounts sign in on the admin page.");
 			}
 			if (!u.isEnabled()) {
-				throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account is disabled. Contact support.");
+				throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account is blocked. If you think it is a mistake, ask us to check it on the Help page or call +251 914 088 572.");
 			}
 			if (u.isLocked()) {
 				throw new ApiException(HttpStatus.LOCKED, "ACCOUNT_LOCKED", "Too many failed sign-in attempts. Try again later.");
@@ -203,6 +203,9 @@ public class AuthService {
 			User u = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
 			u.setPasswordHash(passwords.encode(newPassword));
 			u.revokeSessions();
+			// the emailed code proved it is their account: a reset also ends a lock from too many wrong passwords
+			u.setFailedLogins(0);
+			u.setLockedUntil(null);
 			return u;
 		});
 		java.util.concurrent.CompletableFuture.runAsync(() -> notifications.onPasswordChanged(user.getId(),

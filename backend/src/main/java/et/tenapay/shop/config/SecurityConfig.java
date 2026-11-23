@@ -54,6 +54,8 @@ public class SecurityConfig {
 						// user management and login history: admins only
 						.requestMatchers("/api/admin/users/**", "/api/admin/login-events/**").hasRole("ADMIN")
 						// support staff can look at everything, only admins can change things (refunds, replays, ...)
+						// support staff answer help requests; unblocking an account stays with admins
+						.requestMatchers(HttpMethod.POST, "/api/admin/support/*/done").hasAnyRole("ADMIN", "SUPPORT")
 						.requestMatchers(HttpMethod.GET, "/api/admin/**").hasAnyRole("ADMIN", "SUPPORT")
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/me/**").authenticated()
