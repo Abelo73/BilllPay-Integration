@@ -27,10 +27,10 @@ type Explainer = {
 }
 const EXPLAINERS: (Slide & { explainer: Explainer; jobsOnly?: boolean })[] = [
   { id: 'what', title: '', subtitle: null, image: null, to: '/shop', explainer: {
-    tone: 'red', kicker: 'What is Sodo Gebeya?', title: 'The online market of Wolaita Sodo', cta: 'Explore',
+    tone: 'red', kicker: 'What is Sodo Gebeya?', title: 'The first online market of Wolaita Sodo', cta: 'Explore',
     items: [{ icon: ShoppingCart, label: 'Buy' }, { icon: Store, label: 'Sell' }, { icon: BriefcaseBusiness, label: 'Find work' }, { icon: Wrench, label: 'Hire' }] } },
-  { id: 'why', title: '', subtitle: null, image: null, to: '/#faq', explainer: {
-    tone: 'ink', kicker: 'Why Sodo Gebeya?', title: 'Local, free and safe', cta: 'Questions',
+  { id: 'why', title: '', subtitle: null, image: null, to: '/about', explainer: {
+    tone: 'ink', kicker: 'Why Sodo Gebeya?', title: 'Local, free and safe', cta: 'About us',
     items: [{ icon: MapPin, label: 'Sellers near you' }, { icon: MessageCircle, label: 'Chat or call' }, { icon: BadgeCheck, label: 'Verified sellers' }] } },
   { id: 'buy', title: '', subtitle: null, image: null, to: '/shop', explainer: {
     tone: 'cloth', kicker: 'How to buy', title: 'Find it. Ask. Meet.', cta: 'Start shopping', steps: ['Search', 'Chat or call', 'Meet and pay'] } },
@@ -198,7 +198,7 @@ function ExplainerSlide({ e, variant, active, onOpen }: { e: Explainer; variant:
       <span className="gifaata-band absolute inset-x-0 top-0 h-2" aria-hidden />
       <LogoSymbol className={cn('pointer-events-none absolute -right-10 -bottom-10', phone ? 'size-44' : 'size-80', c.mark)} />
       <p className={cn('font-bold uppercase tracking-[0.14em]', c.kicker, phone ? 'text-[11px]' : 'text-sm')}>{t(e.kicker)}</p>
-      <h2 className={cn('mt-1 max-w-[16ch] font-extrabold leading-[1.08] tracking-tight', phone ? 'text-[1.55rem]' : 'text-5xl')}>{t(e.title)}</h2>
+      <h2 className={cn('mt-1 max-w-[16ch] font-extrabold leading-[1.08] tracking-tight', phone ? 'text-[1.4rem]' : 'text-4xl')}>{t(e.title)}</h2>
       <div className={cn('flex items-center', phone && 'flex-1 py-3')}>
         {e.items && (
           <ul className={cn('grid w-full gap-2', e.items.length === 4 ? 'grid-cols-4' : 'grid-cols-3', !phone && 'gap-3')}>

@@ -29,7 +29,7 @@ export function AboutPage() {
         <LogoSymbol className="pointer-events-none absolute -bottom-20 -right-16 size-80 opacity-10" />
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F2B300]">{t('About us')}</p>
-          <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t('The online market of Wolaita Sodo')}</h1>
+          <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t('The first online market of Wolaita Sodo')}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/85">{t('Made in Sodo, for Sodo. One place to buy, sell, find work and hire skilled people, from your phone.')}</p>
         </div>
       </section>

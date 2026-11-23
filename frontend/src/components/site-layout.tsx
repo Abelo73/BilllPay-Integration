@@ -15,8 +15,7 @@ import {
   Store,
   Truck,
   User,
-  Wrench,
-} from 'lucide-react'
+  Wrench, Info } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 
@@ -84,6 +83,7 @@ const NAV = [
   { to: '/work', label: 'Jobs' },
   { to: '/chats', label: 'Chats' },
   { to: '/sell', label: 'Sell' },
+  { to: '/about', label: 'About' },
 ]
 
 /** Desktop link with the green underline when active. */
@@ -143,6 +143,7 @@ function MobileMenu() {
     { to: '/services', label: 'Services', icon: Wrench },
     { to: '/work', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/favourites', label: 'Favourites', icon: Heart },
+    { to: '/about', label: 'About us', icon: Info },
     ...(payments ? [{ to: '/orders/track', label: 'Track order', icon: Truck }] : []),
     ...(session ? [{ to: '/account', label: 'My orders', icon: Package }] : []),
   ]
@@ -285,8 +286,8 @@ function Footer() {
           <p className="text-sm font-semibold text-[#F2B300]">{t('Buy. Sell. Grow Together.')}</p>
           <p className="max-w-xs text-sm text-white/70">
             {payments
-              ? t('The online market for Wolaita Sodo: buy from local shops and people, pay with BillPay, get it delivered in town.')
-              : t('The online market for Wolaita Sodo: buy and sell with local shops and people, find work, and hire skilled workers.')}
+              ? t('The first online market of Wolaita Sodo: buy from local shops and people, pay with BillPay, get it delivered in town.')
+              : t('The first online market of Wolaita Sodo: buy and sell with local shops and people, find work, and hire skilled workers.')}
           </p>
         </div>
         <FooterLinks title={t('Quick Links')} links={quick} />

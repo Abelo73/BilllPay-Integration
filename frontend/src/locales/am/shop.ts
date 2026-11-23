@@ -254,4 +254,11 @@ export const shop: Record<string, string> = {
   '8. Changes': '8. ለውጦች',
   'Questions about your data? Call or message +251 914 088 572.': 'ስለ መረጃዎ ጥያቄ አለዎት? በ+251 914 088 572 ይደውሉ ወይም መልዕክት ይላኩ።',
   'By creating an account you accept how we use your data:': 'አካውንት በመክፈት መረጃዎን የምንጠቀምበትን መንገድ ይቀበላሉ፦',
+  'About': 'ስለ እኛ',
+  'The first online market of Wolaita Sodo': 'የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ',
+  "Wolaita Sodo's first online market": 'የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ',
+  'Learn about us': 'ስለ እኛ ይወቁ',
+  'The first online market of Wolaita Sodo. Simple and trusted, for our community.': 'የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ። ቀላል እና የታመነ፣ ለማህበረሰባችን።',
+  'The first online market of Wolaita Sodo: buy and sell with local shops and people, find work, and hire skilled workers.': 'የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ፦ ከአካባቢው ሱቆችና ሰዎች ጋር ይግዙ፣ ይሽጡ፣ ስራ ያግኙ፣ ባለሙያዎችን ይቅጠሩ።',
+  'The first online market of Wolaita Sodo: buy from local shops and people, pay with BillPay, get it delivered in town.': 'የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ፦ ከአካባቢው ሱቆችና ሰዎች ይግዙ፣ በBillPay ይክፈሉ፣ በከተማው ውስጥ ይደርስልዎታል።',
 }

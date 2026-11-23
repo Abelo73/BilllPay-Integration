@@ -205,7 +205,7 @@ function Hero({ jobsOn }: { jobsOn: boolean }) {
         <div className="min-w-0 space-y-5 sm:space-y-6">
           <Reveal className="hidden sm:block">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-primary">
-              <MapPin className="size-4" /> {t('Wolaita Sodo')}
+              <MapPin className="size-4" /> {t("Wolaita Sodo's first online market")}
             </span>
           </Reveal>
           <Reveal delay={60}><Headline /></Reveal>
@@ -540,7 +540,8 @@ function WhySodo() {
             <Handshake className="size-14 shrink-0 text-primary" strokeWidth={1.5} />
             <div>
               <p className="text-xl font-extrabold">{t('Why Sodo Gebeya?')}</p>
-              <p className="text-sm text-muted-foreground">{t('A simple and trusted platform for our community.')}</p>
+              <p className="text-sm text-muted-foreground">{t('The first online market of Wolaita Sodo. Simple and trusted, for our community.')}</p>
+              <Link to="/about" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{t('Learn about us')} <ArrowRight className="size-4" /></Link>
             </div>
           </div>
           <ul className="grid flex-1 grid-cols-3 gap-2 lg:divide-x lg:divide-primary/15">
