@@ -260,11 +260,13 @@ function Footer() {
     { to: '/invite', label: 'Invite friends' },
   ]
   const help = [
+    { to: '/about', label: 'About us' },
     { to: '/#faq', label: 'Questions' },
     ...(payments ? [{ to: '/orders/track', label: 'Track your order' }] : []),
     { to: '/categories', label: 'All categories' },
     { to: '/work/cv', label: 'Professional CV' },
     { to: '/docs/Sodo_Gebeya_How_To_Use.pdf', label: 'How to use (PDF)' },
+    { to: '/privacy', label: 'Privacy' },
   ]
   return (
     <footer className="relative isolate mt-12 overflow-hidden bg-[#161616] pb-20 text-white md:pb-0 print:hidden">

@@ -405,6 +405,9 @@ function EmailRegister({ onDone }: { onDone: (s: Session) => void }) {
       <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={register.isPending}>
         {register.isPending && <Loader2 className="animate-spin" />} {t('Create account')}
       </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        {t('By creating an account you accept how we use your data:')} <Link to="/privacy" className="font-semibold text-primary hover:underline">{t('Privacy')}</Link>
+      </p>
     </form>
   )
 }
