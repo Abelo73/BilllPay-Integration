@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ArrowLeft, FlaskConical, Loader2, Mail, Phone, ShieldCheck, Truck, UserRound } from 'lucide-react'
+import { ArrowLeft, BriefcaseBusiness, FlaskConical, Loader2, Mail, MessageCircle, Phone, ShieldCheck, Store, Truck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ import { api, ApiError, type EmailCodeSent } from '@/lib/api'
 import { GoogleSignInButton } from '@/components/google-sign-in'
 import { useT } from '@/lib/i18n'
 import { type Session, useSession } from '@/store/session'
+import { useFeatures } from '@/lib/features'
 
 /** Only same-site paths are accepted as a post-login destination. */
 function safeNext(next: string | null) {
@@ -22,14 +23,24 @@ function safeNext(next: string | null) {
 
 function AuthShell({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   const t = useT()
+  const { payments } = useFeatures()
   return (
     <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-8 sm:px-6 md:py-14 lg:grid-cols-2">
       <div className="hidden space-y-6 lg:block">
-        <img src="/products/habesha-netela.jpg" alt="" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
-        <ul className="space-y-3 text-sm text-muted-foreground">
-          <li className="flex items-center gap-3"><Truck className="size-4 text-success" /> {t('Track your orders')}</li>
-          <li className="flex items-center gap-3"><ShieldCheck className="size-4 text-success" /> {t('Pay safely with BillPay')}</li>
-        </ul>
+        <div className="relative overflow-hidden rounded-3xl shadow-xl ring-4 ring-[#F2B300]/30">
+          <img src="/brand/promo-phone.jpg" alt={t('A woman in Wolaita Gifaata clothing showing Sodo Gebeya on her phone at the market')} width={1536} height={1024} className="aspect-[4/3] w-full object-cover object-[62%_center]" />
+          <span className="gifaata-band absolute inset-x-0 bottom-0 h-2.5" aria-hidden />
+        </div>
+        <div>
+          <p className="text-lg font-extrabold">{t('The first online market of Wolaita Sodo')}</p>
+          <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+            <li className="flex items-center gap-3"><MessageCircle className="size-4 text-primary" /> {t('Chat with sellers and buyers in Sodo')}</li>
+            <li className="flex items-center gap-3"><Store className="size-4 text-primary" /> {t('Sell for free, right from your phone')}</li>
+            <li className="flex items-center gap-3"><BriefcaseBusiness className="size-4 text-primary" /> {t('Find jobs and skilled workers near you')}</li>
+            {payments && <li className="flex items-center gap-3"><Truck className="size-4 text-primary" /> {t('Track your orders')}</li>}
+            {payments && <li className="flex items-center gap-3"><ShieldCheck className="size-4 text-primary" /> {t('Pay safely with BillPay')}</li>}
+          </ul>
+        </div>
       </div>
       <Card className="w-full">
         <CardContent className="space-y-6 pt-2">

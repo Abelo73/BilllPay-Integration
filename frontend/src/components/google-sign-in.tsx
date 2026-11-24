@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
 import { api, ApiError } from '@/lib/api'
-import { useT } from '@/lib/i18n'
+import { useLang, useT } from '@/lib/i18n'
 import type { Session } from '@/store/session'
 
 type GoogleId = {
@@ -37,6 +37,7 @@ function loadGoogle(): Promise<void> {
 /** "Continue with Google". Shown only when the server has Google sign-in turned on. */
 export function GoogleSignInButton({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   const t = useT()
+  const lang = useLang((st) => st.lang)
   const box = useRef<HTMLDivElement>(null)
   const config = useQuery({ queryKey: ['google-config'], queryFn: api.googleConfig, staleTime: Infinity, retry: false })
   const signIn = useMutation({
@@ -64,6 +65,8 @@ export function GoogleSignInButton({ onSignedIn }: { onSignedIn: (s: Session) =>
           text: 'continue_with',
           shape: 'pill',
           width: 320,
+          // the button speaks the site's language, not the browser's
+          locale: lang === 'am' ? 'am' : 'en',
         })
       })
       .catch(() => {
@@ -73,7 +76,7 @@ export function GoogleSignInButton({ onSignedIn }: { onSignedIn: (s: Session) =>
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId])
+  }, [clientId, lang])
 
   if (!clientId) return null
   return (

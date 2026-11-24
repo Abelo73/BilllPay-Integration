@@ -315,4 +315,7 @@ export const shop: Record<string, string> = {
   'Open camera': 'ካሜራ ክፈት',
   'A woman in Wolaita Gifaata clothing showing Sodo Gebeya on her phone at the market': 'በወላይታ ጊፋታ ልብስ የለበሰች ሴት በገበያ ውስጥ ሶዶ ገበያን በስልኳ ስታሳይ',
   'Shop Local. Grow Together. Sodo Gebeya, Wolaita Sodo online marketplace': 'በአካባቢዎ ይግዙ። አብረን እናድግ። ሶዶ ገበያ፣ የወላይታ ሶዶ የኦንላይን ገበያ',
+  'Chat with sellers and buyers in Sodo': 'በሶዶ ካሉ ሻጮችና ገዢዎች ጋር ያውሩ',
+  'Sell for free, right from your phone': 'በነጻ ይሽጡ፣ ከስልክዎ በቀጥታ',
+  'Find jobs and skilled workers near you': 'በአቅራቢያዎ ስራዎችንና ባለሙያዎችን ያግኙ',
 }
