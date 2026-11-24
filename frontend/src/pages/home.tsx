@@ -532,6 +532,24 @@ function LocalServices() {
 
 // ------------------------------------------------------------------ why sodo gebeya
 
+/** The "Shop Local. Grow Together." advert: one big picture that opens the Marketplace. */
+function PromoBanner() {
+  const t = useT()
+  return (
+    <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+      <Reveal>
+        <Link to="/shop" className="group block overflow-hidden rounded-3xl shadow-xl shadow-primary/15 ring-1 ring-black/5">
+          <picture>
+            <source media="(max-width: 700px)" srcSet="/brand/promo-shop-local-900.jpg" />
+            <img src="/brand/promo-shop-local.jpg" alt={t('Shop Local. Grow Together. Sodo Gebeya, Wolaita Sodo online marketplace')} width={1536} height={1024} loading="lazy"
+              className="aspect-[3/2] w-full object-cover transition duration-700 group-hover:scale-[1.02] md:aspect-[2/1] md:object-[center_6%]" />
+          </picture>
+        </Link>
+      </Reveal>
+    </section>
+  )
+}
+
 function WhySodo() {
   const t = useT()
   const signedIn = useSession((s) => !!s.session)
@@ -614,6 +632,7 @@ export function HomePage() {
         <LocalServices />
       </section>
       <TopListings />
+      <PromoBanner />
       <WhySodo />
       <Faq payments={features.payments} />
     </>

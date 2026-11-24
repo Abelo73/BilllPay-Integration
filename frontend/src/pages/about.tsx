@@ -27,10 +27,16 @@ export function AboutPage() {
       <section className="relative overflow-hidden bg-[#C1121F] text-white">
         <div className="gifaata-band h-3" aria-hidden />
         <LogoSymbol className="pointer-events-none absolute -bottom-20 -right-16 size-80 opacity-10" />
-        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 md:grid-cols-[1.15fr_1fr]">
+          <div>
           <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F2B300]">{t('About us')}</p>
-          <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t('The first online market of Wolaita Sodo')}</h1>
+          <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl md:text-[2.6rem]">{t('The first online market of Wolaita Sodo')}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/85">{t('Made in Sodo, for Sodo. One place to buy, sell, find work and hire skilled people, from your phone.')}</p>
+          </div>
+          <picture className="block overflow-hidden rounded-3xl shadow-2xl shadow-black/30 ring-4 ring-[#F2B300]/40">
+            <source media="(max-width: 700px)" srcSet="/brand/promo-phone-900.jpg" />
+            <img src="/brand/promo-phone.jpg" alt={t('A woman in Wolaita Gifaata clothing showing Sodo Gebeya on her phone at the market')} width={1536} height={1024} className="aspect-[3/2] w-full object-cover" />
+          </picture>
         </div>
       </section>
 

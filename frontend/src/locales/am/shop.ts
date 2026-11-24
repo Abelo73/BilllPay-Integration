@@ -313,4 +313,6 @@ export const shop: Record<string, string> = {
   '1. Take your seller photo': '1. የሻጭ ፎቶዎን ያንሱ',
   'A live selfie with your phone camera. It becomes your profile picture and helps buyers trust you.': 'በስልክዎ ካሜራ የሚነሳ ቀጥታ ሰልፊ። የመገለጫ ፎቶዎ ይሆናል፣ ገዢዎችም እንዲያምኑዎት ይረዳል።',
   'Open camera': 'ካሜራ ክፈት',
+  'A woman in Wolaita Gifaata clothing showing Sodo Gebeya on her phone at the market': 'በወላይታ ጊፋታ ልብስ የለበሰች ሴት በገበያ ውስጥ ሶዶ ገበያን በስልኳ ስታሳይ',
+  'Shop Local. Grow Together. Sodo Gebeya, Wolaita Sodo online marketplace': 'በአካባቢዎ ይግዙ። አብረን እናድግ። ሶዶ ገበያ፣ የወላይታ ሶዶ የኦንላይን ገበያ',
 }
