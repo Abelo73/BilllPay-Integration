@@ -42,6 +42,7 @@ import { InvitePage } from '@/pages/invite'
 import { AboutPage } from '@/pages/about'
 import { PrivacyPage } from '@/pages/privacy'
 import { HelpPage } from '@/pages/help'
+import { WelcomePage } from '@/pages/welcome'
 import { InviteClaimer } from '@/components/invite-claimer'
 import { trackPage } from '@/lib/track'
 import { PageSkeleton } from '@/components/skeletons'
@@ -86,6 +87,7 @@ const router = createBrowserRouter([
       { path: '/about', element: <AboutPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '/help', element: <HelpPage /> },
+      { path: '/welcome', element: <WelcomePage /> },
       { path: '/sell', element: <Suspense fallback={spinner}><SellPage /></Suspense> },
       { path: '/seller/*', element: <Suspense fallback={spinner}><SellerApp /></Suspense> },
       { path: '/checkout', element: <CheckoutPage /> },

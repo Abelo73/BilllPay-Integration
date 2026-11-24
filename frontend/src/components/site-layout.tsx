@@ -38,6 +38,7 @@ import { cartTotals, useCart } from '@/store/cart'
 import { toast } from 'sonner'
 
 import { useSession } from '@/store/session'
+import { WelcomePopup } from '@/components/welcome-popup'
 
 /** Shown only while payments go to BillPay's sandbox; with live keys real money moves, so it must not claim otherwise. */
 function SandboxBanner() {
@@ -340,6 +341,7 @@ export function SiteLayout() {
       <Header />
       <main className="flex-1">
         <Outlet />
+          <WelcomePopup />
       </main>
       <Footer />
       <BottomNav />

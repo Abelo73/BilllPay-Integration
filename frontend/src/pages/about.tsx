@@ -65,6 +65,14 @@ export function AboutPage() {
               <li className="flex gap-2"><BriefcaseBusiness className="size-4 shrink-0 text-primary" /> {t('Software developer at a fintech company in Addis Ababa')}</li>
               <li className="flex gap-2"><Heart className="size-4 shrink-0 text-primary" /> {t('Building Sodo Gebeya for his home town')}</li>
             </ul>
+            <div className="flex items-center gap-4 border-t p-6">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[#C1121F] text-xl font-extrabold text-white ring-4 ring-[#C1121F]/25">R</span>
+              <div>
+                <p className="text-lg font-extrabold">Ruth</p>
+                <p className="text-sm font-semibold text-primary">{t('Social media manager')}</p>
+                <p className="text-xs text-muted-foreground">{t('Runs our Facebook, Telegram and TikTok, and answers your messages')}</p>
+              </div>
+            </div>
           </div>
         </section>
 

@@ -35,6 +35,7 @@ public class AuthService {
 	private final TokenService tokens;
 	private final TransactionTemplate tx;
 	private final et.tenapay.shop.notification.NotificationService notifications;
+	private final et.tenapay.shop.inbox.InboxService inbox;
 
 	/** Burned on unknown emails so a miss takes as long as a wrong password. */
 	private String dummyHash;
@@ -238,8 +239,32 @@ public class AuthService {
 	}
 
 	public Session session(User user) {
+		welcome(user);
 		TokenService.IssuedToken t = tokens.issue(user);
 		return new Session(t.token(), t.expiresAt(), UserView.of(user));
+	}
+
+	/** A new account is this young or younger when it first signs in; older accounts never get the welcome. */
+	static final java.time.Duration WELCOME_WINDOW = java.time.Duration.ofDays(2);
+
+	/**
+	 * The welcome note for a new customer, in their language, once (the inbox ignores a second one with the same key).
+	 * It links to /welcome: who made Sodo Gebeya, and how to reach the team.
+	 */
+	private void welcome(User user) {
+		if (user.getRole() != Role.CUSTOMER || user.getCreatedAt() == null
+				|| user.getCreatedAt().isBefore(Instant.now().minus(WELCOME_WINDOW))) {
+			return;
+		}
+		String first = user.getFullName() == null || user.getFullName().isBlank() ? "" : " " + user.getFullName().trim().split("\\s+")[0];
+		boolean am = "am".equals(user.getLanguage());
+		String title = am ? "እንኳን ወደ ሶዶ ገበያ በደህና መጡ! 🎉" : "Welcome to Sodo Gebeya! 🎉";
+		String body = am
+				? "ሰላም" + first + "! ሶዶ ገበያ የወላይታ ሶዶ የመጀመሪያው የኦንላይን ገበያ ነው፣ በአቤል አዲሱ የተገነባ። ይግዙ፣ በነጻ ይሽጡ፣ ስራ ያግኙ፣ ባለሙያ ይቅጠሩ። "
+						+ "ጥያቄ ወይም ሀሳብ አለዎት? የማህበራዊ ሚዲያ ኃላፊያችን ሩት እያንዳንዱን መልዕክት ታነባለች። ለማንበብና ለማነጋገር እዚህ ይንኩ።"
+				: "Selam" + first + "! Sodo Gebeya is the first online market of Wolaita Sodo, built by Abel Adisu. Buy, sell for free, find work "
+						+ "and hire skilled people. A question or an idea? Ruth, our social media manager, reads every message. Tap here to read our welcome and talk to us.";
+		inbox.notify(user.getId(), et.tenapay.shop.inbox.InboxItem.Kind.SYSTEM, title, body, "/welcome", "welcome:" + user.getId());
 	}
 
 	/** Records a sign-in attempt; {@code who} is the email or phone the person used. */
