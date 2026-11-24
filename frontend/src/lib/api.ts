@@ -30,6 +30,9 @@ export type Product = {
   specs?: SpecLine[]
   /** when it went up (ISO time) */
   listedAt?: string | null
+  /** where buyers see the seller (rounded for privacy); null = no location */
+  lat?: number | null
+  lng?: number | null
 }
 
 export type ItemCondition = 'NEW' | 'LIKE_NEW' | 'USED'
@@ -282,7 +285,7 @@ export const api = {
   /** The rider's live position on a signed-in buyer's order (empty when none). */
   riderLocation: (orderNumber: string) => request<RiderLive[]>(`/orders/${encodeURIComponent(orderNumber)}/rider-location`),
   /** `spec.<key>`: detail filters, e.g. { 'spec.brand': 'Samsung' } */
-  products: (params: { category?: string; q?: string; sort?: string; page?: number; size?: number; shop?: string; minPrice?: string; maxPrice?: string; area?: string; near?: string; condition?: string; [spec: `spec.${string}`]: string }) => {
+  products: (params: { category?: string; q?: string; sort?: string; page?: number; size?: number; shop?: string; minPrice?: string; maxPrice?: string; area?: string; near?: string; condition?: string; lat?: number; lng?: number; radiusKm?: number; [spec: `spec.${string}`]: string }) => {
     const qs = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))
     return request<Page<Product>>(`/products?${qs}`)

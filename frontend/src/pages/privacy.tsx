@@ -81,6 +81,12 @@ export function PrivacyPage() {
           </ul>
         </Part>
 
+        <Part title="Location (near me)">
+          <p><b>Buyers:</b> when you use "Near me", your location stays on your phone. Only a rough point (about 1 km) is sent to find nearby items, and it is not saved. You can choose an area instead of sharing your location.</p>
+          <p><b>Sellers:</b> your shop's place is shown to buyers within about 150 m, unless you choose to show the exact spot. Sellers who sell as "just me" are shown only as their area, never their home.</p>
+          <p>Map search and map pictures come from OpenStreetMap. The search only receives the words you type.</p>
+        </Part>
+
         <Part title="6. On your phone">
           <p>We save a few small things in your browser so the site works: your sign-in, language and theme, a random visit number, your area for "near me first", whether you closed the install message, and an invite code you followed. There are no advertising or tracking cookies from other companies.</p>
         </Part>

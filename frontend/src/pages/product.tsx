@@ -22,6 +22,7 @@ import { brandOf, recordInterest } from '@/lib/interests'
 import { MAX_QTY, useCart } from '@/store/cart'
 import { NotFoundPage } from './not-found'
 import { ProductPageSkeleton } from '@/components/skeletons'
+import { ProductDistance } from '@/components/near-distance'
 
 /** Main photo with clickable thumbnails; falls back to the category illustration when there are no photos. */
 function Gallery({ name, categorySlug, images }: { name: string; categorySlug: string; images: { url: string; thumbUrl: string }[] }) {
@@ -105,6 +106,7 @@ export function ProductPage() {
                 </p>
               )}
             </div>
+            <ProductDistance lat={p.lat} lng={p.lng} area={p.area} sellerName={p.seller?.name} />
             {!!p.specs?.length && (
               <section aria-labelledby="details-title" className="overflow-hidden rounded-2xl border">
                 <h2 id="details-title" className="border-b bg-muted/50 px-4 py-2.5 text-sm font-bold">{t('Details')}</h2>

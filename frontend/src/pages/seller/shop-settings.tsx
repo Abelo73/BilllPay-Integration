@@ -11,6 +11,7 @@ import { useT } from '@/lib/i18n'
 import { sellerApi, type MyShop } from '@/lib/seller-api'
 import { ShopLogo } from './layout'
 import { ShopForm } from './shop-form'
+import { ShopLocationCard } from './location-card'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -231,6 +232,7 @@ export function SellerShopPage() {
           </div>
         </CardContent>
       </Card>
+      <ShopLocationCard shop={shop} />
       <GalleryCard />
       <SocialCard />
       <Card>

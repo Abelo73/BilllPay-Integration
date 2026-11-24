@@ -219,6 +219,18 @@ public class SellerController {
 						Long.class, shop.getId())));
 	}
 
+	// ---------- location ("near me") ----------
+
+	public record LocationRequest(Double lat, Double lng, boolean exact) {
+	}
+
+	/** Sets the shop's own pin; empty lat/lng goes back to the area's point. */
+	@PutMapping("/shop/location")
+	public ShopDto setLocation(@RequestBody LocationRequest req) {
+		Shop shop = shopService.requireMine();
+		return ShopDto.of(shopService.setLocation(shop.getId(), req.lat(), req.lng(), req.exact()), media);
+	}
+
 	// ---------- views (from the website's visit counting) ----------
 
 	/**

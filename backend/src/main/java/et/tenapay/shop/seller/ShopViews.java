@@ -13,13 +13,14 @@ public final class ShopViews {
 	/** For the shop's owner and for staff. */
 	public record ShopDto(Long id, String kind, String name, String slug, String description, String phone,
 			String area, String addressLine, String logoUrl, String coverUrl, String status, String statusNote,
-			Instant decidedAt, Instant createdAt, Instant verifiedAt, boolean pro, Instant planUntil) {
+			Instant decidedAt, Instant createdAt, Instant verifiedAt, boolean pro, Instant planUntil,
+			Double lat, Double lng, boolean locationPinned, boolean locationExact) {
 
 		public static ShopDto of(Shop s, MediaProperties media) {
 			return new ShopDto(s.getId(), s.getKind().name(), s.getName(), s.getSlug(), s.getDescription(),
 					s.getPhone(), s.getArea(), s.getAddressLine(), url(s.getLogoKey(), media),
 					url(s.getCoverKey(), media), s.getStatus().name(), s.getStatusNote(), s.getDecidedAt(),
-					s.getCreatedAt(), s.getVerifiedAt(), s.pro(), s.getPlanUntil());
+					s.getCreatedAt(), s.getVerifiedAt(), s.pro(), s.getPlanUntil(), s.getLat(), s.getLng(), s.isLocationPinned(), s.isLocationExact());
 		}
 	}
 

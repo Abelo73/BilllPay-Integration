@@ -19,7 +19,7 @@ const pinIcon = () =>
  * Lets the person place their address on the map: tap the map, drag the pin, or use their phone's location. Only the
  * owner of the address ever sees the pin.
  */
-export function LocationPicker({ value, onChange }: { value: Pin | null; onChange: (pin: Pin | null) => void }) {
+export function LocationPicker({ value, onChange, note }: { value: Pin | null; onChange: (pin: Pin | null) => void; note?: string }) {
   const t = useT()
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
@@ -64,14 +64,33 @@ export function LocationPicker({ value, onChange }: { value: Pin | null; onChang
     }
     m.on('click', (e: L.LeafletMouseEvent) => placeAt(e.latlng))
     // the map is inside a form that may have just opened: measure it again once it is visible
-    setTimeout(() => m.invalidateSize(), 50)
+    const resize = window.setTimeout(() => m.invalidateSize(), 50)
     return () => {
+      window.clearTimeout(resize)
       m.remove()
       map.current = null
       marker.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // a pin chosen outside the map (a search result): move the marker and the map there
+  useEffect(() => {
+    const m = map.current
+    if (!m || !value) return
+    const at = marker.current?.getLatLng()
+    if (at && Math.abs(at.lat - value.lat) < 1e-7 && Math.abs(at.lng - value.lng) < 1e-7) return
+    if (!marker.current) {
+      marker.current = L.marker([value.lat, value.lng], { draggable: true, icon: pinIcon() }).addTo(m)
+      marker.current.on('dragend', () => {
+        const p = marker.current!.getLatLng()
+        onChangeRef.current({ lat: p.lat, lng: p.lng })
+      })
+    } else {
+      marker.current.setLatLng([value.lat, value.lng])
+    }
+    m.setView([value.lat, value.lng], Math.max(m.getZoom(), 16))
+  }, [value])
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {
@@ -116,7 +135,7 @@ export function LocationPicker({ value, onChange }: { value: Pin | null; onChang
         <span className="text-xs text-muted-foreground">{value ? t('Pin set. Drag it to move it.') : t('No pin yet. Tap the map.')}</span>
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
-      <p className="text-xs text-muted-foreground">{t('Only you see this pin. It helps a rider find your door.')}</p>
+      <p className="text-xs text-muted-foreground">{note ?? t('Only you see this pin. It helps a rider find your door.')}</p>
     </div>
   )
 }

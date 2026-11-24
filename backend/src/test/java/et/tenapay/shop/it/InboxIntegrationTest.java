@@ -30,7 +30,11 @@ class InboxIntegrationTest extends IntegrationTest {
 		Res r = post("/api/auth/register", Map.of("fullName", name, "email", unique("inbox") + "@it.test", "phone", phone,
 				"password", "Inbox-pass-2026"));
 		assertThat(r.status()).as(r.raw()).isEqualTo(200);
-		return r.text("token");
+		String token = r.text("token");
+		// a new account starts with the welcome note; read it, as people do when they close the welcome, so the counts
+		// below are only the chat notifications
+		assertThat(post("/api/me/inbox/read", Map.of(), token).status()).isEqualTo(200);
+		return token;
 	}
 
 	private JsonNode inbox(String token) {

@@ -21,19 +21,26 @@ import { activeFilterCount, PRICE_PRESETS, type ShopFilterValues } from '@/lib/s
 import { SearchSuggestions } from '@/components/search-suggestions'
 import { rememberSearch } from '@/lib/recent-searches'
 import { ProductCardSkeleton } from '@/components/skeletons'
+import { NearBar } from '@/components/near-bar'
+import { NearMap } from '@/components/near-map'
+import { rough, useNear } from '@/lib/near'
 
 export function ShopPage() {
   const t = useT()
   const [params, setParams] = useSearchParams()
   const category = params.get('category') ?? ''
   const q = params.get('q') ?? ''
-  const sort = params.get('sort') ?? 'newest'
   const page = Number(params.get('page') ?? 0)
   const minPrice = params.get('minPrice') ?? ''
   const maxPrice = params.get('maxPrice') ?? ''
   const area = params.get('area') ?? ''
   const condition = params.get('condition') ?? ''
   const [near, setNear] = useMyArea()
+  const nearPoint = useNear((s) => s.point)
+  const radiusKm = useNear((s) => s.radiusKm)
+  const view = params.get('view') === 'map' ? 'map' : 'list'
+  // near me: the default order becomes nearest first; the server only gets a rough point (about 1 km)
+  const order = params.get('sort') ?? (nearPoint ? 'nearest' : 'newest')
   const areas = useQuery({ queryKey: ['areas'], queryFn: publicTrustApi.areas, staleTime: 10 * 60_000 })
   const [search, setSearch] = useState(q)
   const [typing, setTyping] = useState(false)
@@ -75,8 +82,9 @@ export function ShopPage() {
     staleTime: 60_000,
   })
   const products = useQuery({
-    queryKey: ['products', category, q, sort, page, filterKey, minPrice, maxPrice, area, near, condition],
-    queryFn: () => api.products({ category, q, sort, page, size: 12, minPrice, maxPrice, area, near, condition, ...specFilters }),
+    queryKey: ['products', category, q, order, page, filterKey, minPrice, maxPrice, area, near, condition, nearPoint && rough(nearPoint.lat), nearPoint && rough(nearPoint.lng), radiusKm, view],
+    queryFn: () => api.products({ category, q, sort: order, page, size: view === 'map' ? 48 : 12, minPrice, maxPrice, area, near, condition, ...specFilters,
+      ...(nearPoint ? { lat: rough(nearPoint.lat), lng: rough(nearPoint.lng), ...(radiusKm ? { radiusKm } : {}) } : {}) }),
     placeholderData: keepPreviousData,
   })
   // "For you" (on this device only): an opened category counts at once; a search counts once its results are in and
@@ -206,13 +214,14 @@ export function ShopPage() {
               <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{activeCount}</span>
             )}
           </Button>
-          <Select value={sort} onValueChange={(v) => update({ sort: v === 'newest' ? null : v })}>
+          <Select value={order} onValueChange={(v) => update({ sort: v === (nearPoint ? 'nearest' : 'newest') ? null : v })}>
             {/* On a phone just the sort icon; on a wider screen the chosen order in words */}
             <SelectTrigger className="h-12 w-12 shrink-0 justify-center rounded-2xl bg-card px-0 sm:w-48 sm:justify-between sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block" aria-label={t('Sort')}>
               <ArrowUpDown className="size-5 sm:hidden" />
               <span className="hidden sm:inline"><SelectValue /></span>
             </SelectTrigger>
             <SelectContent>
+              {nearPoint && <SelectItem value="nearest">{t('Nearest first')}</SelectItem>}
               <SelectItem value="newest">{t('Newest')}</SelectItem>
               <SelectItem value="price_asc">{t('Price: low to high')}</SelectItem>
               <SelectItem value="price_desc">{t('Price: high to low')}</SelectItem>
@@ -243,6 +252,8 @@ export function ShopPage() {
             ))}
           </div>
         )}
+
+        <NearBar view={view} onView={(v) => update({ view: v === 'map' ? 'map' : null })} />
 
         {/* What is on, each removable; the count; save this search */}
         <div className="flex flex-wrap items-center gap-2">
@@ -281,7 +292,8 @@ export function ShopPage() {
       <ShopFilters open={filtersOpen} onOpenChange={setFiltersOpen} values={filterValues} areas={areas.data ?? []}
         facets={facets.data?.facets ?? []} onApply={applyFilters} />
 
-      <div className="sk-stagger mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {view === 'map' && products.data && <NearMap products={products.data.content} />}
+      <div className={cn('sk-stagger mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', view === 'map' && 'hidden')}>
         {products.isLoading && Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} style={{ '--i': i } as React.CSSProperties} />)}
         {products.data?.content.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>

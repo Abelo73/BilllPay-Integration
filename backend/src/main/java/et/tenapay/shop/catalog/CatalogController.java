@@ -51,20 +51,26 @@ public class CatalogController {
 	public record ProductDto(Long id, String name, String slug, String description, BigDecimal price,
 			String currency, int available, boolean lowStock, String imageUrl, boolean featured, String categorySlug,
 			String categoryName, List<ImageDto> images, SellerDto seller, String condition, boolean negotiable,
-			String area, List<SpecsService.SpecLine> specs, boolean boosted, java.time.Instant listedAt) {
+			String area, List<SpecsService.SpecLine> specs, boolean boosted, java.time.Instant listedAt, Double lat, Double lng) {
 
 		public static ProductDto from(Product p, List<ImageDto> images) {
 			return new ProductDto(p.getId(), p.getName(), p.getSlug(), p.getDescription(), p.getPrice(),
 					p.getCurrency(), Math.max(0, p.available()), p.lowStock(), p.getImageUrl(), p.isFeatured(),
 					p.getCategory().getSlug(), p.getCategory().getName(), images, SellerDto.of(p.getShop()),
 					p.getCondition() == null ? null : p.getCondition().name(), p.isNegotiable(), p.effectiveArea(), List.of(), p.boosted(),
-					p.getCreatedAt());
+					p.getCreatedAt(), point(p, true), point(p, false));
 		}
 
 		/** The product page also shows the details table (brand, RAM, storage, ...). */
 		public ProductDto withSpecs(List<SpecsService.SpecLine> lines) {
 			return new ProductDto(id, name, slug, description, price, currency, available, lowStock, imageUrl, featured,
-					categorySlug, categoryName, images, seller, condition, negotiable, area, lines, boosted, listedAt);
+					categorySlug, categoryName, images, seller, condition, negotiable, area, lines, boosted, listedAt, lat, lng);
+		}
+
+		/** Where buyers see the seller on the map (rounded for privacy, see ShopLocation); null = no location. */
+		private static Double point(Product p, boolean lat) {
+			var pt = et.tenapay.shop.seller.ShopLocation.shown(p.getShop());
+			return pt == null ? null : lat ? pt.lat() : pt.lng();
 		}
 
 		public static ProductDto from(Product p) {
@@ -97,6 +103,9 @@ public class CatalogController {
 			@RequestParam(required = false) String area,
 			@RequestParam(required = false) String near,
 			@RequestParam(required = false) String condition,
+			@RequestParam(required = false) Double lat,
+			@RequestParam(required = false) Double lng,
+			@RequestParam(required = false) Double radiusKm,
 			@RequestParam Map<String, String> params) {
 		Sort order = switch (sort) {
 			case "price_asc" -> Sort.by("price").ascending();
@@ -120,7 +129,14 @@ public class CatalogController {
 		});
 		String specFilter = cat == null || wanted.isEmpty() ? null
 				: categories.findBySlug(cat).map(c -> specs.filterJson(c.getId(), wanted)).orElse(null);
-		return PageDto.of(products.search(cat, query, shopId, specFilter, minPrice, maxPrice, 0L, blank(area), blank(near), condition(condition), PageRequest.of(page, Math.min(size, 48), order))
+		// "near me": the phone sends a rough point (about 1 km); it is used for this answer only and never saved
+		boolean located = lat != null && lng != null && et.tenapay.shop.seller.ShopLocation.inEthiopia(lat, lng);
+		boolean geo = located && radiusKm != null && radiusKm > 0;
+		boolean nearest = located && "nearest".equals(sort);
+		double kx = located ? Math.cos(Math.toRadians(lat)) : 1;
+		double r = geo ? radiusKm / 111.32 : 0;
+		return PageDto.of(products.search(cat, query, shopId, specFilter, minPrice, maxPrice, 0L, blank(area), blank(near), condition(condition),
+				geo, nearest, located ? lat : 0, located ? lng : 0, kx * kx, r * r, PageRequest.of(page, Math.min(size, 48), order))
 				.map(ProductDto::from));
 	}
 

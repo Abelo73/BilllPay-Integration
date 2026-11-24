@@ -68,6 +68,17 @@ public class Shop {
 	/** Set when staff approved the owner's ID (Verified badge); null = not verified. */
 	private Instant verifiedAt;
 
+	/** "Near me": the seller's pin, or their area's point until they set one (see {@link #locationPinned}). */
+	private Double lat;
+
+	private Double lng;
+
+	/** The seller chose the spot themselves (GPS, search or map); false = the area's point. */
+	private boolean locationPinned;
+
+	/** Buyers may see the exact spot; false = within about 150 m (and "just me" sellers only as their area). */
+	private boolean locationExact;
+
 	/** M17: FREE or PRO; PRO counts only while {@link #planUntil} is in the future (see {@link #pro()}). */
 	private String plan = "FREE";
 

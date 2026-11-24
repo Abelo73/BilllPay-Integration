@@ -34,6 +34,11 @@ export type MyShop = {
   /** M17: the Pro plan is paid up, until planUntil */
   pro?: boolean
   planUntil?: string | null
+  /** "near me": the seller's pin, or their area's point until they set one */
+  lat?: number | null
+  lng?: number | null
+  locationPinned?: boolean
+  locationExact?: boolean
 }
 
 export type ShopInput = {
@@ -141,6 +146,7 @@ export const sellerApi = {
   addShopPhoto: (file: File) => upload<GalleryPhoto[]>('/seller/shop/photos', file),
   removeShopPhoto: (id: number) => request<GalleryPhoto[]>(`/seller/shop/photos/${id}`, { method: 'DELETE' }),
   summary: () => request<SellerSummary>('/seller/summary'),
+  setLocation: (body: { lat: number | null; lng: number | null; exact: boolean }) => request<MyShop>('/seller/shop/location', { method: 'PUT', body: JSON.stringify(body) }),
   views: (days: number) => request<SellerViews>(`/seller/stats/views?days=${days}`),
 
   orders: (p: { tab: SellerOrderTab; q?: string; page?: number }) =>

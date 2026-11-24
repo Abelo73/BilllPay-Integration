@@ -38,18 +38,21 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 			  and p.id > :afterId
 			  and (:area is null or lower(coalesce(p.area, s.area)) = lower(cast(:area as string)))
 			  and (:condition is null or p.condition = :condition)
-			order by case when p.boostedUntil > current_timestamp then 0 else 1 end,
+			  and (:geo = false or (s.lat is not null and ((s.lat - :lat) * (s.lat - :lat) + (s.lng - :lng) * (s.lng - :lng) * :kx2) <= :r2))
+			order by case when :nearest = true then (case when s.lat is null then 1000000.0 else ((s.lat - :lat) * (s.lat - :lat) + (s.lng - :lng) * (s.lng - :lng) * :kx2) end) else 0.0 end,
+			  case when p.boostedUntil > current_timestamp then 0 else 1 end,
 			  case when lower(coalesce(p.area, s.area)) = lower(coalesce(cast(:near as string), '')) then 0 else 1 end
 			""")
 	Page<Product> search(@Param("category") String category, @Param("q") String q, @Param("shopId") Long shopId,
 			@Param("specs") String specs, @Param("minPrice") java.math.BigDecimal minPrice, @Param("maxPrice") java.math.BigDecimal maxPrice,
 			@Param("afterId") long afterId, @Param("area") String area, @Param("near") String near,
-			@Param("condition") ItemCondition condition, Pageable pageable);
+			@Param("condition") ItemCondition condition, @Param("geo") boolean geo, @Param("nearest") boolean nearest,
+			@Param("lat") double lat, @Param("lng") double lng, @Param("kx2") double kx2, @Param("r2") double r2, Pageable pageable);
 
 	/** Without the area filter and "near me first" (saved-search alerts). */
 	default Page<Product> search(String category, String q, Long shopId, String specs, java.math.BigDecimal minPrice,
 			java.math.BigDecimal maxPrice, long afterId, Pageable pageable) {
-		return search(category, q, shopId, specs, minPrice, maxPrice, afterId, null, null, (ItemCondition) null, pageable);
+		return search(category, q, shopId, specs, minPrice, maxPrice, afterId, null, null, (ItemCondition) null, false, false, 0, 0, 1, 0, pageable);
 	}
 
 	/** Store listing with detail filters (no price range). */

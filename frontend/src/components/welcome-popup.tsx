@@ -17,7 +17,7 @@ export function WelcomePopup() {
   const session = useSession((s) => s.session)
   const customer = session?.user.role === 'CUSTOMER'
   const inbox = useQuery({ queryKey: ['welcome-check', session?.user.id], queryFn: () => inboxApi.list(0), enabled: customer, staleTime: Infinity, retry: false })
-  const note = inbox.data?.items.content.find((i) => i.link === '/welcome' && !i.read)
+  const note = inbox.data?.items?.content?.find((i) => i.link === '/welcome' && !i.read)
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (note && !window.location.pathname.startsWith('/welcome')) setOpen(true)

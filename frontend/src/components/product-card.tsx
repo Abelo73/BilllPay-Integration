@@ -10,6 +10,7 @@ import { formatETB } from '@/lib/format'
 import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
 import { useCart } from '@/store/cart'
+import { DistanceTag } from '@/components/near-distance'
 
 export function ProductCard({ product }: { product: Product }) {
   const t = useT()
@@ -56,6 +57,9 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="truncate">{product.seller.name}</span>
             {product.seller.verified && <VerifiedBadge compact className="px-1" />}
           </p>
+        )}
+        {product.lat != null && (
+          <DistanceTag lat={product.lat} lng={product.lng} area={product.area} />
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span className="text-base font-extrabold tabular-nums">{formatETB(product.price)}</span>

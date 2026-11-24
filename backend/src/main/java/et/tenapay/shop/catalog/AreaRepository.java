@@ -9,6 +9,8 @@ public interface AreaRepository extends JpaRepository<Area, Long> {
 
 	List<Area> findAllByOrderBySortOrderAscIdAsc();
 
+	java.util.Optional<Area> findFirstByNameIgnoreCase(String name);
+
 	List<Area> findByActiveTrueOrderBySortOrderAscIdAsc();
 
 	boolean existsByNameIgnoreCase(String name);

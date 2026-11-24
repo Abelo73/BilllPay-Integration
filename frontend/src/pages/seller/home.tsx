@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { PackageCheck, Plus, ShieldCheck } from 'lucide-react'
+import { MapPin, PackageCheck, Plus, ShieldCheck } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,12 @@ export function SellerHomePage() {
 
   return (
     <div className="space-y-5 pb-20 md:pb-0">
+      {!shop.locationPinned && (
+        <Link to="/seller/shop" className="flex items-center gap-3 rounded-2xl border border-[#2a78d6]/40 bg-[#e8f0fb] p-4 text-[#174f96] transition hover:brightness-95 dark:bg-[#1b2a3d] dark:text-[#9cc2f2]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#2a78d6] text-white"><MapPin className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-bold">{t('Add your shop location')}</span><span className="block text-sm opacity-80">{t('Buyers near you will see your items first. It takes a minute.')}</span></span>
+        </Link>
+      )}
       <ShareShopCard shop={shop} />
       <ViewsCard />
       {!payments && (

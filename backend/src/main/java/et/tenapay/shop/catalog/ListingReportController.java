@@ -45,4 +45,15 @@ public class ListingReportController {
 	public List<String> areas() {
 		return areas.findByActiveTrueOrderBySortOrderAscIdAsc().stream().map(Area::getName).toList();
 	}
+
+	public record AreaPoint(String name, double lat, double lng) {
+	}
+
+	/** The areas with their map point, for "near me" (choose an area instead of sharing your location). */
+	@GetMapping("/areas/points")
+	@Transactional(readOnly = true)
+	public List<AreaPoint> areaPoints() {
+		return areas.findByActiveTrueOrderBySortOrderAscIdAsc().stream().filter(a -> a.getLat() != null && a.getLng() != null)
+				.map(a -> new AreaPoint(a.getName(), a.getLat().doubleValue(), a.getLng().doubleValue())).toList();
+	}
 }

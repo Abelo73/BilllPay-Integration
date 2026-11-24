@@ -34,6 +34,7 @@ public class ShopService {
 	private final ShopRepository shops;
 	private final et.tenapay.shop.config.Features features;
 	private final et.tenapay.shop.user.UserRepository users;
+	private final et.tenapay.shop.catalog.AreaRepository areas;
 	private final ImageProcessor images;
 	private final MediaStorage storage;
 	private final SmsService sms;
@@ -74,6 +75,7 @@ public class ShopService {
 			shop.setDescription(blankToNull(f.description()));
 			shop.setPhone(PhoneAuthService.mobile(f.phone()));
 			shop.setArea(blankToNull(f.area()));
+			areaPoint(shop);
 			shop.setAddressLine(blankToNull(f.addressLine()));
 			// approval is a switch (Admin → Features → "New shops need approval"); off = the shop is open at once
 			boolean check = features.on(et.tenapay.shop.config.Features.SHOP_APPROVAL);
@@ -103,6 +105,7 @@ public class ShopService {
 				shop.setPhone(PhoneAuthService.mobile(f.phone()));
 			}
 			shop.setArea(blankToNull(f.area()));
+			areaPoint(shop);
 			shop.setAddressLine(blankToNull(f.addressLine()));
 			if (shop.getStatus() == ShopStatus.REJECTED) {
 				shop.setStatus(ShopStatus.PENDING);
@@ -187,5 +190,39 @@ public class ShopService {
 
 	private static String blankToNull(String s) {
 		return s == null || s.isBlank() ? null : s.trim();
+	}
+
+	/** Until the seller sets their own pin, the shop sits at its area's point (Admin → Areas). */
+	private void areaPoint(Shop shop) {
+		if (shop.isLocationPinned()) {
+			return;
+		}
+		var point = shop.getArea() == null ? java.util.Optional.<et.tenapay.shop.catalog.Area>empty() : areas.findFirstByNameIgnoreCase(shop.getArea());
+		shop.setLat(point.map(a -> a.getLat() == null ? null : a.getLat().doubleValue()).orElse(null));
+		shop.setLng(point.filter(a -> a.getLat() != null).map(a -> a.getLng() == null ? null : a.getLng().doubleValue()).orElse(null));
+		if (shop.getLng() == null) {
+			shop.setLat(null);
+		}
+	}
+
+	/** The seller's own pin (GPS, search or map); {@code exact} lets buyers see the exact spot. Null lat/lng removes it. */
+	public Shop setLocation(Long shopId, Double lat, Double lng, boolean exact) {
+		return tx.execute(st -> {
+			Shop shop = shops.findById(shopId).orElseThrow(() -> ApiException.notFound("Shop"));
+			if (lat == null || lng == null) {
+				shop.setLocationPinned(false);
+				shop.setLocationExact(false);
+				areaPoint(shop);
+				return shop;
+			}
+			if (!ShopLocation.inEthiopia(lat, lng)) {
+				throw new ApiException(HttpStatus.BAD_REQUEST, "LOCATION_OUTSIDE", "That place is outside Ethiopia. Choose your shop's place in Wolaita Sodo.");
+			}
+			shop.setLat(lat);
+			shop.setLng(lng);
+			shop.setLocationPinned(true);
+			shop.setLocationExact(exact);
+			return shop;
+		});
 	}
 }
