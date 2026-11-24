@@ -11,7 +11,26 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { adminApi, type TrafficSummary, type TrafficVisit } from '@/lib/admin-api'
 import { cn } from '@/lib/utils'
+import { Donut, LineChart, RankedBars, lastDays } from './people-charts'
 import { PageHeader } from './shared'
+
+/** One headline number. */
+function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className="px-5 py-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="text-xs text-muted-foreground">{note}</p>
+    </div>
+  )
+}
+
+/** The two biggest groups and "Other" (three colours at most, so each stays easy to tell apart). */
+function top3(rows: { name: string; visitors: number }[]) {
+  const top = rows.slice(0, 2).map((r) => ({ name: r.name, value: r.visitors }))
+  const rest = rows.slice(2).reduce((a, r) => a + r.visitors, 0)
+  return rest > 0 ? [...top, { name: 'Other', value: rest }] : top
+}
 
 const RANGES = [
   { days: 1, label: 'Today' },
@@ -69,89 +88,108 @@ export function AdminTrafficPage() {
 
       {!d ? <Skeleton className="h-96 rounded-2xl" /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Tile label="Visitors" value={n(d.totals.visitors)} hint="different phones/computers" />
-            <Tile label="New visitors" value={n(d.totals.new_visitors)} hint="first time here" />
-            <Tile label="Visits" value={n(d.totals.visits)} />
-            <Tile label="Pages viewed" value={n(d.totals.pageviews)} />
-            <Tile label="Time per visit" value={duration(Number(d.totals.avg_seconds))} hint="average" />
-            <Tile label="New accounts" value={n(d.totals.signups)} />
-          </div>
-
-          <Card><CardContent className="p-5">
-            <h2 className="font-bold">Visitors {days === 1 ? 'by hour today' : 'per day'}</h2>
-            <Bars series={d.series} hourly={days === 1} />
+          <Card className="overflow-hidden"><CardContent className="p-0">
+            <div className="grid grid-cols-2 divide-x divide-y lg:grid-cols-4 lg:divide-y-0">
+              <Kpi label="Visitors" value={n(d.totals.visitors)} note="different phones and computers" />
+              <Kpi label="Visits" value={n(d.totals.visits)} note={`${(d.totals.visits / Math.max(1, d.totals.visitors)).toFixed(1)} per visitor`} />
+              <Kpi label="Pages viewed" value={n(d.totals.pageviews)} note={`${(d.totals.pageviews / Math.max(1, d.totals.visits)).toFixed(1)} per visit`} />
+              <Kpi label="New accounts" value={n(d.totals.signups)} note={`${d.totals.visitors ? ((d.totals.signups / d.totals.visitors) * 100).toFixed(1) : 0}% of visitors joined`} />
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 border-t bg-muted/40 px-5 py-3 text-sm text-muted-foreground">
+              <span><strong className="text-foreground tabular-nums">{n(d.totals.new_visitors)}</strong> first-time visitors</span>
+              <span><strong className="text-foreground tabular-nums">{duration(Number(d.totals.avg_seconds))}</strong> average visit</span>
+              <span><strong className="text-foreground tabular-nums">{n(d.sources.length)}</strong> sources</span>
+              <span><strong className="text-foreground tabular-nums">{n(d.searches.reduce((a, x) => a + x.times, 0))}</strong> searches, <strong className="text-foreground tabular-nums">{n(d.emptySearches.reduce((a, x) => a + x.times, 0))}</strong> found nothing</span>
+            </div>
           </CardContent></Card>
+
+          <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
+            <Card><CardContent className="p-5">
+              <h2 className="font-bold">Visitors and visits</h2>
+              <p className="mb-4 text-xs text-muted-foreground">{days === 1 ? 'Per hour today (Sodo time).' : `Per day, ${RANGES.find((r) => r.days === days)?.label.toLowerCase()}.`} Hover the chart for each {days === 1 ? 'hour' : 'day'}.</p>
+              {(() => {
+                const keys = days === 1 ? Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')) : lastDays(days)
+                const pick = (at: string) => (days === 1 ? at.slice(11, 13) : at.slice(0, 10))
+                const by = new Map(d.series.map((r) => [pick(r.at), r]))
+                const label = days === 1 ? (k: string) => `${k}:00` : undefined
+                return <LineChart days={keys} label={label} height={290} series={[
+                  { name: 'Visitors', values: keys.map((k) => by.get(k)?.visitors ?? 0), summary: `${n(d.totals.visitors)} different` },
+                  { name: 'Visits', values: keys.map((k) => by.get(k)?.visits ?? 0) },
+                ]} />
+              })()}
+            </CardContent></Card>
+            <Card><CardContent className="space-y-6 p-5">
+              <Donut title="New or returning" centerLabel="visitors"
+                parts={[{ name: 'First time', value: d.totals.new_visitors }, { name: 'Came back', value: Math.max(0, d.totals.visitors - d.totals.new_visitors) }]} />
+              <div className="border-t" />
+              <Donut title="Device" centerLabel="visitors" parts={top3(d.devices)} />
+            </CardContent></Card>
+          </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
             <Card><CardContent className="p-5">
               <h2 className="font-bold">Where they came from</h2>
-              <p className="text-xs text-muted-foreground">Tap one to see its visits below. "Direct" is typed in, a bookmark, or an app that hides the link (use tracked links for those).</p>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Source</th><th className="py-2">Visitors</th><th className="py-2 text-right">Visits</th><th className="py-2 text-right">Pages</th><th className="py-2 text-right">New accounts</th></tr></thead>
-                  <tbody className="divide-y">
-                    {d.sources.map((s) => (
-                      <tr key={s.source} className={cn('cursor-pointer hover:bg-muted/50', source === s.source && 'bg-primary/5')} onClick={() => setSource(source === s.source ? '' : s.source)}>
-                        <td className="py-2 font-semibold">{s.source}</td>
-                        <td className="w-2/5 py-2"><Meter value={s.visitors} max={d.sources[0]?.visitors ?? 1} /></td>
-                        <td className="py-2 text-right tabular-nums">{n(s.visits)}</td>
-                        <td className="py-2 text-right tabular-nums">{n(s.pageviews)}</td>
-                        <td className="py-2 text-right font-semibold tabular-nums">{n(s.signups)}</td>
-                      </tr>
-                    ))}
-                    {d.sources.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">No visits yet in this period.</td></tr>}
-                  </tbody>
-                </table>
-              </div>
+              <p className="mb-4 text-xs text-muted-foreground">Visitors per source, with the new accounts each brought. Tap a source to see its visits below. "Direct": typed in, a bookmark, or an app that hides the link.</p>
+              <ul className="space-y-2.5">
+                {d.sources.map((x) => (
+                  <li key={x.source}>
+                    <button type="button" onClick={() => setSource(source === x.source ? '' : x.source)}
+                      className={cn('grid w-full grid-cols-[7rem_1fr_auto] items-center gap-3 rounded-lg px-1 py-0.5 text-left text-sm transition hover:bg-muted/60', source === x.source && 'bg-primary/5')}>
+                      <span className={cn('truncate', source === x.source ? 'font-semibold text-primary' : 'text-muted-foreground')}>{x.source}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (x.visitors / Math.max(1, d.sources[0]?.visitors ?? 1)) * 85)}%`, background: 'var(--series-1)' }} />
+                        <strong className="tabular-nums">{n(x.visitors)}</strong>
+                      </span>
+                      <span className="w-20 text-right text-xs tabular-nums text-muted-foreground">{x.signups > 0 ? <><strong className="text-foreground">{n(x.signups)}</strong> joined</> : '–'}</span>
+                    </button>
+                  </li>
+                ))}
+                {d.sources.length === 0 && <li className="py-6 text-sm text-muted-foreground">No visits yet in this period.</li>}
+              </ul>
               {d.referrers.length > 0 && (
-                <div className="mt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Sites and apps that linked here</h3>
-                  <div className="mt-2 flex flex-wrap gap-2">{d.referrers.map((r) => <Chip key={r.host} label={r.host} value={r.visitors} />)}</div>
-                </div>
+                <p className="mt-4 text-xs text-muted-foreground">Linked from: {d.referrers.slice(0, 6).map((r) => `${r.host} (${n(r.visitors)})`).join(' · ')}</p>
               )}
             </CardContent></Card>
             <LinkMaker campaigns={d.campaigns} />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <ListCard title="Most viewed pages" rows={d.pages.map((p) => ({ key: p.path, label: p.name ?? (p.path === '/' ? 'Home page' : p.path), sub: p.name ? p.path : undefined, value: p.views, extra: `${n(p.visitors)} people` }))} empty="No pages yet." />
+            <Card><CardContent className="p-5">
+              <h2 className="font-bold">Most viewed pages</h2>
+              <p className="mb-4 text-xs text-muted-foreground">Views, with how many different people.</p>
+              <RankedBars nameWidth="11rem" empty="No pages yet." rows={d.pages.slice(0, 10).map((p) => ({ name: p.name ?? (p.path === '/' ? 'Home page' : p.path), sub: p.name ? p.path : undefined, value: p.views, note: `${n(p.visitors)} people` }))} />
+            </CardContent></Card>
             <Card><CardContent className="p-5">
               <h2 className="font-bold">What people search for</h2>
-              <List rows={d.searches.map((s) => ({ key: s.term, label: s.term, value: s.times, extra: s.results === 0 ? 'nothing found' : `${n(s.results)} results` }))} empty="No searches yet." />
+              <p className="mb-4 text-xs text-muted-foreground">Times searched, with how many results. "Nothing found" means nobody sells it yet.</p>
+              <RankedBars nameWidth="9rem" empty="No searches yet." rows={d.searches.slice(0, 10).map((x) => ({ name: x.term, value: x.times, note: x.results === 0 ? 'nothing found' : `${n(x.results)} results` }))} />
               {d.emptySearches.length > 0 && (
-                <div className="mt-4 rounded-xl border border-dashed border-amber-500/50 bg-amber-soft p-3 text-amber-ink">
-                  <p className="text-sm font-bold">Searched but found nothing</p>
-                  <p className="text-xs">People want these and nobody sells them yet: tell sellers, or add them.</p>
-                  <div className="mt-2 flex flex-wrap gap-2">{d.emptySearches.map((s) => <Chip key={s.term} label={s.term} value={s.times} />)}</div>
+                <div className="mt-4 border-t pt-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Wanted but not sold yet</p>
+                  <p className="mt-1.5 text-sm">{d.emptySearches.map((x, i) => <span key={x.term}>{i > 0 && ' · '}<strong>{x.term}</strong> <span className="text-muted-foreground">({n(x.times)})</span></span>)}</p>
                 </div>
               )}
             </CardContent></Card>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <ListCard title="Device" rows={named(d.devices)} small />
-            <ListCard title="Phone system" rows={named(d.os)} small />
-            <ListCard title="Browser or app" rows={named(d.browsers)} small />
-            <ListCard title="Country" rows={d.countries.map((c) => ({ key: c.name, label: countryName(c.name), value: c.visitors }))} small />
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <ListCard title="City (from the IP address)" note="Mobile data often shows the network's city (usually Addis Ababa), not where the phone is." rows={d.cities.map((c) => ({ key: c.name + c.country, label: c.name, sub: countryName(c.country), value: c.visitors }))} empty="No places yet." />
+          <div className="grid gap-4 lg:grid-cols-3">
             <Card><CardContent className="p-5">
-              <h2 className="font-bold">Invite links opened</h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Inviter</th><th className="py-2">Code</th><th className="py-2 text-right">People opened</th><th className="py-2 text-right">Joined</th></tr></thead>
-                  <tbody className="divide-y">
-                    {d.invites.map((i) => (
-                      <tr key={i.code}><td className="py-2 font-semibold">{i.inviter ?? 'Unknown code'}</td><td className="py-2 font-mono text-xs">{i.code}</td>
-                        <td className="py-2 text-right tabular-nums">{n(i.visitors)}</td><td className="py-2 text-right font-semibold tabular-nums">{n(i.joined)}</td></tr>
-                    ))}
-                    {d.invites.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-muted-foreground">No invite links opened in this period.</td></tr>}
-                  </tbody>
-                </table>
-              </div>
+              <h2 className="mb-4 font-bold">Phone system and browser</h2>
+              <RankedBars empty="No data yet." rows={d.os.slice(0, 5).map((x) => ({ name: x.name, value: x.visitors }))} />
+              <div className="my-4 border-t" />
+              <RankedBars empty="No data yet." rows={d.browsers.slice(0, 5).map((x) => ({ name: x.name, value: x.visitors }))} />
+            </CardContent></Card>
+            <Card><CardContent className="p-5">
+              <h2 className="font-bold">Places</h2>
+              <p className="mb-4 text-xs text-muted-foreground">From the IP address. Mobile data often shows Addis Ababa even for people in Sodo; the country is reliable.</p>
+              <RankedBars empty="No places yet." rows={d.countries.slice(0, 4).map((c) => ({ name: countryName(c.name), value: c.visitors }))} />
+              <div className="my-4 border-t" />
+              <RankedBars empty="No cities yet." rows={d.cities.slice(0, 5).map((c) => ({ name: c.name, value: c.visitors }))} />
+            </CardContent></Card>
+            <Card><CardContent className="p-5">
+              <h2 className="font-bold">Invite links</h2>
+              <p className="mb-4 text-xs text-muted-foreground">People who opened each inviter's link, and how many joined.</p>
+              <RankedBars nameWidth="8rem" empty="No invite links opened in this period." rows={d.invites.slice(0, 8).map((x) => ({ name: x.inviter ?? x.code, value: x.visitors, note: `${n(x.joined)} joined` }))} />
             </CardContent></Card>
           </div>
         </>
@@ -164,91 +202,6 @@ export function AdminTrafficPage() {
         then shortened (196.188.12.0). <a className="underline" href="https://db-ip.com" target="_blank" rel="noreferrer">IP Geolocation by DB-IP</a>.
       </p>
     </>
-  )
-}
-
-function named(rows: { name: string; visitors: number }[]) {
-  return rows.map((r) => ({ key: r.name, label: r.name, value: r.visitors }))
-}
-
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <Card><CardContent className="p-4">
-      <p className="text-2xl font-extrabold tabular-nums">{value}</p>
-      <p className="text-xs font-semibold">{label}</p>
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
-    </CardContent></Card>
-  )
-}
-
-function Meter({ value, max }: { value: number; max: number }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (value / Math.max(1, max)) * 100)}%` }} /></div>
-      <span className="w-10 text-right font-semibold tabular-nums">{n(value)}</span>
-    </div>
-  )
-}
-
-function Chip({ label, value }: { label: string; value: number }) {
-  return <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{label} <span className="tabular-nums text-muted-foreground">{n(value)}</span></span>
-}
-
-type Row = { key: string; label: string; sub?: string; value: number; extra?: string }
-function List({ rows, empty }: { rows: Row[]; empty?: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.value))
-  if (rows.length === 0) return <p className="mt-3 text-sm text-muted-foreground">{empty ?? 'Nothing yet.'}</p>
-  return (
-    <ul className="mt-3 space-y-2">
-      {rows.map((r) => (
-        <li key={r.key} className="relative overflow-hidden rounded-lg px-3 py-2 text-sm">
-          <div className="absolute inset-y-0 left-0 rounded-lg bg-primary/10" style={{ width: `${(r.value / max) * 100}%` }} aria-hidden />
-          <div className="relative flex items-center gap-3">
-            <span className="min-w-0 flex-1"><span className="block truncate font-medium">{r.label}</span>{r.sub && <span className="block truncate text-xs text-muted-foreground">{r.sub}</span>}</span>
-            {r.extra && <span className="shrink-0 text-xs text-muted-foreground">{r.extra}</span>}
-            <span className="w-12 shrink-0 text-right font-bold tabular-nums">{n(r.value)}</span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-function ListCard({ title, rows, empty, note, small }: { title: string; rows: Row[]; empty?: string; note?: string; small?: boolean }) {
-  return (
-    <Card><CardContent className={small ? 'p-4' : 'p-5'}>
-      <h2 className="font-bold">{title}</h2>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
-      <List rows={rows} empty={empty} />
-    </CardContent></Card>
-  )
-}
-
-/** Visitors per day (or hour), one bar each, with the number on hover. */
-function Bars({ series, hourly }: { series: TrafficSummary['series']; hourly: boolean }) {
-  const max = Math.max(1, ...series.map((s) => s.visitors))
-  if (series.length === 0) return <p className="py-10 text-center text-sm text-muted-foreground">No visits yet in this period.</p>
-  const label = (at: string) => {
-    const dt = new Date(at)
-    return hourly ? `${String(dt.getHours()).padStart(2, '0')}:00` : dt.toLocaleDateString([], { month: 'short', day: 'numeric' })
-  }
-  const every = Math.ceil(series.length / 10)
-  return (
-    <div className="mt-4">
-      <div className="flex h-44 items-end gap-[2px] border-b">
-        {series.map((s) => (
-          <div key={s.at} className="group relative flex h-full flex-1 items-end">
-            <div className="w-full rounded-t-[4px] bg-primary transition group-hover:bg-primary/80" style={{ height: `${Math.max(2, (s.visitors / max) * 100)}%` }} />
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md group-hover:block">
-              <p className="font-semibold">{label(s.at)}</p>
-              <p><strong className="tabular-nums">{n(s.visitors)}</strong> visitors · {n(s.visits)} visits · {n(s.pageviews)} pages</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex gap-[2px] text-[10px] text-muted-foreground">
-        {series.map((s, i) => <span key={s.at} className="flex-1 truncate text-center">{i % every === 0 ? label(s.at) : ''}</span>)}
-      </div>
-    </div>
   )
 }
 

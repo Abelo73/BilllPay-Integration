@@ -33,7 +33,7 @@ function niceMax(v: number) {
  * Lines over time, one per series, on one shared scale (all are counts of people). Hover anywhere: a guide line and
  * a box with each series' value that day.
  */
-export function LineChart({ days, series, height = 240 }: { days: string[]; series: { name: string; values: number[]; summary?: string }[]; height?: number }) {
+export function LineChart({ days, series, height = 240, label = dayLabel }: { days: string[]; series: { name: string; values: number[]; summary?: string }[]; height?: number; label?: (key: string) => string }) {
   const [hover, setHover] = useState<number | null>(null)
   const max = niceMax(Math.max(1, ...series.flatMap((s) => s.values)))
   const count = days.length
@@ -88,7 +88,7 @@ export function LineChart({ days, series, height = 240 }: { days: string[]; seri
               ))}
               <div className={cn('pointer-events-none absolute top-1 z-10 min-w-36 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md', x(hover) > 60 ? '-translate-x-[calc(100%+10px)]' : 'translate-x-2.5')}
                 style={{ left: `${x(hover)}%` }}>
-                <p className="mb-1 font-semibold">{dayLabel(days[hover])}</p>
+                <p className="mb-1 font-semibold">{label(days[hover])}</p>
                 {series.map((s, i) => (
                   <p key={s.name} className="flex items-center justify-between gap-4">
                     <span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full" style={{ background: SERIES[i] }} />{s.name}</span>
@@ -102,7 +102,7 @@ export function LineChart({ days, series, height = 240 }: { days: string[]; seri
       </div>
       <div className="ml-8 mt-2 flex justify-between text-[11px] text-muted-foreground">
         {days.map((d, i) => (
-          <span key={d} className={cn('flex w-0 whitespace-nowrap', i === 0 ? 'justify-start' : i === count - 1 ? 'justify-end' : 'justify-center', i % every !== 0 && i !== count - 1 && 'invisible')} style={{ flex: '0 0 auto' }}>{dayLabel(d)}</span>
+          <span key={d} className={cn('flex w-0 whitespace-nowrap', i === 0 ? 'justify-start' : i === count - 1 ? 'justify-end' : 'justify-center', i % every !== 0 && i !== count - 1 && 'invisible')} style={{ flex: '0 0 auto' }}>{label(d)}</span>
         ))}
       </div>
     </div>
@@ -163,17 +163,20 @@ export function Donut({ title, parts, centerLabel }: { title: string; parts: { n
 }
 
 /** Parts ranked largest first, one bar each on a shared baseline, the number at the tip. */
-export function RankedBars({ rows, empty }: { rows: { name: string; value: number }[]; empty: string }) {
+export function RankedBars({ rows, empty, nameWidth = '7.5rem' }: { rows: { name: string; value: number; note?: string; sub?: string }[]; empty: string; nameWidth?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value))
   if (rows.length === 0) return <p className="py-6 text-sm text-muted-foreground">{empty}</p>
+  // leave room for the note beside the longest bar
+  const room = rows.some((r) => r.note) ? 55 : 85
   return (
     <ul className="space-y-2.5">
       {rows.map((r) => (
-        <li key={r.name} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm">
-          <span className="truncate text-muted-foreground">{r.name}</span>
+        <li key={r.name} className="grid items-center gap-3 text-sm" style={{ gridTemplateColumns: `${nameWidth} 1fr` }}>
+          <span className="min-w-0"><span className="block truncate text-muted-foreground" title={r.name}>{r.name}</span>{r.sub && <span className="block truncate text-[11px] text-muted-foreground/70">{r.sub}</span>}</span>
           <span className="flex items-center gap-2">
-            <span className="h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (r.value / max) * 85)}%`, background: 'var(--series-1)' }} />
+            <span className="h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (r.value / max) * room)}%`, background: 'var(--series-1)' }} />
             <strong className="tabular-nums">{n(r.value)}</strong>
+            {r.note && <span className="whitespace-nowrap text-xs text-muted-foreground">{r.note}</span>}
           </span>
         </li>
       ))}
