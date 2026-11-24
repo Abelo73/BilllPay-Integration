@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts'
 
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
 import { cn } from '@/lib/utils'
 
 /**
@@ -22,123 +24,80 @@ export function lastDays(days: number) {
 }
 const dayLabel = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })
 
-/** A "nice" top for the y axis: 1, 2, 5, 10, 20, 50… at or above the highest value. */
-function niceMax(v: number) {
-  if (v <= 4) return Math.max(2, Math.ceil(v))
-  const p = 10 ** Math.floor(Math.log10(v))
-  return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v) ?? 10 * p
-}
 
 /**
- * Lines over time, one per series, on one shared scale (all are counts of people). Hover anywhere: a guide line and
- * a box with each series' value that day.
+ * An animated area chart (shadcn charts on Recharts): smooth lines with a soft gradient under each, drawn in when
+ * the page opens; hover for a guide line and each series' value. All series share one scale (they are all counts of
+ * people), and the legend shows each series' total.
  */
 export function LineChart({ days, series, height = 240, label = dayLabel }: { days: string[]; series: { name: string; values: number[]; summary?: string }[]; height?: number; label?: (key: string) => string }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const max = niceMax(Math.max(1, ...series.flatMap((s) => s.values)))
-  const count = days.length
-  const x = (i: number) => (count === 1 ? 50 : (i / (count - 1)) * 100)
-  const y = (v: number) => 100 - (v / max) * 100
-  const every = Math.ceil(count / 7)
+  const config = Object.fromEntries(series.map((s, i) => [`s${i}`, { label: s.name, color: SERIES[i] }])) satisfies ChartConfig
+  const data = days.map((d, k) => ({ key: d, ...Object.fromEntries(series.map((s, i) => [`s${i}`, s.values[k] ?? 0])) }))
+  const uid = useId().replace(/:/g, '')
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {series.map((s, i) => (
           <span key={s.name} className="flex items-center gap-2">
-            <span className="h-0.5 w-4 rounded-full" style={{ background: SERIES[i] }} aria-hidden />
+            <span className="h-2 w-4 rounded-full" style={{ background: SERIES[i] }} aria-hidden />
             <span className="text-muted-foreground">{s.name}</span>
             <strong className="tabular-nums">{s.summary ?? n(s.values.reduce((a, b) => a + b, 0))}</strong>
           </span>
         ))}
       </div>
-      <div className="flex gap-2">
-        {/* y axis */}
-        <div className="relative w-6 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground" style={{ height }}>
-          {[max, max / 2, 0].map((v, i) => <span key={i} className="absolute right-0 -translate-y-1/2" style={{ top: `${(i / 2) * 100}%` }}>{Number.isInteger(v) ? v : v.toFixed(1)}</span>)}
-        </div>
-        <div className="relative flex-1" style={{ height }}
-          onMouseLeave={() => setHover(null)}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect()
-            setHover(Math.min(count - 1, Math.max(0, Math.round(((e.clientX - r.left) / r.width) * (count - 1)))))
-          }}>
-          {[0, 50, 100].map((t) => <span key={t} className="absolute inset-x-0 h-px" style={{ top: `${t}%`, background: t === 100 ? 'var(--chart-axis)' : 'var(--chart-grid)' }} aria-hidden />)}
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
-            {series.map((s, i) => {
-              const pts = s.values.map((v, k) => `${x(k)},${y(v)}`).join(' ')
-              return (
-                <g key={s.name}>
-                  {i === 0 && <polygon points={`${x(0)},100 ${pts} ${x(count - 1)},100`} fill={SERIES[i]} opacity="0.1" />}
-                  <polyline points={pts} fill="none" stroke={SERIES[i]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                </g>
-              )
-            })}
-          </svg>
-          {/* end markers and the value at the end of each line */}
-          {series.map((s, i) => (
-            <span key={s.name} className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
-              style={{ left: `${x(count - 1)}%`, top: `${y(s.values[count - 1] ?? 0)}%`, background: SERIES[i] }} aria-hidden />
+      <ChartContainer config={config} className="w-full" style={{ height }}>
+        <AreaChart data={data} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
+          <defs>
+            {series.map((_, i) => (
+              <linearGradient key={i} id={`${uid}-g${i}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={`var(--color-s${i})`} stopOpacity={i === 0 ? 0.45 : 0.25} />
+                <stop offset="95%" stopColor={`var(--color-s${i})`} stopOpacity={0.02} />
+              </linearGradient>
+            ))}
+          </defs>
+          <CartesianGrid vertical={false} strokeDasharray="0" stroke="var(--chart-grid)" />
+          <XAxis dataKey="key" tickLine={false} axisLine={false} tickMargin={10} minTickGap={24} tickFormatter={label} />
+          <YAxis tickLine={false} axisLine={false} tickMargin={4} width={34} allowDecimals={false} />
+          <ChartTooltip cursor={{ stroke: 'var(--chart-axis)', strokeWidth: 1 }}
+            content={<ChartTooltipContent indicator="line" labelFormatter={(v) => label(String(v))} />} />
+          {series.map((_, i) => (
+            <Area key={i} dataKey={`s${i}`} type="monotone" fill={`url(#${uid}-g${i})`} stroke={`var(--color-s${i})`} strokeWidth={2.5}
+              dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--card)' }}
+              isAnimationActive animationDuration={1100 + i * 250} animationEasing="ease-out" />
           ))}
-          {hover !== null && (
-            <>
-              <span className="pointer-events-none absolute inset-y-0 w-px" style={{ left: `${x(hover)}%`, background: 'var(--chart-axis)' }} aria-hidden />
-              {series.map((s, i) => (
-                <span key={s.name} className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
-                  style={{ left: `${x(hover)}%`, top: `${y(s.values[hover] ?? 0)}%`, background: SERIES[i] }} aria-hidden />
-              ))}
-              <div className={cn('pointer-events-none absolute top-1 z-10 min-w-36 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md', x(hover) > 60 ? '-translate-x-[calc(100%+10px)]' : 'translate-x-2.5')}
-                style={{ left: `${x(hover)}%` }}>
-                <p className="mb-1 font-semibold">{label(days[hover])}</p>
-                {series.map((s, i) => (
-                  <p key={s.name} className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full" style={{ background: SERIES[i] }} />{s.name}</span>
-                    <strong className="tabular-nums">{n(s.values[hover] ?? 0)}</strong>
-                  </p>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-      <div className="ml-8 mt-2 flex justify-between text-[11px] text-muted-foreground">
-        {days.map((d, i) => (
-          <span key={d} className={cn('flex w-0 whitespace-nowrap', i === 0 ? 'justify-start' : i === count - 1 ? 'justify-end' : 'justify-center', i % every !== 0 && i !== count - 1 && 'invisible')} style={{ flex: '0 0 auto' }}>{label(d)}</span>
-        ))}
-      </div>
+        </AreaChart>
+      </ChartContainer>
     </div>
   )
 }
 
 /**
- * A donut for one whole split into a few parts (at most three here): the total in the middle, each part's name,
- * number and share beside it. Hover a part to see it in the middle.
+ * A donut for one whole split into a few parts (at most three): animated in, the total (or the hovered part) in the
+ * middle, each part's name, number and share beside it.
  */
 export function Donut({ title, parts, centerLabel }: { title: string; parts: { name: string; value: number }[]; centerLabel: string }) {
   const [active, setActive] = useState<number | null>(null)
   const total = parts.reduce((a, p) => a + p.value, 0)
-  const R = 40
-  const C = 2 * Math.PI * R
-  const gap = total > 0 && parts.filter((p) => p.value > 0).length > 1 ? 1.6 : 0
-  let at = 0
+  const config = Object.fromEntries(parts.map((p, i) => [`p${i}`, { label: p.name, color: SERIES[i] }])) satisfies ChartConfig
+  const data = parts.map((p, i) => ({ key: `p${i}`, name: p.name, value: p.value, fill: SERIES[i] }))
   const shown = active !== null ? parts[active] : null
   return (
     <div>
       <h3 className="text-sm font-semibold">{title}</h3>
       <div className="mt-3 flex items-center gap-5">
         <div className="relative size-32 shrink-0">
-          <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={`${title}: ${parts.map((p) => `${p.name} ${p.value}`).join(', ')}`}>
-            <circle cx="50" cy="50" r={R} fill="none" stroke="var(--chart-grid)" strokeWidth="13" />
-            {total > 0 && parts.map((p, i) => {
-              const len = (p.value / total) * C
-              const seg = (
-                <circle key={p.name} cx="50" cy="50" r={R} fill="none" stroke={SERIES[i]} strokeWidth={active === i ? 15 : 13}
-                  strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-at} className="cursor-pointer transition-all"
-                  onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} />
-              )
-              at += len
-              return p.value > 0 ? seg : null
-            })}
-          </svg>
+          <ChartContainer config={config} className="aspect-square size-32">
+            <PieChart>
+              <Pie data={total > 0 ? data : [{ key: 'none', name: '', value: 1, fill: 'var(--chart-grid)' }]} dataKey="value" nameKey="name"
+                innerRadius={44} outerRadius={60} paddingAngle={total > 0 && parts.filter((p) => p.value > 0).length > 1 ? 3 : 0} cornerRadius={4}
+                startAngle={90} endAngle={-270} stroke="none" isAnimationActive animationDuration={1000} animationEasing="ease-out"
+                onMouseEnter={(_, i) => setActive(i)} onMouseLeave={() => setActive(null)}>
+                {(total > 0 ? data : [{ fill: 'var(--chart-grid)' }]).map((d, i) => (
+                  <Cell key={i} fill={d.fill} opacity={active === null || active === i ? 1 : 0.35} className="transition-opacity" />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
           <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
             <div>
               <p className="text-2xl font-extrabold leading-none tabular-nums">{n(shown ? shown.value : total)}</p>
