@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useSeo } from '@/lib/seo'
 import { api } from '@/lib/api'
 import { publicTrustApi } from '@/lib/trust-api'
 import { trackSearch } from '@/lib/track'
@@ -73,6 +74,15 @@ export function ShopPage() {
   const current = all.find((c) => c.slug === category)
   const main = current?.parentId ? all.find((c) => c.id === current.parentId) : current
   const subs = main ? all.filter((c) => c.parentId === main.id) : []
+  // a category is its own page in Google; searches and filtered lists are not listed (endless near-copies)
+  const filtered = !!(q || page || minPrice || maxPrice || area || condition)
+  useSeo(category && !current && categories.isLoading ? null : {
+    title: current ? `${current.name} in Wolaita Sodo` : q ? `“${q}” in Wolaita Sodo` : 'Shop everything in Wolaita Sodo',
+    description: current
+      ? `Buy and sell ${current.name.toLowerCase()} with shops and people in Wolaita Sodo on Sodo Gebeya.`
+      : 'Everything for sale in Wolaita Sodo: new and used, from local shops and people. Free to join.',
+    noindex: filtered,
+  }, current && !filtered ? `/shop?category=${current.slug}` : '/shop')
   const specFilters = Object.fromEntries([...params.entries()].filter(([k]) => k.startsWith('spec.'))) as Record<`spec.${string}`, string>
   const filterKey = JSON.stringify(specFilters)
   const facets = useQuery({

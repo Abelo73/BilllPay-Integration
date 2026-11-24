@@ -1,0 +1,15 @@
+# Sodo Gebeya: the online market of Wolaita Sodo
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /seller
+Disallow: /account
+Disallow: /checkout
+Disallow: /chats
+Disallow: /notifications
+Disallow: /orders/
+Disallow: /rider/
+Disallow: /problems/
+Disallow: /api/
+
+Sitemap: https://sodogebeya.blinkethio.com/sitemap.xml

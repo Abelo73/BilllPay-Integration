@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { useSeo } from '@/lib/seo'
 
 export function NotFoundPage() {
+  useSeo({ title: 'Page not found', noindex: true })
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
       <p className="text-6xl font-semibold text-brand">404</p>

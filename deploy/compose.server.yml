@@ -145,6 +145,8 @@ services:
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-${APP_PUBLIC_BASE_URL}}
       # the free IP-to-location file for the Traffic page (about 130 MB, downloaded by the app, kept across deploys)
       APP_GEOIP_DIR: /data/geo
+      # product and shop pages get their own title, photo and Google data (see SeoController)
+      APP_SEO_INDEX_URL: http://frontend/index.html
     volumes:
       - geodata:/data/geo
     depends_on:

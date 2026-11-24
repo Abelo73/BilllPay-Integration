@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { RouteSeo } from '@/lib/seo'
 import {
   BriefcaseBusiness,
   ChevronRight,
@@ -338,6 +340,7 @@ export function SiteLayout() {
   return (
     <div className="flex min-h-svh flex-col">
       <div className="print:hidden"><SandboxBanner /></div>
+      <RouteSeo />
       <Header />
       <main className="flex-1">
         <Outlet />

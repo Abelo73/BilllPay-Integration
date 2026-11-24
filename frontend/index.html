@@ -25,6 +25,41 @@
       } catch (e) {}
     </script>
     <meta name="description" content="Sodo Gebeya, the first online market of Wolaita Sodo: buy and sell with local shops and people, find work and hire skilled workers. Free to join." />
+    <meta name="keywords" content="Sodo Gebeya, ሶዶ ገበያ, Wolaita Sodo, Wolaita, Sodo, online market, buy and sell, Ethiopia, jobs Wolaita Sodo" />
+    <!-- for Google: the site's name and search box, and who runs it -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://sodogebeya.blinkethio.com/#website",
+            "name": "Sodo Gebeya",
+            "alternateName": ["ሶዶ ገበያ", "Sodo Gebeya Wolaita"],
+            "url": "https://sodogebeya.blinkethio.com/",
+            "inLanguage": ["en", "am"],
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": { "@type": "EntryPoint", "urlTemplate": "https://sodogebeya.blinkethio.com/shop?q={search_term_string}" },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "OnlineStore",
+            "@id": "https://sodogebeya.blinkethio.com/#org",
+            "name": "Sodo Gebeya",
+            "description": "The first online market of Wolaita Sodo: buy and sell with local shops and people, find work and hire skilled workers.",
+            "url": "https://sodogebeya.blinkethio.com/",
+            "logo": "https://sodogebeya.blinkethio.com/icons/icon-512.png",
+            "image": "https://sodogebeya.blinkethio.com/brand/og-cover.jpg",
+            "telephone": "+251914088572",
+            "areaServed": { "@type": "City", "name": "Wolaita Sodo" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Wolaita Sodo", "addressRegion": "South Ethiopia", "addressCountry": "ET" },
+            "founder": { "@type": "Person", "name": "Abel Adisu", "url": "https://abel-adisu.vercel.app/", "sameAs": ["https://www.linkedin.com/in/abeladisunugatu/"] }
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#C1121F" />
     <!-- installable app (PWA): manifest + icons; the service worker is registered in main.tsx (production builds only) -->
     <link rel="manifest" href="/manifest.webmanifest" />

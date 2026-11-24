@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { QrShare } from '@/components/qr-share'
 import { VerifiedBadge } from '@/components/verified-badge'
+import { useSeo } from '@/lib/seo'
 import { api, ApiError } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import { NotFoundPage } from './not-found'
@@ -31,6 +32,11 @@ export function ShopPublicPage() {
 
   if (shop.error instanceof ApiError && shop.error.status === 404) return <NotFoundPage />
   const s = shop.data
+  useSeo(s ? {
+    title: `${s.name}${s.area ? ` · ${s.area}` : ''}`,
+    description: `${s.name} on Sodo Gebeya${s.area ? `, ${s.area}, Wolaita Sodo` : ', Wolaita Sodo'}. ${s.productCount} items.${s.description ? ' ' + s.description.replace(/\s+/g, ' ').slice(0, 110) : ''}`,
+    image: s.coverUrl ?? s.logoUrl,
+  } : shop.error ? { noindex: true } : null, `/shops/${slug}`)
   const since = s ? new Date(s.memberSince).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : ''
 
   return (

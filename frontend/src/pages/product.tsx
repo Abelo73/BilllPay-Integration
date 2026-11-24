@@ -14,6 +14,7 @@ import { ReviewsSection } from '@/components/reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { VerifiedBadge } from '@/components/verified-badge'
+import { useSeo } from '@/lib/seo'
 import { api, ApiError, CONDITION_LABEL } from '@/lib/api'
 import { useFeatures } from '@/lib/features'
 import { formatETB } from '@/lib/format'
@@ -60,6 +61,12 @@ export function ProductPage() {
   const [qty, setQty] = useState(1)
   const add = useCart((s) => s.add)
   const { data: p, isLoading, error } = useQuery({ queryKey: ['product', slug], queryFn: () => api.product(slug) })
+  useSeo(p ? {
+    title: `${p.name} · ${formatETB(p.price)}`,
+    description: [formatETB(p.price), p.categoryName, p.area ? `${p.area}, Wolaita Sodo` : 'Wolaita Sodo', p.seller ? `Sold by ${p.seller.name}` : null]
+      .filter(Boolean).join(' · ') + (p.description ? `. ${p.description.replace(/\s+/g, ' ').slice(0, 110)}` : ''),
+    image: p.images?.[0]?.url ?? p.imageUrl,
+  } : error ? { noindex: true } : null, `/product/${slug}`)
 
   // "For you" on the home page: this visitor looked at this kind of listing (kept on this device only)
   useEffect(() => {
