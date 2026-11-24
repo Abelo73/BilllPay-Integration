@@ -398,4 +398,5 @@ export const shop: Record<string, string> = {
   'Abel, Ruth and the Sodo Gebeya team': 'አቤል፣ ሩት እና የሶዶ ገበያ ቡድን',
   'Hello Sodo Gebeya!': 'ሰላም ሶዶ ገበያ!',
   'Runs our Facebook, Telegram and TikTok, and answers your messages': 'ፌስቡካችንን፣ ቴሌግራማችንን እና ቲክቶካችንን ትመራለች፣ መልዕክቶችዎንም ትመልሳለች',
+  'Portfolio': 'ፖርትፎሊዮ',
 }

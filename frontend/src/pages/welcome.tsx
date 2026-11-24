@@ -1,7 +1,8 @@
-import { BookOpen, BriefcaseBusiness, Heart, Info, MessageCircle, Phone, ShoppingCart, Store, Wrench } from 'lucide-react'
+import { BookOpen, BriefcaseBusiness, Globe, Heart, Info, MessageCircle, Phone, ShoppingCart, Store, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { LogoSymbol } from '@/components/logo'
+import { LinkedInIcon } from '@/pages/about'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { useSession } from '@/store/session'
@@ -57,7 +58,11 @@ export function WelcomeLetter({ first, compact = false, onNavigate }: { first?: 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#161616] text-lg font-extrabold text-[#F2B300] ring-4 ring-[#F2B300]/35">AA</span>
-            <div><p className="font-extrabold">Abel Adisu</p><p className="text-sm font-semibold text-primary">{t('Founder and developer')}</p><p className="text-xs text-muted-foreground">{t('Built Sodo Gebeya for his home town')}</p></div>
+            <div><p className="font-extrabold">Abel Adisu</p><p className="text-sm font-semibold text-primary">{t('Founder and developer')}</p><p className="text-xs text-muted-foreground">{t('Built Sodo Gebeya for his home town')}</p>
+              <p className="mt-1 flex gap-3 text-xs font-semibold">
+                <a href="https://www.linkedin.com/in/abeladisunugatu/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0A66C2] hover:underline"><LinkedInIcon className="size-3" /> LinkedIn</a>
+                <a href="https://abel-adisu.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline"><Globe className="size-3" /> {t('Portfolio')}</a>
+              </p></div>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#C1121F] text-lg font-extrabold text-white ring-4 ring-[#C1121F]/25">R</span>
