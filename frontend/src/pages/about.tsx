@@ -1,4 +1,4 @@
-import { BadgeCheck, BriefcaseBusiness, Globe, Heart, MapPin, Phone, ShieldCheck, ShoppingCart, Smartphone, Store, Wrench } from 'lucide-react'
+import { ArrowUpRight, BadgeCheck, BriefcaseBusiness, Code2, Globe, Heart, MessageCircle, Quote, MapPin, Phone, ShieldCheck, ShoppingCart, Smartphone, Store, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { LogoSymbol } from '@/components/logo'
@@ -41,52 +41,81 @@ export function AboutPage() {
       </section>
 
       <div className="mx-auto max-w-5xl space-y-14 px-4 pt-12 sm:px-6">
-        <section className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-start">
-          <div className="space-y-4">
-            <h2 className="text-2xl font-extrabold sm:text-3xl">{t('Our story')}</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              {t('Sodo Gebeya was started by Abel Adisu, a software developer born in Wolaita Sodo. Abel works for a fintech company in Addis Ababa, building technology people use every day.')}
-            </p>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              {t('He built Sodo Gebeya so that the people of his home town can buy, sell and find work online as easily as anyone in a big city: no big fees, no heavy apps, and sellers from Sodo first.')}
-            </p>
-          </div>
-          <div className="overflow-hidden rounded-3xl border bg-card shadow-sm">
-            <div className="gifaata-band h-2" aria-hidden />
-            <div className="flex items-center gap-4 p-6">
-              <span className="grid size-20 shrink-0 place-items-center rounded-full bg-[#161616] text-2xl font-extrabold text-[#F2B300] ring-4 ring-[#F2B300]/40">AA</span>
-              <div>
-                <p className="text-xl font-extrabold">Abel Adisu</p>
-                <p className="text-sm font-semibold text-primary">{t('Founder and developer')}</p>
-              </div>
-            </div>
-            <ul className="space-y-2 border-t px-6 py-5 text-sm">
-              <li className="flex gap-2"><MapPin className="size-4 shrink-0 text-primary" /> {t('Born in Wolaita Sodo')}</li>
-              <li className="flex gap-2"><BriefcaseBusiness className="size-4 shrink-0 text-primary" /> {t('Software developer at a fintech company in Addis Ababa')}</li>
-              <li className="flex gap-2"><Heart className="size-4 shrink-0 text-primary" /> {t('Building Sodo Gebeya for his home town')}</li>
-            </ul>
-            <div className="space-y-3 px-6 pb-5">
-              <div className="flex flex-wrap gap-1.5">
-                {['Java', 'Spring Boot', 'React'].map((s) => <span key={s} className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">{s}</span>)}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <a href="https://www.linkedin.com/in/abeladisunugatu/" target="_blank" rel="noopener noreferrer" aria-label="Abel Adisu on LinkedIn"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-3 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                  <LinkedInIcon className="size-4" /> LinkedIn
-                </a>
-                <a href="https://abel-adisu.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abel Adisu's portfolio"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#161616] px-3 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                  <Globe className="size-4" /> {t('Portfolio')}
-                </a>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 border-t p-6">
-              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[#C1121F] text-xl font-extrabold text-white ring-4 ring-[#C1121F]/25">R</span>
-              <div>
-                <p className="text-lg font-extrabold">Ruth</p>
-                <p className="text-sm font-semibold text-primary">{t('Social media manager')}</p>
-                <p className="text-xs text-muted-foreground">{t('Runs our Facebook, Telegram and TikTok, and answers your messages')}</p>
-              </div>
+        <section className="space-y-4">
+          <h2 className="text-2xl font-extrabold sm:text-3xl">{t('Our story')}</h2>
+          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
+            {t('Sodo Gebeya was started by Abel Adisu, a software engineer born in Wolaita Sodo. Abel works at Atlas Computer Technology in Addis Ababa, building technology people use every day.')}
+          </p>
+          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
+            {t('He built Sodo Gebeya so that the people of his home town can buy, sell and find work online as easily as anyone in a big city: no big fees, no heavy apps, and sellers from Sodo first.')}
+          </p>
+        </section>
+
+        {/* Meet the team */}
+        <section className="relative overflow-hidden rounded-[2rem] bg-[#161616] text-white shadow-2xl shadow-black/20">
+          <div className="gifaata-band h-3" aria-hidden />
+          <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#C1121F]/25 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-32 left-10 size-80 rounded-full bg-[#F2B300]/10 blur-3xl" aria-hidden />
+          <div className="relative p-6 sm:p-10">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#F2B300]">{t('Meet the team')}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('The people behind Sodo Gebeya')}</h2>
+
+            <div className="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+              {/* Abel */}
+              <article className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur sm:p-7">
+                <div className="flex flex-wrap items-center gap-5">
+                  <span className="relative grid size-24 shrink-0 place-items-center rounded-full p-[3px]" style={{ background: 'conic-gradient(from 200deg, #F2B300, #C1121F, #F2B300, #C1121F, #F2B300)' }}>
+                    <span className="grid size-full place-items-center rounded-full bg-[#161616] text-3xl font-extrabold text-[#F2B300]">AA</span>
+                    <span className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-[#F2B300] text-[#161616] ring-4 ring-[#161616]"><Code2 className="size-4" /></span>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-3xl font-extrabold tracking-tight">Abel Adisu</p>
+                    <p className="mt-0.5 font-semibold text-[#F2B300]">{t('Founder and developer')}</p>
+                    <p className="text-sm text-white/70">{t('Software Engineer at Atlas Computer Technology, Addis Ababa')}</p>
+                  </div>
+                </div>
+
+                <blockquote className="relative mt-6 rounded-2xl bg-white/[0.06] p-5 text-lg leading-relaxed text-white/90">
+                  <Quote className="absolute -top-3 left-4 size-7 fill-[#C1121F] text-[#C1121F]" aria-hidden />
+                  {t('“I was born in Wolaita Sodo. I built Sodo Gebeya so my home town can buy, sell and find work online as easily as anyone in a big city.”')}
+                </blockquote>
+
+                <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-3">
+                  <li className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-[#F2B300]" /> {t('Born in Wolaita Sodo')}</li>
+                  <li className="flex items-center gap-2"><BriefcaseBusiness className="size-4 shrink-0 text-[#F2B300]" /> {t('Works in Addis Ababa')}</li>
+                  <li className="flex items-center gap-2"><Heart className="size-4 shrink-0 text-[#F2B300]" /> {t('Builds for his home town')}</li>
+                </ul>
+
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  {['Java', 'Spring Boot', 'React', 'PostgreSQL', 'Kafka'].map((x) => <span key={x} className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/80">{x}</span>)}
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  <a href="https://www.linkedin.com/in/abeladisunugatu/" target="_blank" rel="noopener noreferrer" aria-label="Abel Adisu on LinkedIn"
+                    className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0A66C2] px-4 py-3 font-bold shadow-lg shadow-[#0A66C2]/30 transition hover:-translate-y-0.5">
+                    <LinkedInIcon className="size-5" /> LinkedIn <ArrowUpRight className="size-4 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                  <a href="https://abel-adisu.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abel Adisu's portfolio"
+                    className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 font-bold text-[#161616] shadow-lg transition hover:-translate-y-0.5">
+                    <Globe className="size-5" /> {t('Portfolio')} <ArrowUpRight className="size-4 opacity-60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </div>
+              </article>
+
+              {/* Ruth */}
+              <article className="flex flex-col rounded-3xl border border-white/10 bg-gradient-to-b from-[#C1121F]/25 to-white/[0.03] p-6 sm:p-7">
+                <span className="relative grid size-20 place-items-center rounded-full bg-[#C1121F] text-3xl font-extrabold ring-4 ring-[#C1121F]/30">
+                  R<span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full bg-[#F2B300] text-[#161616] ring-4 ring-[#161616]"><MessageCircle className="size-3.5" /></span>
+                </span>
+                <p className="mt-4 text-2xl font-extrabold">Ruth</p>
+                <p className="font-semibold text-[#F2B300]">{t('Social media manager')}</p>
+                <p className="mt-3 text-white/80">{t('The friendly voice of Sodo Gebeya. Ruth runs our Facebook, Telegram and TikTok, and reads every message you send us.')}</p>
+                <div className="mt-auto pt-6">
+                  <Link to="/help#talk" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F2B300] px-4 py-3 font-bold text-[#161616] transition hover:-translate-y-0.5">
+                    <MessageCircle className="size-5" /> {t('Message Ruth and the team')}
+                  </Link>
+                </div>
+              </article>
             </div>
           </div>
         </section>

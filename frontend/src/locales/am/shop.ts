@@ -399,4 +399,13 @@ export const shop: Record<string, string> = {
   'Hello Sodo Gebeya!': 'ሰላም ሶዶ ገበያ!',
   'Runs our Facebook, Telegram and TikTok, and answers your messages': 'ፌስቡካችንን፣ ቴሌግራማችንን እና ቲክቶካችንን ትመራለች፣ መልዕክቶችዎንም ትመልሳለች',
   'Portfolio': 'ፖርትፎሊዮ',
+  'Sodo Gebeya was started by Abel Adisu, a software engineer born in Wolaita Sodo. Abel works at Atlas Computer Technology in Addis Ababa, building technology people use every day.': 'ሶዶ ገበያን የጀመረው በወላይታ ሶዶ የተወለደው የሶፍትዌር መሐንዲስ አቤል አዲሱ ነው። አቤል በአዲስ አበባ በአትላስ ኮምፒውተር ቴክኖሎጂ ሰዎች በየቀኑ የሚጠቀሙበትን ቴክኖሎጂ ይገነባል።',
+  'Meet the team': 'ቡድኑን ይተዋወቁ',
+  'The people behind Sodo Gebeya': 'ከሶዶ ገበያ ጀርባ ያሉ ሰዎች',
+  'Software Engineer at Atlas Computer Technology, Addis Ababa': 'የሶፍትዌር መሐንዲስ፣ አትላስ ኮምፒውተር ቴክኖሎጂ፣ አዲስ አበባ',
+  '“I was born in Wolaita Sodo. I built Sodo Gebeya so my home town can buy, sell and find work online as easily as anyone in a big city.”': '«የተወለድኩት በወላይታ ሶዶ ነው። ሶዶ ገበያን የገነባሁት የትውልድ ከተማዬ ሰዎች እንደ ትልቅ ከተማ ነዋሪ በቀላሉ በኦንላይን እንዲገዙ፣ እንዲሸጡና ስራ እንዲያገኙ ነው።»',
+  'Works in Addis Ababa': 'በአዲስ አበባ ይሰራል',
+  'Builds for his home town': 'ለትውልድ ከተማው ይገነባል',
+  'The friendly voice of Sodo Gebeya. Ruth runs our Facebook, Telegram and TikTok, and reads every message you send us.': 'የሶዶ ገበያ ተግባቢ ድምጽ። ሩት ፌስቡካችንን፣ ቴሌግራማችንን እና ቲክቶካችንን ትመራለች፣ የሚልኩልንንም እያንዳንዱን መልዕክት ታነባለች።',
+  'Message Ruth and the team': 'ለሩትና ለቡድኑ መልዕክት ይላኩ',
 }
