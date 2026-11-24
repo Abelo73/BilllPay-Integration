@@ -358,10 +358,11 @@ export const api = {
   person: (id: string) => request<PublicProfile>(`/people/${id}`),
   /** The profile picture (square). The server keeps one per person; uploading again replaces it. */
   avatar: {
-    upload: (file: File) => {
+    /** `live`: taken just now with the live camera screen (sellers), not chosen from the gallery. */
+    upload: (file: File | Blob, live = false) => {
       const form = new FormData()
-      form.append('file', file)
-      return request<SessionUser>('/me/avatar', { method: 'POST', body: form })
+      form.append('file', file, 'photo.jpg')
+      return request<SessionUser>(`/me/avatar${live ? '?live=true' : ''}`, { method: 'POST', body: form })
     },
     remove: () => request<SessionUser>('/me/avatar', { method: 'DELETE' }),
   },

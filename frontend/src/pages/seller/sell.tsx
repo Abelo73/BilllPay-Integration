@@ -1,14 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, Camera, Loader2, Store, Truck } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
+import { LiveCamera } from '@/components/live-camera'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ApiError } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
-import { sellerApi } from '@/lib/seller-api'
+import { sellerApi, type ShopInput } from '@/lib/seller-api'
+import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { ShopForm } from './shop-form'
 
@@ -60,8 +63,21 @@ export function SellPage() {
     enabled: signedIn,
     retry: false,
   })
+  const needPhoto = useFeatures().on('seller_live_photo')
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const setUser = useSession((s) => s.setUser)
   const open = useMutation({
-    mutationFn: sellerApi.open,
+    mutationFn: async (input: ShopInput) => {
+      if (needPhoto) {
+        if (!photo) {
+          setCameraOpen(true)
+          throw new Error(t('Take your seller photo first.'))
+        }
+        setUser(await api.avatar.upload(photo.blob, true))
+      }
+      return sellerApi.open(input)
+    },
     onSuccess: (s) => {
       qc.setQueryData(['seller-shop'], s)
       toast.success(approval ? t('Shop opened. Add your first products while we check it.') : t('Your shop is open! Add your first product: it shows in the store at once.'))
@@ -100,6 +116,19 @@ export function SellPage() {
         <Card>
           <CardContent className="space-y-1 p-5 sm:p-6">
             <h2 className="pb-3 text-lg font-bold">{t('Your shop')}</h2>
+            {needPhoto && (
+              <div className={cn('mb-5 flex flex-wrap items-center gap-4 rounded-2xl border p-4 sm:flex-nowrap', photo ? 'border-success/40 bg-success/5' : 'border-dashed border-primary/40 bg-primary/5')}>
+                {photo
+                  ? <img src={photo.url} alt={t('Your photo')} className="size-16 shrink-0 rounded-full object-cover ring-4 ring-[#F2B300]/50" />
+                  : <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Camera className="size-7" /></span>}
+                <div className="min-w-0 flex-1 basis-48">
+                  <p className="font-bold">{photo ? t('Your seller photo is ready') : t('1. Take your seller photo')}</p>
+                  <p className="text-sm text-muted-foreground">{t('A live selfie with your phone camera. It becomes your profile picture and helps buyers trust you.')}</p>
+                </div>
+                <Button type="button" className="w-full sm:w-auto" variant={photo ? 'outline' : 'default'} onClick={() => setCameraOpen(true)}><Camera />{photo ? t('Retake') : t('Open camera')}</Button>
+              </div>
+            )}
+            <LiveCamera open={cameraOpen} onOpenChange={setCameraOpen} onCapture={(b) => setPhoto((old) => { if (old) URL.revokeObjectURL(old.url); return { blob: b, url: URL.createObjectURL(b) } })} />
             <ShopForm
               defaultPhone={session.user.phone}
               submitLabel={t('Open my shop')}

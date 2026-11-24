@@ -34,6 +34,7 @@ public class PeopleAdminController {
 	private static final String PEOPLE = """
 			with p as (
 			  select u.id, u.full_name, u.phone, u.email, u.created_at, u.last_login_at, u.enabled, u.language,
+			    u.avatar_key, u.avatar_live_at,
 			    u.google_sub is not null as google, u.phone_verified_at is not null as phone_verified,
 			    u.email_verified_at is not null as email_verified,
 			    (select max(v.last_seen_at) from traffic_visits v where v.user_id = u.id) as last_visit,

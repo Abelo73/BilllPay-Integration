@@ -33,6 +33,7 @@ public class ShopService {
 
 	private final ShopRepository shops;
 	private final et.tenapay.shop.config.Features features;
+	private final et.tenapay.shop.user.UserRepository users;
 	private final ImageProcessor images;
 	private final MediaStorage storage;
 	private final SmsService sms;
@@ -60,6 +61,10 @@ public class ShopService {
 		return tx.execute(s -> {
 			if (shops.findByOwnerId(ownerId).isPresent()) {
 				throw new ApiException(HttpStatus.CONFLICT, "SHOP_EXISTS", "This account already has a shop.");
+			}
+			if (features.on(et.tenapay.shop.config.Features.SELLER_LIVE_PHOTO)
+					&& users.findById(ownerId).map(u -> u.getAvatarLiveAt() == null).orElse(true)) {
+				throw new ApiException(HttpStatus.BAD_REQUEST, "LIVE_PHOTO_NEEDED", "Take your seller photo with the camera first.");
 			}
 			Shop shop = new Shop();
 			shop.setOwnerId(ownerId);

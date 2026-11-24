@@ -334,7 +334,7 @@ export type TrafficSummary = {
 export type TrafficVisit = { id: string; started_at: string; last_seen_at: string; ip: string | null; ip_trimmed: boolean; country: string | null; region: string | null; city: string | null; source: string; campaign: string | null; referrer_host: string | null; landing_path: string | null; invite_code: string | null; device: string | null; os: string | null; browser: string | null; pages: number; new_visitor: boolean; user_name: string | null; user_phone: string | null; visits_by_this_phone: number }
 export type TrafficEvent = { at: string; kind: 'PAGE' | 'SEARCH'; path: string | null; term: string | null; results: number | null; name: string | null }
 
-export type PersonRow = { id: string; full_name: string; phone: string | null; email: string | null; created_at: string; last_seen: string | null; enabled: boolean; language: string
+export type PersonRow = { id: string; avatar_key: string | null; avatar_live_at: string | null; full_name: string; phone: string | null; email: string | null; created_at: string; last_seen: string | null; enabled: boolean; language: string
   google: boolean; phone_verified: boolean; email_verified: boolean; visits: number; messages: number; messages_in_period: number; conversations: number
   shop_name: string | null; shop_slug: string | null; shop_status: string | null; listings: number; orders: number; paid_orders: number; favourites: number
   invited: number; invited_by: string | null; first_source: string | null; telegram: boolean; pro: boolean; cv: boolean }

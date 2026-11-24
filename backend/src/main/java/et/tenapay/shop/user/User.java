@@ -38,6 +38,9 @@ public class User {
 	/** Profile picture key in media storage (avatars/...); null until the person adds one. */
 	private String avatarKey;
 
+	/** When the picture was taken with the live camera on the website; null when chosen from the gallery. */
+	private java.time.Instant avatarLiveAt;
+
 	/** Shown to others on /people/<id> when on; phone, email and the full name are never shown. */
 	private boolean profilePublic;
 	private String bio;

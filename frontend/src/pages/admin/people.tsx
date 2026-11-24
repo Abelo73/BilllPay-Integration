@@ -159,8 +159,8 @@ export function AdminPeoplePage() {
             <tbody className="divide-y">
               {list.data?.content.map((p) => (
                 <tr key={p.id} className="cursor-pointer align-top hover:bg-muted/50" onClick={() => setOpen(p.id)}>
-                  <td className="p-2"><span className="font-semibold">{p.full_name}</span>{!p.enabled && <span className="ml-1 text-xs font-bold text-destructive">blocked</span>}
-                    <span className="block text-xs text-muted-foreground">{[p.phone, p.email].filter(Boolean).join(' · ')}</span></td>
+                  <td className="p-2"><div className="flex items-center gap-2.5"><Avatar p={p} size="size-9" /><div className="min-w-0"><span className="font-semibold">{p.full_name}</span>{!p.enabled && <span className="ml-1 text-xs font-bold text-destructive">blocked</span>}
+                    <span className="block text-xs text-muted-foreground">{[p.phone, p.email].filter(Boolean).join(' · ')}</span></div></div></td>
                   <td className="whitespace-nowrap p-2">{date(p.created_at)}</td>
                   <td className="whitespace-nowrap p-2">{ago(p.last_seen)}</td>
                   <td className="p-2">{p.first_source ?? <span className="text-muted-foreground">–</span>}{p.invited_by && <span className="block text-xs text-primary">invited by {p.invited_by}</span>}</td>
@@ -204,8 +204,17 @@ function Mini({ label, value }: { label: string; value: number }) {
   return <div className="rounded-xl bg-muted p-3"><p className="text-xl font-extrabold tabular-nums">{n(value)}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>
 }
 
+/** The profile picture (a live camera photo for new sellers), or initials. */
+function Avatar({ p, size, link }: { p: PersonRow; size: string; link?: boolean }) {
+  const initials = p.full_name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  if (!p.avatar_key) return <span className={cn('grid shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground', size)}>{initials}</span>
+  const img = <img src={`/api/media/${p.avatar_key}`} alt="" className={cn('shrink-0 rounded-full object-cover', size, p.avatar_live_at && 'ring-2 ring-success')} />
+  return link ? <a href={`/api/media/${p.avatar_key}`} target="_blank" rel="noreferrer" title="Open full size">{img}</a> : img
+}
+
 function Badges({ p }: { p: PersonRow }) {
   const items = [
+    p.avatar_live_at && 'Live photo ✓',
     p.google && 'Google',
     p.email_verified && 'Email ✓',
     p.phone_verified && 'Phone ✓',
@@ -255,7 +264,13 @@ function PersonSheet({ id, onClose }: { id: string | null; onClose: () => void }
     <Sheet open={!!id} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-xl">
         <SheetHeader className="border-b p-5">
-          <SheetTitle>{p?.full_name ?? 'Customer'}</SheetTitle>
+          <div className="flex items-center gap-4">
+            {p && <Avatar p={p} size="size-20" link />}
+            <div className="min-w-0">
+              <SheetTitle>{p?.full_name ?? 'Customer'}</SheetTitle>
+              {p?.avatar_live_at && <p className="text-xs font-semibold text-success">Live camera photo, taken {date(p.avatar_live_at)}</p>}
+            </div>
+          </div>
           {p && (
             <div className="space-y-1 text-sm text-muted-foreground">
               <p>{[p.phone, p.email].filter(Boolean).join(' · ')}</p>

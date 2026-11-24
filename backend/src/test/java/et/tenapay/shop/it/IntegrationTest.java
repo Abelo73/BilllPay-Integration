@@ -165,6 +165,20 @@ public abstract class IntegrationTest {
 
 	protected static volatile boolean shopApprovalOn;
 
+	/** New sellers take a live photo first; the older tests open shops without one, so it is off for them. */
+	@BeforeEach
+	void sellerLivePhotoOff() {
+		if (!sellerLivePhotoOff) {
+			Res r = put("/api/admin/features/seller_live_photo", java.util.Map.of("value", "false"), adminToken());
+			if (r.status() != 200) {
+				throw new AssertionError("could not switch the seller live photo off: " + r.status() + " " + r.raw());
+			}
+			sellerLivePhotoOff = true;
+		}
+	}
+
+	protected static volatile boolean sellerLivePhotoOff;
+
 	/** Set false by a test that switches payments off (and back on) itself. */
 	protected static volatile boolean onlinePaymentsOn;
 

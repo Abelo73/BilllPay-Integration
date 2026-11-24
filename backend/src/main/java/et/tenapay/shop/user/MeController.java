@@ -81,7 +81,8 @@ public class MeController {
 	/** The profile picture: square, re-encoded (camera data is dropped). Replaces the old one. */
 	@PostMapping(path = "/avatar", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
 	@Transactional
-	public UserView uploadAvatar(@org.springframework.web.bind.annotation.RequestPart("file") org.springframework.web.multipart.MultipartFile file)
+	public UserView uploadAvatar(@org.springframework.web.bind.annotation.RequestPart("file") org.springframework.web.multipart.MultipartFile file,
+			@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean live)
 			throws java.io.IOException {
 		if (file.isEmpty()) {
 			throw new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Choose a picture.");
@@ -93,6 +94,8 @@ public class MeController {
 		storage.put(key, img.large(), "image/jpeg");
 		String old = u.getAvatarKey();
 		u.setAvatarKey(key);
+		// taken with the live camera screen (sellers); a picture from the gallery clears it
+		u.setAvatarLiveAt(live ? Instant.now() : null);
 		if (old != null) {
 			storage.delete(old);
 		}
@@ -105,6 +108,7 @@ public class MeController {
 		User u = load();
 		String old = u.getAvatarKey();
 		u.setAvatarKey(null);
+		u.setAvatarLiveAt(null);
 		if (old != null) {
 			storage.delete(old);
 		}
