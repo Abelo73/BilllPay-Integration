@@ -5,6 +5,7 @@ import { SellerLayout } from './layout'
 import { SellerMoneyPage } from './money'
 import { SellerOrderPage, SellerOrdersPage } from './orders'
 import { SellerProductEditPage, SellerProductsPage } from './products'
+import { SellerNewProductPage } from './new-product'
 import { SellerShopPage } from './shop-settings'
 import { SellerPlanPage } from './plan'
 import { SellerProblemsPage } from '../problem'
@@ -19,6 +20,7 @@ const sellerRoutes: RouteObject[] = [
       { path: 'orders', element: <SellerOrdersPage /> },
       { path: 'orders/:orderNumber', element: <SellerOrderPage /> },
       { path: 'products', element: <SellerProductsPage /> },
+      { path: 'products/new', element: <SellerNewProductPage /> },
       { path: 'products/:productId', element: <SellerProductEditPage /> },
       { path: 'money', element: <SellerMoneyPage /> },
       { path: 'problems', element: <SellerProblemsPage /> },
