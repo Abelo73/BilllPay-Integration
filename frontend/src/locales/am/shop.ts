@@ -289,4 +289,7 @@ export const shop: Record<string, string> = {
   'Email of your account': 'የአካውንትዎ ኢሜይል',
   'Need help signing in?': 'ለመግባት እገዛ ይፈልጋሉ?',
   'Hello Sodo Gebeya, I need help with my account.': 'ሰላም ሶዶ ገበያ፣ በአካውንቴ ላይ እገዛ እፈልጋለሁ።',
+  'This link opens outside Sodo Gebeya: {host}. Never enter your password or pay there. Open it?': 'ይህ ሊንክ ከሶዶ ገበያ ውጪ ይከፈታል፦ {host}። እዚያ የይለፍ ቃልዎን በፍጹም አያስገቡ፣ አይክፈሉም። ይከፈት?',
+  'Open on Sodo Gebeya': 'በሶዶ ገበያ ይክፈቱ',
+  'See the shop': 'ሱቁን ይመልከቱ',
 }

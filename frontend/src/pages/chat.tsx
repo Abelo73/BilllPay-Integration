@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { chatTime } from './chats'
 import { ChatSkeleton } from '@/components/skeletons'
+import { ChatText } from '@/components/chat-text'
 
 const STATUS_LABEL: Record<ChatOffer['status'], string> = {
   PENDING: 'Waiting for an answer',
@@ -259,7 +260,7 @@ function Bubble({ m, grouped, last, onReply, onQuote, onAnswer, busy }: {
         )}
       >
         {quote}
-        <p className="whitespace-pre-wrap break-words">{m.body}</p>
+        <ChatText body={m.body ?? ''} mine={m.mine} />
       </div>
     )
   }
