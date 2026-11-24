@@ -344,6 +344,9 @@ export type PeopleSummary = {
   methods: { method: string; people: number }[]
   topChatters: { id: string; full_name: string; shop_name: string | null; messages: number; conversations: number }[]
   chats: { messages: number; conversations: number; new_conversations: number }
+  activeDaily: { day: string; people: number }[]
+  mix: { sellers: number; buyers: number; browsing: number }
+  sources: { source: string; people: number }[]
 }
 export type PersonDetail = {
   person: PersonRow

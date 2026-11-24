@@ -97,6 +97,29 @@ public class PeopleAdminController {
 				where m.created_at >= ? and u.role = 'CUSTOMER'
 				group by u.id, u.full_name, s.name order by messages desc limit 10
 				""", from));
+		// people active each day: opened the site signed in, or sent a chat message
+		out.put("activeDaily", jdbc.queryForList("""
+				select to_char(day, 'YYYY-MM-DD') as day, count(distinct user_id) as people from (
+				  select v.user_id, date_trunc('day', v.last_seen_at at time zone 'Africa/Addis_Ababa') as day
+				  from traffic_visits v join users u on u.id = v.user_id where u.role = 'CUSTOMER' and v.last_seen_at >= ?
+				  union all
+				  select m.sender_id, date_trunc('day', m.created_at at time zone 'Africa/Addis_Ababa')
+				  from chat_messages m join users u on u.id = m.sender_id where u.role = 'CUSTOMER' and m.created_at >= ?
+				) a group by 1 order by 1
+				""", from, from));
+		// what kind of customers: sellers (have a shop), buyers (ordered, no shop), the rest are browsing
+		out.put("mix", jdbc.queryForMap("""
+				select count(*) filter (where s.id is not null) as sellers,
+				  count(*) filter (where s.id is null and exists(select 1 from orders o where o.user_id = u.id)) as buyers,
+				  count(*) filter (where s.id is null and not exists(select 1 from orders o where o.user_id = u.id)) as browsing
+				from users u left join shops s on s.owner_id = u.id where u.role = 'CUSTOMER'
+				"""));
+		// where the people who joined in this period first came from (their first counted visit)
+		out.put("sources", jdbc.queryForList("""
+				select coalesce((select v.source from traffic_visits v where v.user_id = u.id order by v.started_at limit 1), 'Not known') as source,
+				  count(*) as people
+				from users u where u.role = 'CUSTOMER' and u.created_at >= ? group by 1 order by 2 desc
+				""", from));
 		out.put("chats", jdbc.queryForMap("""
 				select count(*) as messages, count(distinct conversation_id) as conversations,
 				  (select count(*) from conversations where created_at >= ?) as new_conversations

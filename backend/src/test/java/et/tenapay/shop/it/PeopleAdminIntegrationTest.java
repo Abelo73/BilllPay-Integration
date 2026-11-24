@@ -48,6 +48,9 @@ class PeopleAdminIntegrationTest extends IntegrationTest {
 		assertThat(summary.body().path("totals").path("new_customers").asLong()).isGreaterThanOrEqualTo(2);
 		assertThat(summary.body().path("totals").path("chatting").asLong()).isGreaterThanOrEqualTo(2);
 		assertThat(summary.body().path("topChatters").toString()).contains("Hana Buyer " + tag);
+		assertThat(summary.body().path("mix").path("sellers").asLong()).isGreaterThanOrEqualTo(1);
+		assertThat(summary.body().path("activeDaily").size()).as("the buyer and seller chatted today").isGreaterThanOrEqualTo(1);
+		assertThat(summary.body().path("sources").toString()).contains("Not known");
 
 		JsonNode chatting = get("/api/admin/people?filter=chatting&q=" + tag + "&sort=messages", adminToken()).body();
 		assertThat(chatting.path("total").asLong()).isEqualTo(2);
