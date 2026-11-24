@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { BadgeCheck, MessageCircle, Search, Send, Store } from 'lucide-react'
+import { Activity, BadgeCheck, MessageCircle, Moon, Search, Send, ShoppingBag, Sparkles, Store, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -71,6 +71,8 @@ export function AdminPeoplePage() {
   const s = summary.data
   const pick = (f: string) => { setFilter(f); setPage(0) }
   const range = RANGES.find((r) => r.days === days)?.label.toLowerCase()
+  // "12%" (of all customers) beside the numbers that are part of all customers
+  const share = (v: number) => (s && s.totals.customers > 0 ? `${Math.round((v / s.totals.customers) * 100)}%` : undefined)
 
   return (
     <>
@@ -87,40 +89,49 @@ export function AdminPeoplePage() {
       {!s ? <Skeleton className="h-64 rounded-2xl" /> : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            <Tile label="Customers" value={s.totals.customers} hint="all accounts" onClick={() => pick('all')} active={filter === 'all'} />
-            <Tile label="New" value={s.totals.new_customers} hint={`joined ${range}`} onClick={() => pick('new')} active={filter === 'new'} />
-            <Tile label="Active" value={s.totals.active} hint={`seen ${range}`} onClick={() => pick('active')} active={filter === 'active'} />
-            <Tile label="Chatting" value={s.totals.chatting} hint={`sent messages ${range}`} onClick={() => pick('chatting')} active={filter === 'chatting'} />
-            <Tile label="Sellers" value={s.totals.sellers} hint={`${n(s.totals.sellers_with_listings)} with listings`} onClick={() => pick('sellers')} active={filter === 'sellers'} />
-            <Tile label="Buyers" value={s.totals.buyers} hint="paid an order" onClick={() => pick('buyers')} active={filter === 'buyers'} />
-            <Tile label="Not seen" value={s.totals.inactive} hint="30+ days" onClick={() => pick('inactive')} active={filter === 'inactive'} />
-            <Tile label="On Telegram" value={s.totals.telegram} hint="linked for updates" />
+            <Tile icon={Users} tone="red" label="Customers" value={s.totals.customers} hint="all accounts" onClick={() => pick('all')} active={filter === 'all'} />
+            <Tile icon={UserPlus} tone="green" label="New" value={s.totals.new_customers} hint={`joined ${range}`} share={share(s.totals.new_customers)} onClick={() => pick('new')} active={filter === 'new'} />
+            <Tile icon={Activity} tone="sky" label="Active" value={s.totals.active} hint={`seen ${range}`} share={share(s.totals.active)} onClick={() => pick('active')} active={filter === 'active'} />
+            <Tile icon={MessageCircle} tone="violet" label="Chatting" value={s.totals.chatting} hint={`sent messages ${range}`} share={share(s.totals.chatting)} onClick={() => pick('chatting')} active={filter === 'chatting'} />
+            <Tile icon={Store} tone="gold" label="Sellers" value={s.totals.sellers} hint={`${n(s.totals.sellers_with_listings)} with listings`} onClick={() => pick('sellers')} active={filter === 'sellers'} />
+            <Tile icon={ShoppingBag} tone="rose" label="Buyers" value={s.totals.buyers} hint="paid an order" onClick={() => pick('buyers')} active={filter === 'buyers'} />
+            <Tile icon={Moon} tone="slate" label="Not seen" value={s.totals.inactive} hint="30+ days" share={share(s.totals.inactive)} onClick={() => pick('inactive')} active={filter === 'inactive'} />
+            <Tile icon={Send} tone="sky" label="On Telegram" value={s.totals.telegram} hint="linked for updates" />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
             <Card><CardContent className="p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-bold">New accounts per day</h2>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-bold">New accounts per day</h2>
+                  <p className="text-sm text-muted-foreground"><strong className="text-2xl font-extrabold text-foreground tabular-nums">{n(s.totals.new_customers)}</strong> joined {range}</p>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {s.methods.map((m) => <span key={m.method} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{m.method} <span className="tabular-nums text-muted-foreground">{n(m.people)}</span></span>)}
                 </div>
               </div>
-              <Signups rows={s.signups} />
+              <Signups rows={s.signups} days={days} />
             </CardContent></Card>
             <Card><CardContent className="p-5">
               <h2 className="flex items-center gap-2 font-bold"><MessageCircle className="size-5 text-primary" /> Chats {range}</h2>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                <Mini label="Messages" value={s.chats.messages} />
-                <Mini label="Chats used" value={s.chats.conversations} />
-                <Mini label="New chats" value={s.chats.new_conversations} />
+                <Mini icon={MessageCircle} label="Messages" value={s.chats.messages} />
+                <Mini icon={Users} label="Chats used" value={s.chats.conversations} />
+                <Mini icon={Sparkles} label="New chats" value={s.chats.new_conversations} />
               </div>
               <h3 className="mt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">Most active in chat</h3>
               <ul className="mt-2 space-y-1">
                 {s.topChatters.map((c) => (
                   <li key={c.id}>
-                    <button type="button" onClick={() => setOpen(c.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted">
-                      <span className="min-w-0 flex-1 truncate"><strong>{c.full_name}</strong>{c.shop_name && <span className="text-muted-foreground"> · {c.shop_name}</span>}</span>
-                      <span className="shrink-0 tabular-nums text-muted-foreground">{n(c.messages)} msgs · {n(c.conversations)} chats</span>
+                    <button type="button" onClick={() => setOpen(c.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition hover:bg-muted">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">{initials(c.full_name)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate"><strong>{c.full_name}</strong>{c.shop_name && <span className="text-muted-foreground"> · {c.shop_name}</span>}</span>
+                          <span className="shrink-0 tabular-nums text-xs text-muted-foreground"><strong className="text-sm text-foreground">{n(c.messages)}</strong> msgs · {n(c.conversations)} chats</span>
+                        </span>
+                        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (c.messages / Math.max(1, s.topChatters[0]?.messages ?? 1)) * 100)}%` }} /></span>
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -152,7 +163,7 @@ export function AdminPeoplePage() {
         <p className="text-sm text-muted-foreground">{list.data ? `${n(list.data.total)} people` : ' '}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
+            <thead className="bg-muted/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted-foreground [&_th]:py-2.5 [&_th:first-child]:rounded-l-lg [&_th:last-child]:rounded-r-lg">
               <tr><th className="p-2">Person</th><th className="p-2">Joined</th><th className="p-2">Last seen</th><th className="p-2">Came from</th>
                 <th className="p-2 text-right">Chat msgs</th><th className="p-2">Shop</th><th className="p-2 text-right">Orders</th><th className="p-2 text-right">Visits</th><th className="p-2">Badges</th></tr>
             </thead>
@@ -187,27 +198,54 @@ export function AdminPeoplePage() {
   )
 }
 
-function Tile({ label, value, hint, onClick, active }: { label: string; value: number; hint?: string; onClick?: () => void; active?: boolean }) {
+const TONES = {
+  red: 'bg-primary/10 text-primary',
+  green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  sky: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+  gold: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+  rose: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+  slate: 'bg-muted text-muted-foreground',
+} as const
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+
+/** A number with its icon; tap it to show those people in the list below. */
+function Tile({ icon: Icon, tone, label, value, hint, share, onClick, active }: { icon: typeof Users; tone: keyof typeof TONES; label: string; value: number; hint?: string; share?: string; onClick?: () => void; active?: boolean }) {
   const body = (
     <>
-      <p className="text-2xl font-extrabold tabular-nums">{n(value)}</p>
-      <p className="text-xs font-semibold">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <span className={cn('grid size-9 place-items-center rounded-xl', TONES[tone])}><Icon className="size-[18px]" /></span>
+        {share && <span title={`${share} of all customers`} className="whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">{share}</span>}
+      </div>
+      <p className="mt-3 text-3xl font-extrabold leading-none tracking-tight tabular-nums">{n(value)}</p>
+      <p className="mt-1.5 text-sm font-semibold">{label}</p>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </>
   )
+  const cls = 'relative overflow-hidden rounded-2xl border bg-card p-4 text-left shadow-sm'
   return onClick ? (
-    <button type="button" onClick={onClick} className={cn('rounded-xl border bg-card p-4 text-left transition hover:border-primary/50', active && 'border-primary ring-1 ring-primary')}>{body}</button>
-  ) : <div className="rounded-xl border bg-card p-4">{body}</div>
+    <button type="button" onClick={onClick} aria-pressed={active}
+      className={cn(cls, 'transition hover:-translate-y-0.5 hover:shadow-md', active && 'border-primary ring-2 ring-primary/30')}>
+      {active && <span className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden />}
+      {body}
+    </button>
+  ) : <div className={cls}>{body}</div>
 }
 
-function Mini({ label, value }: { label: string; value: number }) {
-  return <div className="rounded-xl bg-muted p-3"><p className="text-xl font-extrabold tabular-nums">{n(value)}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>
+function Mini({ icon: Icon, label, value }: { icon?: typeof Users; label: string; value: number }) {
+  return (
+    <div className="rounded-2xl bg-muted/70 p-3">
+      {Icon && <Icon className="mx-auto size-4 text-primary" />}
+      <p className="mt-1 text-2xl font-extrabold tabular-nums">{n(value)}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+    </div>
+  )
 }
 
 /** The profile picture (a live camera photo for new sellers), or initials. */
 function Avatar({ p, size, link }: { p: PersonRow; size: string; link?: boolean }) {
-  const initials = p.full_name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-  if (!p.avatar_key) return <span className={cn('grid shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground', size)}>{initials}</span>
+  if (!p.avatar_key) return <span className={cn('grid shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground', size)}>{initials(p.full_name)}</span>
   const img = <img src={`/api/media/${p.avatar_key}`} alt="" className={cn('shrink-0 rounded-full object-cover', size, p.avatar_live_at && 'ring-2 ring-success')} />
   return link ? <a href={`/api/media/${p.avatar_key}`} target="_blank" rel="noreferrer" title="Open full size">{img}</a> : img
 }
@@ -230,26 +268,49 @@ function Badges({ p }: { p: PersonRow }) {
   )
 }
 
-/** New accounts per day, one bar each, number on hover. */
-function Signups({ rows }: { rows: { day: string; people: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.people))
-  if (rows.length === 0) return <p className="py-10 text-center text-sm text-muted-foreground">No new accounts in this period.</p>
+/** The last `days` days as YYYY-MM-DD, oldest first (in the visitor's own time, which is Sodo time for the team). */
+function lastDays(days: number) {
+  const out: string[] = []
+  const now = new Date()
+  for (let i = Math.max(1, days) - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+  }
+  return out
+}
+
+/**
+ * New accounts per day: every day of the period (days with nobody show as 0, so gaps are real), slim bars with the
+ * number on top, a light grid, and the date and number on hover.
+ */
+function Signups({ rows, days }: { rows: { day: string; people: number }[]; days: number }) {
+  const byDay = new Map(rows.map((r) => [r.day, r.people]))
+  const all = lastDays(days).map((day) => ({ day, people: byDay.get(day) ?? 0 }))
+  const max = Math.max(1, ...all.map((r) => r.people))
   const label = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })
-  const every = Math.ceil(rows.length / 10)
+  const every = Math.ceil(all.length / 8)
+  const showValues = all.length <= 31
   return (
-    <div className="mt-4">
-      <div className="flex h-36 items-end gap-[2px] border-b">
-        {rows.map((r) => (
-          <div key={r.day} className="group relative flex h-full flex-1 items-end">
-            <div className="w-full rounded-t-[4px] bg-primary group-hover:bg-primary/80" style={{ height: `${Math.max(3, (r.people / max) * 100)}%` }} />
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md group-hover:block">
-              <strong>{label(r.day)}</strong>: {n(r.people)} new
+    <div className="mt-5">
+      <div className="relative h-56 lg:h-64">
+        {/* light grid: top, middle, bottom */}
+        {[0, 50, 100].map((y) => <span key={y} className={cn('absolute inset-x-0 border-t', y === 100 ? 'border-border' : 'border-dashed border-border/60')} style={{ top: `${y}%` }} aria-hidden />)}
+        <span className="absolute -top-2 right-0 bg-card pl-1 text-[10px] tabular-nums text-muted-foreground">{max}</span>
+        <div className="absolute inset-0 flex items-end gap-1 pr-6 sm:gap-2">
+          {all.map((r) => (
+            <div key={r.day} className="group relative flex h-full flex-1 flex-col items-center justify-end">
+              {showValues && r.people > 0 && <span className="mb-1 text-[11px] font-bold tabular-nums">{r.people}</span>}
+              <div className={cn('w-full max-w-[40px] rounded-t-md transition', r.people > 0 ? 'bg-primary group-hover:bg-primary/80' : 'bg-muted')}
+                style={{ height: r.people > 0 ? `calc(${(r.people / max) * 100}% - 18px)` : '3px', minHeight: r.people > 0 ? 6 : 3 }} />
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md group-hover:block">
+                <strong>{label(r.day)}</strong>: {n(r.people)} new
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-      <div className="mt-1 flex gap-[2px] text-[10px] text-muted-foreground">
-        {rows.map((r, i) => <span key={r.day} className="flex-1 truncate text-center">{i % every === 0 ? label(r.day) : ''}</span>)}
+      <div className="mt-2 flex gap-1 pr-6 text-[10px] text-muted-foreground sm:gap-2">
+        {all.map((r, i) => <span key={r.day} className="flex-1 truncate text-center">{i % every === 0 || i === all.length - 1 ? label(r.day) : ''}</span>)}
       </div>
     </div>
   )
