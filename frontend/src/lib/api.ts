@@ -26,6 +26,8 @@ export type Product = {
   negotiable: boolean
   /** Where the item is (its own area, else the shop's) */
   area: string | null
+  /** rent: "Per month", "Per year", ... shown after the price; null = a plain price */
+  pricePer?: string | null
   /** product page only: the details table (brand, RAM, storage, ...) */
   specs?: SpecLine[]
   /** when it went up (ISO time) */

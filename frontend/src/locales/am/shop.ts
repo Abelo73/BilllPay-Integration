@@ -457,4 +457,8 @@ export const shop: Record<string, string> = {
   'How far is it?': 'ምን ያህል ይርቃል?',
   'Nearest first': 'ቅርብ የሆኑ መጀመሪያ',
   'Shown within about 150 m for the seller’s privacy. Your location is never saved.': 'ለሻጩ ግላዊነት በ150 ሜትር ገደማ ውስጥ ይታያል። ቦታዎ በፍጹም አይቀመጥም።',
+  '/ month': '/ በወር',
+  '/ year': '/ በዓመት',
+  '/ day': '/ በቀን',
+  '/ week': '/ በሳምንት',
 }

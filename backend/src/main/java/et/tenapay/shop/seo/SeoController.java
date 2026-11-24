@@ -127,7 +127,7 @@ public class SeoController {
 	public Head product(String slug) {
 		List<Map<String, Object>> rows = jdbc.queryForList("""
 				select p.name, p.slug, p.description, p.price, p.currency, p.stock - p.reserved as available, p.image_url,
-				  p.item_condition, p.negotiable, c.name as category, s.name as shop_name, s.slug as shop_slug, coalesce(p.area, s.area) as area
+				  p.item_condition, p.negotiable, p.specs::text as specs, c.name as category, s.name as shop_name, s.slug as shop_slug, coalesce(p.area, s.area) as area
 				from products p join categories c on c.id = p.category_id left join shops s on s.id = p.shop_id
 				where p.slug = ? and p.active = true and c.active = true and p.blocked_reason is null and (s.id is null or s.status = 'APPROVED')
 				""", slug);
@@ -138,10 +138,12 @@ public class SeoController {
 		String name = (String) r.get("name");
 		BigDecimal price = (BigDecimal) r.get("price");
 		String priceText = price.stripTrailingZeros().toPlainString();
+		String per = et.tenapay.shop.catalog.CatalogController.ProductDto.pricePerOf((String) r.get("specs"));
+		String perText = per == null ? "" : " / " + per.replaceFirst("(?i)^per ", "").toLowerCase(java.util.Locale.ROOT);
 		String area = (String) r.get("area");
 		String seller = r.get("shop_name") == null ? "Sodo Gebeya" : (String) r.get("shop_name");
 		String desc = (String) r.get("description");
-		String description = ("ETB " + priceText + (Boolean.TRUE.equals(r.get("negotiable")) ? " (negotiable)" : "") + " · " + r.get("category")
+		String description = ("ETB " + priceText + perText + (Boolean.TRUE.equals(r.get("negotiable")) ? " (negotiable)" : "") + " · " + r.get("category")
 				+ (area == null ? "" : " · " + area + ", Wolaita Sodo") + " · Sold by " + seller + ". "
 				+ (desc == null ? "" : desc.replaceAll("\\s+", " ").trim())).trim();
 		List<String> images = new ArrayList<>(jdbc.queryForList("""
@@ -173,7 +175,7 @@ public class SeoController {
 		ld.put("sku", slug);
 		ld.put("category", r.get("category"));
 		ld.put("offers", offer);
-		return new Head(name + " · ETB " + priceText + " | Sodo Gebeya", cut(description, 300), images.isEmpty() ? null : images.get(0),
+		return new Head(name + " · ETB " + priceText + perText + " | Sodo Gebeya", cut(description, 300), images.isEmpty() ? null : images.get(0),
 				"/product/" + slug, "product", ld);
 	}
 

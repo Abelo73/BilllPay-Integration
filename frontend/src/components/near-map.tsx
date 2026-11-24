@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import { FadeImage } from '@/components/fade-image'
+import { PricePer } from '@/components/price-per'
 import type { Product } from '@/lib/api'
 import { formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -89,7 +90,7 @@ export function NearMap({ products }: { products: Product[] }) {
                 {p.imageUrl ? <FadeImage src={p.imageUrl} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" /> : <span className="h-16 w-20 shrink-0 rounded-xl bg-muted" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{p.name}</span>
-                  <span className="block font-extrabold">{formatETB(p.price)}</span>
+                  <span className="block font-extrabold">{formatETB(p.price)}<PricePer per={p.pricePer} /></span>
                   <span className="block truncate text-xs text-muted-foreground">{p.seller?.name}{p.area ? ` · ${p.area}` : ''}{d != null && <> · <strong className="text-[#174f96] dark:text-[#9cc2f2]">{formatKm(d)}</strong></>}</span>
                 </span>
               </Link>

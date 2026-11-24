@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { ChatWithSeller } from '@/components/chat-with-seller'
+import { PricePer, pricePerText } from '@/components/price-per'
 import { ContactSeller, SafetyTips } from '@/components/contact-seller'
 import { ProductVisual } from '@/components/product-visual'
 import { ReportListing } from '@/components/report-listing'
@@ -62,8 +63,8 @@ export function ProductPage() {
   const add = useCart((s) => s.add)
   const { data: p, isLoading, error } = useQuery({ queryKey: ['product', slug], queryFn: () => api.product(slug) })
   useSeo(p ? {
-    title: `${p.name} · ${formatETB(p.price)}`,
-    description: [formatETB(p.price), p.categoryName, p.area ? `${p.area}, Wolaita Sodo` : 'Wolaita Sodo', p.seller ? `Sold by ${p.seller.name}` : null]
+    title: `${p.name} · ${formatETB(p.price)}${pricePerText(p.pricePer)}`,
+    description: [formatETB(p.price) + pricePerText(p.pricePer), p.categoryName, p.area ? `${p.area}, Wolaita Sodo` : 'Wolaita Sodo', p.seller ? `Sold by ${p.seller.name}` : null]
       .filter(Boolean).join(' · ') + (p.description ? `. ${p.description.replace(/\s+/g, ' ').slice(0, 110)}` : ''),
     image: p.images?.[0]?.url ?? p.imageUrl,
   } : error ? { noindex: true } : null, `/product/${slug}`)
@@ -93,10 +94,10 @@ export function ProductPage() {
                 {p.categoryName}
               </Link>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{p.name}</h1>
-              <p className="text-2xl font-semibold">{formatETB(p.price)}</p>
+              <p className="text-2xl font-semibold">{formatETB(p.price)}<PricePer per={p.pricePer} className="text-base font-semibold text-muted-foreground" /></p>
               <div className="flex flex-wrap gap-2">
                 <HeartButton productId={p.id} withLabel product={{ ...p, brand: brandOf(p.specs) }} />
-                <ShareButton slug={p.slug} title={`${p.name} · ${formatETB(p.price)}`} />
+                <ShareButton slug={p.slug} title={`${p.name} · ${formatETB(p.price)}${pricePerText(p.pricePer)}`} />
               </div>
               {p.available > 0 ? (
                 <Badge variant="secondary" className={p.lowStock ? 'bg-warning/90 text-foreground' : ''}>

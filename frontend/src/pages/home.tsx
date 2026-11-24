@@ -26,6 +26,7 @@ import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { HeartButton } from '@/components/heart-button'
+import { PricePer } from '@/components/price-per'
 import { HomeBanners, TopListings } from '@/components/home-promos'
 import { FadeImage } from '@/components/fade-image'
 import { HeroSlider } from '@/components/hero-slider'
@@ -460,7 +461,7 @@ function ListedCard({ p }: { p: Product }) {
         </span>
         <span className="block min-w-0 flex-1 space-y-1 pr-10 sm:p-4">
           <span className="block truncate font-semibold">{p.name}</span>
-          <span className="block text-lg font-extrabold text-primary">{formatETB(p.price)}</span>
+          <span className="block text-lg font-extrabold text-primary">{formatETB(p.price)}<PricePer per={p.pricePer} /></span>
           <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
             <MapPin className="size-3.5 shrink-0 text-primary" />
             {p.area || t('Wolaita Sodo')}{when && ` · ${when}`}

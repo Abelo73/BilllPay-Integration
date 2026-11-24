@@ -3,6 +3,7 @@ import { Clock, LayoutGrid, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
+import { PricePer } from '@/components/price-per'
 import { api } from '@/lib/api'
 import { forgetSearches, recentSearches } from '@/lib/recent-searches'
 import { formatETB } from '@/lib/format'
@@ -89,7 +90,7 @@ export function SearchSuggestions({ term, onPick, onPickCategory }: { term: stri
               {p.imageUrl ? <img src={p.imageUrl} alt="" className="size-10 shrink-0 rounded-lg object-cover" /> : <span className="size-10 shrink-0 rounded-lg bg-muted" />}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{p.name}</span>
-                <span className="block text-xs tabular-nums text-muted-foreground">{formatETB(p.price)}</span>
+                <span className="block text-xs tabular-nums text-muted-foreground">{formatETB(p.price)}<PricePer per={p.pricePer} className="" /></span>
               </span>
             </Link>
           ))}

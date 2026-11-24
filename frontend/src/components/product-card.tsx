@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { HeartButton } from '@/components/heart-button'
+import { PricePer } from '@/components/price-per'
 import { ProductVisual } from '@/components/product-visual'
 import { Button } from '@/components/ui/button'
 import { VerifiedBadge } from '@/components/verified-badge'
@@ -62,7 +63,7 @@ export function ProductCard({ product }: { product: Product }) {
           <DistanceTag lat={product.lat} lng={product.lng} area={product.area} />
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <span className="text-base font-extrabold tabular-nums">{formatETB(product.price)}</span>
+          <span className="text-base font-extrabold tabular-nums">{formatETB(product.price)}<PricePer per={product.pricePer} /></span>
           <HeartButton productId={product.id} product={product} className="ml-auto size-9" />
           {payments && <Button
             size="icon"
