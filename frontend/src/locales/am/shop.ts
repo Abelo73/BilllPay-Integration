@@ -318,4 +318,7 @@ export const shop: Record<string, string> = {
   'Chat with sellers and buyers in Sodo': 'በሶዶ ካሉ ሻጮችና ገዢዎች ጋር ያውሩ',
   'Sell for free, right from your phone': 'በነጻ ይሽጡ፣ ከስልክዎ በቀጥታ',
   'Find jobs and skilled workers near you': 'በአቅራቢያዎ ስራዎችንና ባለሙያዎችን ያግኙ',
+  'Shop now': 'አሁን ይግዙ',
+  'Sodo Gebeya, on your phone': 'ሶዶ ገበያ፣ በስልክዎ',
+  'The whole market of Wolaita Sodo in your pocket. Free, no app to download.': 'የወላይታ ሶዶ ገበያ በሙሉ በኪስዎ። ነጻ ነው፣ አፕ ማውረድ አያስፈልግም።',
 }

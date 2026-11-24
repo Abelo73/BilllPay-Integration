@@ -11,7 +11,23 @@ import { cn } from '@/lib/utils'
 
 const SECONDS_PER_SLIDE = 6
 
-type Slide = { id: string; title: string; subtitle: string | null; image: string | null; to: string | null; explainer?: Explainer }
+type Slide = { id: string; title: string; subtitle: string | null; image: string | null; to: string | null; explainer?: Explainer; ad?: Ad }
+
+/**
+ * A photo advert: the picture fills the slide, positioned so its important part stays in view on the phone (5:4) and
+ * desktop (4:3) panels. `caption` adds a title and button over a soft dark fade; without it (the picture already has
+ * its own words) there is only a small button in the corner.
+ */
+type Ad = { src: string; srcPhone: string; position: string; alt: string; cta: string; caption?: { title: string; text: string } }
+const ADS: Slide[] = [
+  { id: 'ad-shop-local', title: '', subtitle: null, image: null, to: '/shop', ad: {
+    src: '/brand/promo-shop-local.jpg', srcPhone: '/brand/promo-shop-local-900.jpg', position: 'left center', cta: 'Shop now',
+    alt: 'Shop Local. Grow Together. Sodo Gebeya, Wolaita Sodo online marketplace' } },
+  { id: 'ad-on-your-phone', title: '', subtitle: null, image: null, to: '/shop', ad: {
+    src: '/brand/promo-phone.jpg', srcPhone: '/brand/promo-phone-900.jpg', position: '60% 35%', cta: 'Start shopping',
+    alt: 'A woman in Wolaita Gifaata clothing showing Sodo Gebeya on her phone at the market',
+    caption: { title: 'Sodo Gebeya, on your phone', text: 'The whole market of Wolaita Sodo in your pocket. Free, no app to download.' } } },
+]
 
 /**
  * The website explained in five slides (what, why, how to buy, how to sell, work), drawn in the brand colours, no
@@ -55,7 +71,9 @@ export function HeroSlider({ variant = 'hero', jobsOn = true }: { variant?: 'her
       image: variant === 'phone' ? (b.phoneUrl ?? b.heroUrl ?? b.imageUrl) : (b.heroUrl ?? b.imageUrl),
       to: b.linkUrl,
     }))
-  const slides: Slide[] = [...EXPLAINERS.filter((e) => jobsOn || !e.jobsOnly), ...fromAdmin]
+  // the five explainers with the two photo adverts in between (2nd and 5th), then banners staff add in the admin
+  const explain = EXPLAINERS.filter((e) => jobsOn || !e.jobsOnly)
+  const slides: Slide[] = [...explain.slice(0, 1), ADS[0], ...explain.slice(1, 3), ADS[1], ...explain.slice(3), ...fromAdmin]
 
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -108,6 +126,8 @@ export function HeroSlider({ variant = 'hero', jobsOn = true }: { variant?: 'her
           >
             {s.explainer ? (
               <ExplainerSlide e={s.explainer} variant={variant} active={i === current} onOpen={() => s.to && navigate(s.to)} />
+            ) : s.ad ? (
+              <AdSlide ad={s.ad} variant={variant} active={i === current} eager={i === 0} onOpen={() => s.to && navigate(s.to)} />
             ) : (<>
             {s.image && (
               <img src={s.image} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
@@ -176,6 +196,37 @@ export function HeroSlider({ variant = 'hero', jobsOn = true }: { variant?: 'her
             ))}
           </div>
         </>
+      )}
+    </div>
+  )
+}
+
+/** A photo advert slide (see ADS). */
+function AdSlide({ ad, variant, active, eager, onOpen }: { ad: Ad; variant: 'hero' | 'phone'; active: boolean; eager: boolean; onOpen: () => void }) {
+  const t = useT()
+  const phone = variant === 'phone'
+  return (
+    <div className="relative h-full bg-[#161616]">
+      <img src={phone ? ad.srcPhone : ad.src} alt={t(ad.alt)} loading={eager ? 'eager' : 'lazy'}
+        className="absolute inset-0 size-full object-cover" style={{ objectPosition: ad.position }} />
+      {ad.caption ? (
+        <>
+          <span className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/30 to-transparent" aria-hidden />
+          <div className={cn('absolute bottom-0 left-0 flex flex-col items-start gap-2 text-white', phone ? 'max-w-[56%] pb-14 pl-5' : 'max-w-[50%] pb-20 pl-10')}>
+            <p className={cn('font-extrabold leading-tight tracking-tight [text-shadow:0_2px_12px_rgb(0_0_0/0.45)]', phone ? 'text-lg' : 'text-3xl')}>{t(ad.caption.title)}</p>
+            {!phone && <p className="text-sm text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">{t(ad.caption.text)}</p>}
+            <button type="button" tabIndex={active ? 0 : -1} onClick={onOpen}
+              className={cn('mt-1 rounded-full bg-[#F2B300] font-bold text-[#161616] shadow-lg transition hover:brightness-95 active:scale-95', phone ? 'px-4 py-2 text-xs' : 'px-6 py-3 text-base')}>
+              {t(ad.cta)}
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" tabIndex={active ? 0 : -1} onClick={onOpen}
+          className={cn('absolute rounded-full bg-[#C1121F] font-bold text-white shadow-lg ring-2 ring-white/70 transition hover:brightness-110 active:scale-95',
+            phone ? 'left-5 top-[50%] px-4 py-2 text-xs' : 'bottom-20 left-10 px-6 py-3 text-base')}>
+          {t(ad.cta)}
+        </button>
       )}
     </div>
   )
