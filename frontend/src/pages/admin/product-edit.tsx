@@ -1,22 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronLeft,
-  Copy,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  GripVertical,
-  ImagePlus,
-  Loader2,
-  Minus,
-  Plus,
-  Check,
-  Save,
-  Star,
-  Trash2,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, Copy, ExternalLink, Eye, EyeOff, GripVertical, ImagePlus, Loader2, Minus, Plus, Save, Star, Trash2 } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -41,6 +24,7 @@ import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { StockBadge } from './products'
 import { PageHeader } from './shared'
+import { ProductCamera } from '@/components/product-camera'
 
 const MAX_BYTES = 5 * 1024 * 1024
 /** Before the crop step shrinks it: phone photos can be big. */
@@ -296,6 +280,7 @@ function Photos({ detail, onChange }: { detail: ProductDetail; onChange: (d: Pro
   const input = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const [dragId, setDragId] = useState<number | null>(null)
   const room = detail.maxImages - detail.images.length
 
@@ -398,6 +383,17 @@ function Photos({ detail, onChange }: { detail: ProductDetail; onChange: (d: Pro
           {editable && room > 0 && (
             <button
               type="button"
+              onClick={() => setCameraOpen(true)}
+              disabled={!!uploading}
+              className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-brand/40 bg-brand/5 text-xs font-semibold text-brand transition hover:border-brand hover:bg-brand/10"
+            >
+              <Camera className="size-5" />
+              {t('Take photo')}
+            </button>
+          )}
+          {editable && room > 0 && (
+            <button
+              type="button"
               onClick={() => input.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
@@ -413,11 +409,12 @@ function Photos({ detail, onChange }: { detail: ProductDetail; onChange: (d: Pro
               )}
             >
               {uploading ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
-              {uploading ? t('Uploading…') : t('Add photos')}
+              {uploading ? t('Uploading…') : t('Choose from gallery')}
             </button>
           )}
         </div>
         {uploading && <p className="text-xs text-muted-foreground">{uploading}</p>}
+        <ProductCamera open={cameraOpen} onOpenChange={setCameraOpen} max={room} onDone={(files) => void upload(files)} />
         <PhotoCropDialog
           request={crop}
           onDone={(f) => {

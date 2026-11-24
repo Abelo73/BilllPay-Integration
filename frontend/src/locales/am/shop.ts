@@ -321,4 +321,12 @@ export const shop: Record<string, string> = {
   'Shop now': 'አሁን ይግዙ',
   'Sodo Gebeya, on your phone': 'ሶዶ ገበያ፣ በስልክዎ',
   'The whole market of Wolaita Sodo in your pocket. Free, no app to download.': 'የወላይታ ሶዶ ገበያ በሙሉ በኪስዎ። ነጻ ነው፣ አፕ ማውረድ አያስፈልግም።',
+  'Take product photos': 'የምርት ፎቶዎችን ያንሱ',
+  'Good light, the whole item inside the frame, a plain background.': 'ጥሩ ብርሃን፣ እቃው በሙሉ በክፈፉ ውስጥ፣ ቀላል ዳራ።',
+  'This browser cannot open the camera here. Use your phone camera instead.': 'ይህ ብራውዘር እዚህ ካሜራውን መክፈት አይችልም። በምትኩ የስልክዎን ካሜራ ይጠቀሙ።',
+  'The camera could not start here. Use your phone camera instead.': 'ካሜራው እዚህ መጀመር አልቻለም። በምትኩ የስልክዎን ካሜራ ይጠቀሙ።',
+  'Open phone camera': 'የስልክ ካሜራ ክፈት',
+  'Switch': 'ቀይር',
+  'Use {n} photos': '{n} ፎቶዎችን ተጠቀም',
+  'Choose from gallery': 'ከጋለሪ ይምረጡ',
 }

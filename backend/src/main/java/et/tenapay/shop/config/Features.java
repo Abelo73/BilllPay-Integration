@@ -115,7 +115,7 @@ public class Features {
 					"Students upload their student ID; staff check it.", true),
 			new Def(SHOP_APPROVAL, Type.SWITCH, "false", "Selling", "New shops need approval",
 					"On: Sodo Gebeya checks each new shop before its products show. Off: new shops are open at once and post for free.", true),
-			new Def(SELLER_LIVE_PHOTO, Type.SWITCH, "true", "Selling", "Sellers take a live photo",
+			new Def(SELLER_LIVE_PHOTO, Type.SWITCH, "false", "Selling", "Sellers take a live photo",
 					"A new seller takes a selfie with the phone camera (not from the gallery) before the shop opens. It becomes their profile picture; the team sees it in Customers.", true),
 			new Def(LATEST_AS_ADS, Type.SWITCH, "true", "Selling", "Newest listings fill the ad spots",
 					"The home page's Top listings show paid boosts first, then the newest listings, so the spot is never empty.", true),
