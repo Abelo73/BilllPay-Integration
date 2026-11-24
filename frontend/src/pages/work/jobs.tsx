@@ -7,7 +7,6 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { ApiError } from '@/lib/api'
 import { useFeatures } from '@/lib/features'
@@ -16,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { JOB_TYPE_LABEL, workApi, type JobType, type JobView } from '@/lib/work-api'
 import { useSession } from '@/store/session'
 import { daysLeft, errorText, Notice, salaryLabel, shortDate, WorkNav } from './shared'
+import { CardGridSkeleton, PageSkeleton } from '@/components/skeletons'
 
 /** /work: jobs in and around Sodo, featured first. */
 export function JobsPage() {
@@ -83,7 +83,7 @@ export function JobsPage() {
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-3">
-          {jobs.isLoading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+          {jobs.isLoading && <CardGridSkeleton count={4} className="space-y-3" />}
           {jobs.data && jobs.data.content.length === 0 && (
             <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
               {t("No jobs match yet. New jobs arrive every week. Make your profile so you're ready.")}
@@ -198,7 +198,7 @@ export function JobDetailPage() {
   const [applying, setApplying] = useState(false)
 
   const closedText = t('It may have closed or been filled. {link}.').split('{link}')
-  if (job.isLoading) return <><WorkNav /><div className="mx-auto max-w-3xl px-4 py-8"><Skeleton className="h-80 rounded-2xl" /></div></>
+  if (job.isLoading) return <><WorkNav /><div className="mx-auto max-w-3xl px-4 py-8"><PageSkeleton /></div></>
   if (!job.data) return <><WorkNav /><Notice title={t("This job isn't open")}>{closedText[0]}<Link to="/work" className="text-primary underline">{t('See other jobs')}</Link>{closedText[1]}</Notice></>
   const j = job.data
   const mine = j.status !== null

@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { NotFoundPage } from './not-found'
 import { initials } from './chats'
+import { PageSkeleton } from '@/components/skeletons'
 
 const TIMING_LABEL: Record<Timing, string> = { TODAY: 'Today', TOMORROW: 'Tomorrow', THIS_WEEK: 'This week', DATE: 'Pick a day' }
 
@@ -233,7 +234,7 @@ export function JobPage() {
   const withdraw = useMutation({ mutationFn: () => servicesApi.withdraw(jobId), onSuccess: set, onError: (e) => toast.error(e.message) })
   if (redirect) return redirect
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
-  if (!job) return <Loader2 className="mx-auto my-20 animate-spin text-muted-foreground" />
+  if (!job) return <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6"><PageSkeleton /></div>
   const isCustomer = job.mine
   const proView = !job.mine
 

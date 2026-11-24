@@ -11,6 +11,7 @@ import { useLiveConnected } from '@/lib/live'
 import { t as tNow, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
+import { ListRowsSkeleton } from '@/components/skeletons'
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -106,7 +107,7 @@ export function ChatsPage() {
         ))}
       </div>
       <div className="rounded-2xl border bg-card px-2">
-        {isLoading && <p className="py-10 text-center text-sm text-muted-foreground">{t('Loading…')}</p>}
+        {isLoading && <ListRowsSkeleton count={6} className="divide-y-0 rounded-none border-0 bg-transparent" />}
         {data?.content.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-14 text-center">
             <MessageCircle className="size-8 text-muted-foreground" />

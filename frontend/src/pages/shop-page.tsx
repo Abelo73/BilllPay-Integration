@@ -5,13 +5,13 @@ import { Link, useParams } from 'react-router'
 
 import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { QrShare } from '@/components/qr-share'
 import { VerifiedBadge } from '@/components/verified-badge'
 import { api, ApiError } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import { NotFoundPage } from './not-found'
+import { ShopPageSkeleton } from '@/components/skeletons'
 
 const SIZE = 24
 
@@ -39,7 +39,7 @@ export function ShopPublicPage() {
         <Link to="/shop"><ChevronLeft /> {t('All products')}</Link>
       </Button>
       {!s ? (
-        <Skeleton className="h-48 rounded-3xl" />
+        <ShopPageSkeleton />
       ) : (
         <div className="overflow-hidden rounded-3xl border bg-card">
           {s.coverUrl ? (

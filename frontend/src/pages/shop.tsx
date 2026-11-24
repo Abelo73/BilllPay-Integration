@@ -7,7 +7,6 @@ import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import { publicTrustApi } from '@/lib/trust-api'
 import { trackSearch } from '@/lib/track'
@@ -21,6 +20,7 @@ import { ShopFilters } from '@/components/shop-filters'
 import { activeFilterCount, PRICE_PRESETS, type ShopFilterValues } from '@/lib/shop-filters'
 import { SearchSuggestions } from '@/components/search-suggestions'
 import { rememberSearch } from '@/lib/recent-searches'
+import { ProductCardSkeleton } from '@/components/skeletons'
 
 export function ShopPage() {
   const t = useT()
@@ -281,8 +281,8 @@ export function ShopPage() {
       <ShopFilters open={filtersOpen} onOpenChange={setFiltersOpen} values={filterValues} areas={areas.data ?? []}
         facets={facets.data?.facets ?? []} onApply={applyFilters} />
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.isLoading && Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)}
+      <div className="sk-stagger mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {products.isLoading && Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} style={{ '--i': i } as React.CSSProperties} />)}
         {products.data?.content.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>
       {products.isError && (

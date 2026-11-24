@@ -13,7 +13,6 @@ import { ShareButton } from '@/components/share-button'
 import { ReviewsSection } from '@/components/reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { VerifiedBadge } from '@/components/verified-badge'
 import { api, ApiError, CONDITION_LABEL } from '@/lib/api'
 import { useFeatures } from '@/lib/features'
@@ -22,6 +21,7 @@ import { useT } from '@/lib/i18n'
 import { brandOf, recordInterest } from '@/lib/interests'
 import { MAX_QTY, useCart } from '@/store/cart'
 import { NotFoundPage } from './not-found'
+import { ProductPageSkeleton } from '@/components/skeletons'
 
 /** Main photo with clickable thumbnails; falls back to the category illustration when there are no photos. */
 function Gallery({ name, categorySlug, images }: { name: string; categorySlug: string; images: { url: string; thumbUrl: string }[] }) {
@@ -75,14 +75,7 @@ export function ProductPage() {
         </Link>
       </Button>
       {isLoading || !p ? (
-        <div className="grid gap-10 md:grid-cols-2">
-          <Skeleton className="aspect-square rounded-3xl" />
-          <div className="space-y-4">
-            <Skeleton className="h-8 w-2/3" />
-            <Skeleton className="h-6 w-1/3" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-        </div>
+        <ProductPageSkeleton />
       ) : (
         <div className="grid gap-10 md:grid-cols-2">
           <Gallery key={p.slug} name={p.name} categorySlug={p.categorySlug} images={p.images ?? []} />

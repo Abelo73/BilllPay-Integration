@@ -5,11 +5,11 @@ import { Link, Navigate } from 'react-router'
 import { HeartButton } from '@/components/heart-button'
 import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { favouriteApi } from '@/lib/favourite-api'
 import { formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { useSession } from '@/store/session'
+import { ProductGridSkeleton } from '@/components/skeletons'
 
 /** /favourites: the listings I hearted, with what changed since (cheaper now, sold, gone). */
 export function FavouritesPage() {
@@ -26,7 +26,7 @@ export function FavouritesPage() {
         <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight"><Heart className="size-6 fill-rose-600 text-rose-600" /> {t('Favourites')}</h1>
         <p className="text-muted-foreground">{t('Tap the heart on any listing to keep it here. We tell you when one gets cheaper.')}</p>
       </div>
-      {q.isLoading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />)}</div>}
+      {q.isLoading && <ProductGridSkeleton count={4} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" />}
       {q.data && list.length === 0 && (
         <div className="space-y-3 rounded-2xl border border-dashed p-10 text-center">
           <p className="text-muted-foreground">{t('No favourites yet.')}</p>

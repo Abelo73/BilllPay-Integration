@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, BadgeCheck, Loader2, Printer, Share2 } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Printer, Share2 } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -11,6 +11,7 @@ import { formatDate, formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { orderExtrasApi, type Receipt } from '@/lib/order-extras-api'
 import { useOrderPhone } from '@/lib/order-phone'
+import { PageSkeleton } from '@/components/skeletons'
 
 const REFUND_LABEL: Record<string, string> = {
   REQUESTED: 'requested',
@@ -55,7 +56,7 @@ export function OrderReceiptPage() {
         )}
       </div>
       {query.isPending ? (
-        <div className="grid place-items-center py-24"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
+        <PageSkeleton />
       ) : query.error ? (
         <div className="mx-auto max-w-md rounded-2xl border p-8 text-center">
           <p className="font-medium">

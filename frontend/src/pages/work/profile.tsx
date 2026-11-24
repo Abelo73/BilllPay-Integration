@@ -18,6 +18,7 @@ import {
   type Experience, type FileKind, type Profile, type ProfileInput, type TalentStatus,
 } from '@/lib/work-api'
 import { errorText, Notice, shortDate, StudentBadge, useRequireSession, WorkNav } from './shared'
+import { PageSkeleton } from '@/components/skeletons'
 
 const WORK_TYPE_LABEL: Record<string, string> = { ...JOB_TYPE_LABEL, WEEKEND: 'Weekends' }
 
@@ -63,7 +64,7 @@ export function ProfilePage() {
 
   if (redirect) return redirect
   if (f.loaded && !f.on('talent_profiles')) return <><WorkNav /><Notice title={t('Profiles are coming soon')} /></>
-  if (!form) return <><WorkNav /><div className="grid min-h-[40vh] place-items-center"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div></>
+  if (!form) return <><WorkNav /><PageSkeleton /></>
 
   const set = <K extends keyof ProfileInput>(k: K, v: ProfileInput[K]) => setForm({ ...form, [k]: v })
   const toggle = (k: 'workTypes' | 'workPlaces', v: string) =>

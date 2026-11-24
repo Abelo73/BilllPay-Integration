@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Clock, ExternalLink, Loader2, Store } from 'lucide-react'
+import { AlertTriangle, Clock, ExternalLink, Store } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
+import { PageSkeleton } from '@/components/skeletons'
 
 const TABS = [
   { to: '/seller', label: 'Home', end: true },
@@ -68,7 +69,7 @@ export function SellerLayout() {
   if (!shop.data) {
     return (
       <div className="grid min-h-[50vh] place-items-center">
-        {shop.error ? <p className="text-sm text-destructive">{shop.error.message}</p> : <Loader2 className="size-6 animate-spin text-muted-foreground" />}
+        {shop.error ? <p className="text-sm text-destructive">{shop.error.message}</p> : <div className="w-full self-start"><PageSkeleton /></div>}
       </div>
     )
   }

@@ -27,6 +27,7 @@ import { toast } from 'sonner'
 
 import { HeartButton } from '@/components/heart-button'
 import { HomeBanners, TopListings } from '@/components/home-promos'
+import { FadeImage } from '@/components/fade-image'
 import { HeroSlider } from '@/components/hero-slider'
 import { ProductCard } from '@/components/product-card'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -323,7 +324,7 @@ function PopularCategories({ jobsOn }: { jobsOn: boolean }) {
     <section className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
       <SectionTitle title={t('Popular Categories')} to="/categories" link={t('Browse all')} />
       <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-6">
-        {isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[4/3.9] rounded-2xl" />)}
+        {isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[4/3.9] rounded-2xl" style={{ animationDelay: `${120 + i * 60}ms` }} />)}
         {mains.map((m) => <MainCategoryTile key={m.id} main={m} />)}
         {!isLoading && (
           <>
@@ -452,7 +453,7 @@ function ListedCard({ p }: { p: Product }) {
       <Link to={`/product/${p.slug}`} className="flex items-center gap-3 p-2 sm:block sm:p-0">
         <span className="relative block size-24 shrink-0 overflow-hidden rounded-xl bg-muted sm:aspect-[4/3] sm:size-auto sm:rounded-none">
           {p.imageUrl ? (
-            <img src={p.imageUrl} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+            <FadeImage src={p.imageUrl} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" />
           ) : (
             <span className="grid size-full place-items-center text-muted-foreground"><Store className="size-8" /></span>
           )}
@@ -482,7 +483,14 @@ function RecentlyListed() {
     <div className="min-w-0 space-y-4">
       <SectionTitle title={t('Recently Listed')} to="/shop" link={t('View all')} />
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-        {isLoading && Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl sm:aspect-[4/4.2] sm:h-auto" />)}
+        {isLoading && Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 overflow-hidden rounded-2xl border bg-card p-2 sm:block sm:p-0">
+            <Skeleton className="size-24 shrink-0 rounded-xl sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-none" />
+            <div className="min-w-0 flex-1 space-y-2 sm:p-4">
+              <Skeleton className="h-2.5 w-1/3" /><Skeleton className="h-3.5 w-4/5" /><Skeleton className="h-4 w-1/3" /><Skeleton className="h-2.5 w-1/2" />
+            </div>
+          </div>
+        ))}
         {items.slice(0, 2).map((p) => <ListedCard key={p.id} p={p} />)}
         {/* phones get two more in the list */}
         {items.slice(2, 4).map((p) => <div key={p.id} className="sm:hidden"><ListedCard p={p} /></div>)}

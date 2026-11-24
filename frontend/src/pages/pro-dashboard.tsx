@@ -13,6 +13,7 @@ import { formatDate, formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { servicesApi, TRADE_LABEL, TRADES, type PriceLine, type ProDetail, type Quote, type Trade } from '@/lib/services-api'
 import { useSession } from '@/store/session'
+import { PageSkeleton } from '@/components/skeletons'
 
 const PRO_STATUS: Record<string, string> = { APPROVED: 'Live', PENDING: 'Waiting for approval', REJECTED: 'rejected', SUSPENDED: 'suspended' }
 const QUOTE_STATUS: Record<Quote['status'], string> = { SENT: 'sent', ACCEPTED: 'accepted', DECLINED: 'declined', WITHDRAWN: 'withdrawn' }
@@ -144,7 +145,7 @@ export function ProDashboardPage() {
   const { data, isLoading } = useQuery({ queryKey: ['my-pro'], queryFn: servicesApi.myPro, enabled: !!session })
   const [editing, setEditing] = useState(false)
   if (!session) return <Navigate to="/login?next=/pro" replace />
-  if (isLoading) return <Loader2 className="mx-auto my-20 animate-spin text-muted-foreground" />
+  if (isLoading) return <PageSkeleton />
   const pro = data?.profile ?? null
 
   return (

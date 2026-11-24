@@ -44,16 +44,14 @@ import { PrivacyPage } from '@/pages/privacy'
 import { HelpPage } from '@/pages/help'
 import { InviteClaimer } from '@/components/invite-claimer'
 import { trackPage } from '@/lib/track'
+import { PageSkeleton } from '@/components/skeletons'
 
 const AdminApp = lazy(() => import('@/pages/admin/routes'))
 const SellerApp = lazy(() => import('@/pages/seller/routes'))
 const SellPage = lazy(() => import('@/pages/seller/sell').then((m) => ({ default: m.SellPage })))
 
-const spinner = (
-  <div className="grid min-h-[50vh] place-items-center">
-    <Loader2 className="size-6 animate-spin text-muted-foreground" />
-  </div>
-)
+// shown while a section's code loads the first time (Sell, seller pages): the page's shape instead of a spinner
+const spinner = <PageSkeleton />
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },

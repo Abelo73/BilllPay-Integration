@@ -22,6 +22,7 @@ import { formatDate, formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { userContact, useSession, type SessionUser } from '@/store/session'
+import { ListRowsSkeleton } from '@/components/skeletons'
 
 const STATUS_TONE: Record<string, string> = {
   PAID: 'bg-success/15 text-success border-success/30',
@@ -34,7 +35,7 @@ function MyOrders() {
   const t = useT()
   const [page, setPage] = useState(0)
   const { data, isLoading } = useQuery({ queryKey: ['my-orders', page], queryFn: () => api.myOrders(page), placeholderData: keepPreviousData })
-  if (isLoading) return <p className="py-10 text-center text-sm text-muted-foreground">{t('Loading your orders…')}</p>
+  if (isLoading) return <ListRowsSkeleton count={4} />
   if (!data || data.content.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed py-14 text-center">
@@ -112,7 +113,7 @@ function Addresses() {
     onError: (e) => toast.error(e.message),
   })
 
-  if (isLoading) return <p className="py-10 text-center text-sm text-muted-foreground">{t('Loading addresses…')}</p>
+  if (isLoading) return <ListRowsSkeleton count={2} avatar={false} />
   const list = data ?? []
   const f = editing?.form
   const set = (k: keyof AddressInput, v: string) => editing && setEditing({ ...editing, form: { ...editing.form, [k]: v } })

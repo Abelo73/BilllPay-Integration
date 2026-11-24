@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { GraduationCap, Loader2, Mail, MapPin, Phone, Printer } from 'lucide-react'
+import { GraduationCap, Mail, MapPin, Phone, Printer } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { JOB_TYPE_LABEL, TALENT_STATUS_LABEL, WORK_PLACE_LABEL, workApi, type Profile } from '@/lib/work-api'
 import { useSession } from '@/store/session'
 import { monthText, Notice, useRequireSession, WorkNav } from './shared'
+import { PageSkeleton } from '@/components/skeletons'
 
 type Lang = 'EN' | 'AM'
 type Look = 'simple' | 'modern'
@@ -35,7 +36,7 @@ export function MyCvPage() {
 
   if (redirect) return redirect
   if (f.loaded && !f.on('auto_cv')) return <><WorkNav /><Notice title={t('The free CV is coming soon')} /></>
-  if (profile.isLoading) return <><WorkNav /><div className="grid min-h-[40vh] place-items-center"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div></>
+  if (profile.isLoading) return <><WorkNav /><PageSkeleton /></>
   if (profile.error instanceof ApiError && profile.error.code === 'NO_PROFILE') {
     const [firstBefore, firstAfter] = t('{link} first. It takes 3 minutes.').split('{link}')
     return (

@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import { useQuery } from '@tanstack/react-query'
 import L from 'leaflet'
 import {
-  ArrowLeft, Bike, Check, CheckCircle2, CreditCard, Home, Info, Loader2, MapPin, Package, Phone, ReceiptText, ShoppingBag, Store, Truck, Wallet, XCircle,
+  ArrowLeft, Bike, Check, CheckCircle2, CreditCard, Home, Info, MapPin, Package, Phone, ReceiptText, ShoppingBag, Store, Truck, Wallet, XCircle,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
@@ -18,6 +18,7 @@ import { useT } from '@/lib/i18n'
 import { orderExtrasApi, type ParcelTracking, type TrackStep, type TrackStepKey } from '@/lib/order-extras-api'
 import { cn } from '@/lib/utils'
 import { useOrderPhone } from '@/lib/order-phone'
+import { PageSkeleton } from '@/components/skeletons'
 
 const STEP: Record<TrackStepKey, { label: string; icon: typeof Check; hint?: string }> = {
   ORDERED: { label: 'Order placed', icon: ShoppingBag },
@@ -85,7 +86,7 @@ export function OrderTrackingPage() {
           )}
         </div>
         {query.isPending ? (
-          <div className="grid place-items-center py-24"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
+          <PageSkeleton />
         ) : query.error ? (
           <p className="rounded-2xl border p-8 text-center">{t('We couldn’t find this order.')}</p>
         ) : query.data.parcels.length === 0 ? (

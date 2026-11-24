@@ -23,6 +23,7 @@ import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { chatTime } from './chats'
+import { ChatSkeleton } from '@/components/skeletons'
 
 const STATUS_LABEL: Record<ChatOffer['status'], string> = {
   PENDING: 'Waiting for an answer',
@@ -512,7 +513,7 @@ export function ChatPage() {
           <ShieldAlert className="size-4 shrink-0" />
           {t("Keep payments on Sodo Gebeya so you're protected. Never send money by phone transfer before you receive the item.")}
         </div>
-        {thread.isLoading && <Loader2 className="mx-auto animate-spin text-muted-foreground" />}
+        {thread.isLoading && <ChatSkeleton />}
         {th?.messages.map((m, i, all) => {
           const prev = all[i - 1]
           const next = all[i + 1]

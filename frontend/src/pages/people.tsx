@@ -7,13 +7,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import { api, ApiError } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { ShopPageSkeleton } from '@/components/skeletons'
 
 /** /people/:id: what others see of a customer who switched their public profile on. */
 export function PublicProfilePage() {
   const t = useT()
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['person', id], queryFn: () => api.person(id), retry: false })
-  if (q.isLoading) return <div className="mx-auto max-w-md px-4 py-12 text-center text-muted-foreground">{t('Loading…')}</div>
+  if (q.isLoading) return <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6"><ShopPageSkeleton products={false} /></div>
   if (q.error instanceof ApiError || !q.data) {
     return (
       <div className="mx-auto max-w-md space-y-3 px-4 py-16 text-center">

@@ -6,7 +6,6 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { Stars } from '@/components/reviews'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '@/lib/api'
 import { formatETB } from '@/lib/format'
 import { useLang, useT } from '@/lib/i18n'
@@ -14,6 +13,7 @@ import { servicesApi, TRADE_LABEL, TRADES, type ProCard, type Trade } from '@/li
 import { cn } from '@/lib/utils'
 import { NotFoundPage } from './not-found'
 import { initials } from './chats'
+import { CardGridSkeleton, ShopPageSkeleton } from '@/components/skeletons'
 
 /** Pro profile statuses as the pro sees them (the server sends the code). */
 const PRO_STATUS: Record<string, string> = { PENDING: 'pending', APPROVED: 'approved', REJECTED: 'rejected', SUSPENDED: 'suspended' }
@@ -123,7 +123,7 @@ export function ServicesPage() {
         <span className="rounded-xl bg-warning px-3 py-2 text-sm font-bold text-[#13201A]">{t('Get quotes')}</span>
       </Link>
       <div className="grid gap-3 sm:grid-cols-2">
-        {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+        {isLoading && <CardGridSkeleton count={4} className="col-span-full grid gap-3 sm:grid-cols-2" />}
         {data?.content.map((p) => <ProCardView key={p.id} p={p} />)}
         {data?.content.length === 0 && (
           <p className="col-span-full rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
@@ -147,7 +147,7 @@ export function ProProfilePage() {
   const { id } = useParams()
   const { data: p, error, isLoading } = useQuery({ queryKey: ['pro', id], queryFn: () => servicesApi.pro(Number(id)) })
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
-  if (isLoading || !p) return <div className="mx-auto max-w-3xl p-6"><Skeleton className="h-64 rounded-3xl" /></div>
+  if (isLoading || !p) return <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6"><ShopPageSkeleton products={false} /></div>
   const c = p.card
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">

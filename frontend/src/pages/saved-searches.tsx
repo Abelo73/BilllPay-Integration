@@ -4,11 +4,11 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/lib/i18n'
 import { searchApi, type SavedSearch } from '@/lib/search-api'
 import { useSession } from '@/store/session'
+import { ListRowsSkeleton } from '@/components/skeletons'
 
 /** /searches: my saved searches, with how many new listings each has, and their alerts. */
 export function SavedSearchesPage() {
@@ -22,7 +22,7 @@ export function SavedSearchesPage() {
         <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight"><Bookmark className="size-6 text-primary" /> {t('Saved searches')}</h1>
         <p className="text-muted-foreground">{t('We tell you when new listings match. Save a search from the Shop page.')}</p>
       </div>
-      {q.isLoading && <Skeleton className="h-24 rounded-2xl" />}
+      {q.isLoading && <ListRowsSkeleton count={3} avatar={false} />}
       {q.data?.length === 0 && (
         <div className="space-y-3 rounded-2xl border border-dashed p-10 text-center">
           <p className="text-muted-foreground">{t('No saved searches yet.')}</p>

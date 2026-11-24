@@ -13,6 +13,7 @@ import { inboxApi, type InboxItem, type InboxKind, type NotificationPrefs } from
 import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { useLiveConnected } from '@/lib/live'
+import { ListRowsSkeleton } from '@/components/skeletons'
 
 const ICON: Record<InboxKind, typeof Bell> = {
   ORDER: Package,
@@ -65,7 +66,7 @@ function SmsChoices() {
     onSuccess: (p) => { qc.setQueryData(['notification-prefs'], p); toast.success(t('Saved')) },
     onError: (e) => toast.error(e.message),
   })
-  if (!data) return null
+  if (!data) return <ListRowsSkeleton count={4} avatar={false} />
   const rows: [keyof NotificationPrefs, string, string][] = [
     ['smsOrders', t('Orders'), t('Payment received, on the way, delivered, finish-paying reminder')],
     ['smsChat', t('Chats'), t('When someone sends you a message (at most every few hours)')],
