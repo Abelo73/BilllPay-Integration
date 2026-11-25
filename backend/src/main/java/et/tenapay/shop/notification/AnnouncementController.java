@@ -22,11 +22,50 @@ import et.tenapay.shop.user.CurrentUser;
 public class AnnouncementController {
 
 	private final AnnouncementService announcements;
+	private final DigestService digest;
 	private final JdbcTemplate jdbc;
 
-	public AnnouncementController(AnnouncementService announcements, JdbcTemplate jdbc) {
+	public AnnouncementController(AnnouncementService announcements, DigestService digest, JdbcTemplate jdbc) {
 		this.announcements = announcements;
+		this.digest = digest;
 		this.jdbc = jdbc;
+	}
+
+	// ---------- the automatic "New on Sodo Gebeya" email ----------
+
+	@GetMapping("/api/admin/announcements/digest")
+	public DigestService.Status digestStatus() {
+		return digest.status();
+	}
+
+	@PostMapping("/api/admin/announcements/digest/mode")
+	public DigestService.Status digestMode(@RequestParam DigestService.Mode mode) {
+		digest.setMode(mode, CurrentUser.require().email());
+		return digest.status();
+	}
+
+	@PostMapping("/api/admin/announcements/digest/preview")
+	public Map<String, Object> digestPreview() {
+		String html = digest.previewHtml();
+		return html == null ? Map.of("empty", true) : Map.of("empty", false, "html", html);
+	}
+
+	@PostMapping("/api/admin/announcements/digest/test")
+	public Map<String, String> digestTest() {
+		CurrentUser me = CurrentUser.require();
+		String name = jdbc.queryForList("select full_name from users where id = ?", String.class, me.id()).stream().findFirst().orElse("there");
+		return Map.of("status", digest.test(me.email(), name).name(), "to", me.email());
+	}
+
+	public record Confirm(String confirm) {
+	}
+
+	@PostMapping("/api/admin/announcements/digest/send")
+	public Map<String, Object> digestSend(@RequestBody Confirm req) {
+		if (!"SEND".equals(req.confirm())) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "CONFIRM_SEND", "Type SEND to confirm.");
+		}
+		return Map.of("id", digest.sendNow(CurrentUser.require().email()));
 	}
 
 	public record Overview(AnnouncementService.Audience audience, List<AnnouncementService.Sent> sent) {

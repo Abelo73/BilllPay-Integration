@@ -136,6 +136,11 @@ public class NotificationService {
 		return send(Kind.ANNOUNCEMENT, key, null, recipient, email, unsubscribeUrl);
 	}
 
+	/** The automatic "new on Sodo Gebeya" email to one member (DigestService); once per member per digest. */
+	public Notification.Status sendDigest(String key, String recipient, Email email, String unsubscribeUrl) {
+		return send(Kind.DIGEST, key, null, recipient, email, unsubscribeUrl);
+	}
+
 	private Notification.Status send(Kind kind, String key, String orderNumber, String recipient, Email email) {
 		return send(kind, key, orderNumber, recipient, email, null);
 	}

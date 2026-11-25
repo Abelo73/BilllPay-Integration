@@ -369,7 +369,15 @@ export type AnnouncementSent = {
 }
 export type AnnouncementOverview = { audience: { members: number; withEmail: number; optedOut: number; willGet: number }; sent: AnnouncementSent[] }
 
+export type DigestMode = 'OFF' | 'DAILY' | 'WEEKLY'
+export type DigestStatus = { mode: DigestMode; next: { since: string; until: string; products: number; shops: number }; lastUntil: string | null; schedule: string }
+
 export const adminApi = {
+  digest: () => request<DigestStatus>('/announcements/digest'),
+  digestMode: (mode: DigestMode) => request<DigestStatus>(`/announcements/digest/mode?mode=${mode}`, { method: 'POST' }),
+  digestPreview: () => request<{ empty: boolean; html?: string }>('/announcements/digest/preview', { method: 'POST' }),
+  digestTest: () => request<{ status: string; to: string }>('/announcements/digest/test', { method: 'POST' }),
+  digestSend: () => request<{ id: number }>('/announcements/digest/send', { method: 'POST', body: JSON.stringify({ confirm: 'SEND' }) }),
   announcements: () => request<AnnouncementOverview>('/announcements'),
   announcementPreview: (d: AnnouncementDraft) => request<{ html: string }>('/announcements/preview', { method: 'POST', body: JSON.stringify(d) }),
   announcementTest: (d: AnnouncementDraft) => request<{ status: string; to: string }>('/announcements/test', { method: 'POST', body: JSON.stringify(d) }),

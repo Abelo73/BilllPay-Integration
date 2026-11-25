@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Eye, Loader2, Megaphone, Send, Users } from 'lucide-react'
+import { CalendarClock, Eye, Loader2, Megaphone, Send, Sparkles, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -10,7 +10,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ApiError } from '@/lib/api'
-import { adminApi, type AnnouncementDraft } from '@/lib/admin-api'
+import { adminApi, type AnnouncementDraft, type DigestMode } from '@/lib/admin-api'
+import { cn } from '@/lib/utils'
 import { formatDate } from '@/lib/format'
 import { PageHeader } from './shared'
 
@@ -98,6 +99,8 @@ export function AdminAnnouncementsPage() {
         description="Tell members by email when something new is added. Every email has a 'Stop these emails' link; members who turned news emails off never get it."
       />
 
+      <AutomaticDigest />
+
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: 'Will get this email', value: audience?.willGet, icon: Send, strong: true },
@@ -121,7 +124,7 @@ export function AdminAnnouncementsPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">The email</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Write an announcement (for a new feature)</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             {field('subject', 'Subject', 'What people see in their inbox list.')}
             {field('imageUrl', 'Photo at the top', 'A picture on the site like /brand/promo-phone-900.jpg, or a full https:// link. Leave empty for no photo.')}
@@ -210,5 +213,129 @@ export function AdminAnnouncementsPage() {
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+/** The automatic "New on Sodo Gebeya" email: new shops and items, daily or weekly, chosen here. */
+function AutomaticDigest() {
+  const qc = useQueryClient()
+  const [preview, setPreview] = useState<string | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const status = useQuery({ queryKey: ['admin-digest'], queryFn: adminApi.digest, refetchInterval: 60_000 })
+  const s = status.data
+  const empty = !!s && s.next.products === 0 && s.next.shops === 0
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['admin-digest'] })
+    void qc.invalidateQueries({ queryKey: ['admin-announcements'] })
+  }
+  const mode = useMutation({
+    mutationFn: (m: DigestMode) => adminApi.digestMode(m),
+    onSuccess: (r) => {
+      qc.setQueryData(['admin-digest'], r)
+      toast.success(r.mode === 'OFF' ? 'Automatic email turned off' : `Automatic email: ${r.mode === 'DAILY' ? 'every day' : 'every Friday'} at 09:00`)
+    },
+    onError: (e) => toast.error(message(e)),
+  })
+  const show = useMutation({
+    mutationFn: adminApi.digestPreview,
+    onSuccess: (r) => (r.empty ? toast('Nothing new yet, so there is nothing to show.') : setPreview(r.html ?? null)),
+    onError: (e) => toast.error(message(e)),
+  })
+  const test = useMutation({
+    mutationFn: adminApi.digestTest,
+    onSuccess: (r) => toast.success(r.status === 'SENT' ? `Test sent to ${r.to}. Check your inbox.` : `Test not sent (${r.status}). Is email turned on?`),
+    onError: (e) => toast.error(message(e)),
+  })
+  const send = useMutation({
+    mutationFn: adminApi.digestSend,
+    onSuccess: () => {
+      setConfirmOpen(false)
+      setTyped('')
+      toast.success('Sending started. Progress is under Sent announcements.')
+      refresh()
+    },
+    onError: (e) => toast.error(message(e)),
+  })
+  const modes: { key: DigestMode; label: string }[] = [
+    { key: 'OFF', label: 'Off' },
+    { key: 'WEEKLY', label: 'Weekly (Fridays)' },
+    { key: 'DAILY', label: 'Daily' },
+  ]
+  return (
+    <Card className="overflow-hidden border-primary/30">
+      <div className="gifaata-band h-2" aria-hidden />
+      <CardContent className="space-y-4 pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl space-y-1">
+            <p className="flex items-center gap-2 font-extrabold"><Sparkles className="size-4 text-primary" /> Automatic email: New on Sodo Gebeya</p>
+            <p className="text-sm text-muted-foreground">
+              New shops and the newest items with photos and prices, sent to members on its own. Nothing goes out when nothing is new, and at most 250
+              emails a day (the rest go the next morning).
+            </p>
+          </div>
+          <div className="inline-flex rounded-full border bg-muted/40 p-1" role="radiogroup" aria-label="How often">
+            {modes.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                role="radio"
+                aria-checked={s?.mode === m.key}
+                disabled={mode.isPending}
+                onClick={() => mode.mutate(m.key)}
+                className={cn('rounded-full px-4 py-1.5 text-sm font-semibold transition', s?.mode === m.key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border p-3">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><CalendarClock className="size-3.5" /> When</p>
+            <p className="mt-1 text-sm font-semibold">{s?.schedule ?? '…'}</p>
+          </div>
+          <div className="rounded-xl border p-3">
+            <p className="text-xs font-semibold text-muted-foreground">The next email would show</p>
+            <p className="mt-1 text-sm font-semibold">{s ? `${s.next.products} new items · ${s.next.shops} new shops` : '…'}</p>
+            {s && <p className="text-xs text-muted-foreground">added since {formatDate(s.next.since)}</p>}
+          </div>
+          <div className="rounded-xl border p-3">
+            <p className="text-xs font-semibold text-muted-foreground">Last one covered up to</p>
+            <p className="mt-1 text-sm font-semibold">{s?.lastUntil ? formatDate(s.lastUntil) : 'None sent yet'}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => show.mutate()} disabled={show.isPending || empty}>{show.isPending ? <Loader2 className="animate-spin" /> : <Eye />} Preview</Button>
+          <Button variant="outline" onClick={() => test.mutate()} disabled={test.isPending || empty}>{test.isPending ? <Loader2 className="animate-spin" /> : <Send />} Send a test to me</Button>
+          <Button onClick={() => setConfirmOpen(true)} disabled={empty}><Send /> Send now</Button>
+          {empty && <p className="self-center text-sm text-muted-foreground">Nothing new since the last one.</p>}
+        </div>
+      </CardContent>
+
+      <Dialog open={preview !== null} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className="max-w-2xl p-0">
+          <DialogHeader className="px-5 pt-5"><DialogTitle>Preview: New on Sodo Gebeya</DialogTitle></DialogHeader>
+          {preview && <iframe title="Digest preview" srcDoc={preview} sandbox="" className="h-[75vh] w-full border-0 bg-[#F4EFE4]" />}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={confirmOpen} onOpenChange={(o) => { setConfirmOpen(o); setTyped('') }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send "New on Sodo Gebeya" now?</DialogTitle>
+            <DialogDescription>It goes to every member who gets news emails, with what was added since the last one. This cannot be undone.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="d-confirm">Type SEND to confirm</Label>
+            <Input id="d-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>Cancel</Button>
+            <Button onClick={() => send.mutate()} disabled={typed !== 'SEND' || send.isPending}>{send.isPending ? <Loader2 className="animate-spin" /> : <Send />} Send now</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   )
 }
