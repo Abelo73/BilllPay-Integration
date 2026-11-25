@@ -35,7 +35,7 @@ export function WorkNav() {
   const signedIn = !!useSession((s) => s.session)
   const items = [
     { to: '/work', label: 'Jobs', icon: BriefcaseBusiness, end: true, show: f.on('job_posts') },
-    { to: '/work/remote', label: 'Work from home', icon: Laptop, show: true },
+    { to: '/work/remote', label: 'Work from home', icon: Laptop, show: true, isNew: true },
     { to: '/work/profile', label: 'My profile', icon: UserRound, show: f.on('talent_profiles') },
     { to: '/work/my-cv', label: 'Free CV', icon: FileText, show: f.on('auto_cv') },
     { to: '/work/applications', label: 'Applied', icon: Inbox, show: signedIn && f.on('one_tap_apply') },
@@ -59,6 +59,7 @@ export function WorkNav() {
           >
             <i.icon className="size-4" />
             {t(i.label)}
+            {'isNew' in i && i.isNew && <span className="rounded-full bg-[#F2B300] px-1.5 py-px text-[9px] font-extrabold tracking-wide text-[#161616]">{t('NEW')}</span>}
           </NavLink>
         ))}
       </div>

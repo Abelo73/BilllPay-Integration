@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
+  Megaphone,
   Bike,
   ChevronDown,
   ArrowLeftRight,
@@ -124,6 +125,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { to: '/admin/features', label: 'Features on or off', icon: ToggleRight },
       { to: '/admin/setup', label: 'BillPay setup', icon: Settings2 },
       { to: '/admin/webhooks', label: 'Webhooks', icon: Webhook, badge: 'webhooks' },
+      { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/admin/emails', label: 'Emails', icon: Mail },
       { to: '/admin/sms', label: 'SMS', icon: MessageSquareText },
       { to: '/admin/users', label: 'Staff accounts', icon: Users, adminOnly: true },

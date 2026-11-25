@@ -12,6 +12,7 @@ import { AdminCategoryFieldsPage } from './category-fields'
 import { AdminChatReportsPage } from './chat-reports'
 import { AdminDashboardPage } from './dashboard'
 import { AdminDiscountsPage } from './discounts'
+import { AdminAnnouncementsPage } from './announcements'
 import { AdminEmailsPage } from './emails'
 import { AdminFeaturesPage } from './features'
 import { AdminFeesPage } from './fees'
@@ -83,6 +84,7 @@ const adminRoutes: RouteObject[] = [
       { path: 'webhooks', element: <AdminWebhooksPage /> },
       { path: 'refunds', element: <AdminRefundsPage /> },
       { path: 'emails', element: <AdminEmailsPage /> },
+      { path: 'announcements', element: <AdminAnnouncementsPage /> },
       { path: 'sms', element: <AdminSmsPage /> },
       { path: 'reports', element: <AdminReportsPage /> },
       { path: 'load-tests', element: <AdminLoadTestsPage /> },

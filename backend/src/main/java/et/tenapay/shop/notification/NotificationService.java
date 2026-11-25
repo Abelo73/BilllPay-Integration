@@ -128,7 +128,19 @@ public class NotificationService {
 				TIME.format(o.getCreatedAt().plus(app.paymentExpiry())));
 	}
 
+	/**
+	 * A "what's new" email to one member (Admin -> Announcements). {@code key} makes it go out once per member; the
+	 * unsubscribe link is also set as the List-Unsubscribe header, so mail apps show their own unsubscribe button.
+	 */
+	public Notification.Status sendAnnouncement(String key, String recipient, Email email, String unsubscribeUrl) {
+		return send(Kind.ANNOUNCEMENT, key, null, recipient, email, unsubscribeUrl);
+	}
+
 	private Notification.Status send(Kind kind, String key, String orderNumber, String recipient, Email email) {
+		return send(kind, key, orderNumber, recipient, email, null);
+	}
+
+	private Notification.Status send(Kind kind, String key, String orderNumber, String recipient, Email email, String unsubscribeUrl) {
 		if (recipient == null || recipient.isBlank()) {
 			return Notification.Status.SKIPPED;
 		}
@@ -157,6 +169,9 @@ public class NotificationService {
 			helper.setTo(recipient);
 			helper.setSubject(email.subject());
 			helper.setText(email.text(), email.html());
+			if (unsubscribeUrl != null) {
+				message.setHeader("List-Unsubscribe", "<" + unsubscribeUrl + ">");
+			}
 			sender.send(message);
 			n.setStatus(Notification.Status.SENT);
 			n.setSentAt(Instant.now());

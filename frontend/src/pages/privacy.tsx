@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { useT } from '@/lib/i18n'
 
-const UPDATED = '24 November 2026'
+const UPDATED = '26 November 2026'
 
 /**
  * Privacy: what Sodo Gebeya keeps, why, who can see it, how long, and how to ask for a copy or deletion. Written to
@@ -57,6 +57,7 @@ export function PrivacyPage() {
             <li>To run the market: show listings, connect buyers and sellers, handle orders and deliveries.</li>
             <li>To keep everyone safe: protect accounts, stop fake sellers and fraud, and act on reports.</li>
             <li>To send messages you need: sign-up codes, order updates and replies, by email, SMS or Telegram if you connect it.</li>
+            <li>To tell you when something new is added to Sodo Gebeya, by email. Each news email has a link to stop them, and you can turn them off in Account → Profile.</li>
             <li>To improve Sodo Gebeya: see which pages are used and what people search for but cannot find.</li>
           </ul>
         </Part>
@@ -94,7 +95,7 @@ export function PrivacyPage() {
         <Part title="7. Your rights and choices">
           <ul className="list-disc space-y-1 pl-5">
             <li>See and correct your details at any time in <Link className="font-semibold text-primary" to="/account">Account</Link>.</li>
-            <li>Make your job profile private, hide your listings, or disconnect Telegram whenever you want.</li>
+            <li>Make your job profile private, hide your listings, disconnect Telegram, or stop news emails whenever you want.</li>
             <li>Ask for a copy of your data, or ask us to delete your account: call or message <a className="font-semibold text-primary" href="tel:+251914088572">+251 914 088 572</a>. We answer within a few days.</li>
             <li>These rights follow Ethiopia's Personal Data Protection Proclamation No. 1321/2024.</li>
           </ul>

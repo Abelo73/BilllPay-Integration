@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { NewsBar } from '@/components/news-bar'
 import { RouteSeo } from '@/lib/seo'
 import {
   BriefcaseBusiness,
@@ -345,6 +346,7 @@ export function SiteLayout() {
     <div className="flex min-h-svh flex-col">
       <div className="print:hidden"><SandboxBanner /></div>
       <RouteSeo />
+      <NewsBar />
       <Header />
       <main className="flex-1">
         <Outlet />

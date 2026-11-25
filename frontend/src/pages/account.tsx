@@ -17,7 +17,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { api, type Address, type AddressInput } from '@/lib/api'
+import { api, request, type Address, type AddressInput } from '@/lib/api'
 import { formatDate, formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -508,6 +508,31 @@ function Security() {
   )
 }
 
+/** Whether this member gets "what's new" emails (Admin -> Announcements). Orders and security emails always come. */
+function NewsEmails() {
+  const t = useT()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['news-emails'], queryFn: () => request<{ on: boolean }>('/me/news-emails') })
+  const set = useMutation({
+    mutationFn: (on: boolean) => request<{ on: boolean }>(`/me/news-emails?on=${on}`, { method: 'POST' }),
+    onSuccess: (r) => {
+      qc.setQueryData(['news-emails'], r)
+      toast.success(r.on ? t('News emails are on') : t('News emails are off'))
+    },
+  })
+  return (
+    <Card>
+      <CardContent className="flex items-center justify-between gap-4 pt-6">
+        <div className="space-y-1">
+          <p className="font-semibold">{t('News emails')}</p>
+          <p className="text-sm text-muted-foreground">{t('An email when Sodo Gebeya adds something new. Orders and account emails always come.')}</p>
+        </div>
+        <Switch checked={q.data?.on ?? true} disabled={q.isLoading || set.isPending} onCheckedChange={(on) => set.mutate(on)} aria-label={t('News emails')} />
+      </CardContent>
+    </Card>
+  )
+}
+
 export function AccountPage() {
   const t = useT()
   const session = useSession((s) => s.session)
@@ -590,7 +615,7 @@ export function AccountPage() {
           <MyOrders />
         </TabsContent>
         <TabsContent value="addresses" className="pt-5"><Addresses /></TabsContent>
-        <TabsContent value="profile" className="pt-5"><Profile /></TabsContent>
+        <TabsContent value="profile" className="space-y-5 pt-5"><Profile /><NewsEmails /></TabsContent>
         <TabsContent value="security" className="pt-5"><Security /></TabsContent>
       </Tabs>
     </div>

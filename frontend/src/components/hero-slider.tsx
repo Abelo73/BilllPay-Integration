@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BadgeCheck, BriefcaseBusiness, ChevronLeft, ChevronRight, MapPin, MessageCircle, ShoppingCart, Store, Wrench, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BriefcaseBusiness, ChevronLeft, GraduationCap, Languages, Laptop, ChevronRight, MapPin, MessageCircle, ShoppingCart, Store, Wrench, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { LogoSymbol } from '@/components/logo'
@@ -36,12 +36,17 @@ const ADS: Slide[] = [
 type Explainer = {
   tone: 'red' | 'ink' | 'cloth'
   kicker: string
+  /** shows a "NEW" chip before the kicker */
+  isNew?: boolean
   title: string
   items?: { icon: LucideIcon; label: string }[]
   steps?: string[]
   cta: string
 }
 const EXPLAINERS: (Slide & { explainer: Explainer; jobsOnly?: boolean })[] = [
+  { id: 'new-work-from-home', title: '', subtitle: null, image: null, to: '/work/remote', explainer: {
+    tone: 'ink', isNew: true, kicker: 'Work from home', title: 'Earn online from Sodo, with real websites', cta: 'See the guides',
+    items: [{ icon: Laptop, label: 'Freelance' }, { icon: GraduationCap, label: 'Teach online' }, { icon: Languages, label: 'Translate' }, { icon: BriefcaseBusiness, label: 'Ethiopian jobs' }] } },
   { id: 'what', title: '', subtitle: null, image: null, to: '/shop', explainer: {
     tone: 'red', kicker: 'What is Sodo Gebeya?', title: 'The first online market of Wolaita Sodo', cta: 'Explore',
     items: [{ icon: ShoppingCart, label: 'Buy' }, { icon: Store, label: 'Sell' }, { icon: BriefcaseBusiness, label: 'Find work' }, { icon: Wrench, label: 'Hire' }] } },
@@ -248,7 +253,10 @@ function ExplainerSlide({ e, variant, active, onOpen }: { e: Explainer; variant:
       {/* the woven band along the top, and the badge as a large watermark */}
       <span className="gifaata-band absolute inset-x-0 top-0 h-2" aria-hidden />
       <LogoSymbol className={cn('pointer-events-none absolute -right-10 -bottom-10', phone ? 'size-44' : 'size-80', c.mark)} />
-      <p className={cn('font-bold uppercase tracking-[0.14em]', c.kicker, phone ? 'text-[11px]' : 'text-sm')}>{t(e.kicker)}</p>
+      <p className={cn('flex items-center gap-2 font-bold uppercase tracking-[0.14em]', c.kicker, phone ? 'text-[11px]' : 'text-sm')}>
+        {e.isNew && <span className={cn('rounded-full bg-[#F2B300] font-extrabold tracking-[0.08em] text-[#161616]', phone ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs')}>{t('NEW')}</span>}
+        {t(e.kicker)}
+      </p>
       <h2 className={cn('mt-1 max-w-[16ch] font-extrabold leading-[1.08] tracking-tight', phone ? 'text-[1.4rem]' : 'text-4xl')}>{t(e.title)}</h2>
       <div className={cn('flex items-center', phone && 'flex-1 py-3')}>
         {e.items && (

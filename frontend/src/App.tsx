@@ -20,6 +20,7 @@ import { MyCvPage } from '@/pages/work/my-cv'
 import { ProCvPage } from '@/pages/work/pro-cv'
 import { ProfilePage } from '@/pages/work/profile'
 import { RemoteSitePage, RemoteSitesPage } from '@/pages/work/remote'
+import { UnsubscribePage } from '@/pages/unsubscribe'
 import { ProDashboardPage } from '@/pages/pro-dashboard'
 import { ProProfilePage, ServicesPage } from '@/pages/services'
 import { ProblemPage } from '@/pages/problem'
@@ -88,6 +89,7 @@ const router = createBrowserRouter([
       { path: '/invite', element: <InvitePage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/unsubscribe', element: <UnsubscribePage /> },
       { path: '/help', element: <HelpPage /> },
       { path: '/welcome', element: <WelcomePage /> },
       { path: '/sell', element: <Suspense fallback={spinner}><SellPage /></Suspense> },

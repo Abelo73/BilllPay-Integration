@@ -362,7 +362,18 @@ export type PersonDetail = {
 export type SupportRequest = { id: number; topic: string; full_name: string; phone: string; email: string | null; message: string | null; status: 'OPEN' | 'DONE'
   note: string | null; done_by: string | null; created_at: string; account_id: string | null; account_name: string | null; account_enabled: boolean | null; account_locked: boolean | null; account_role: string | null }
 
+export type AnnouncementDraft = { subject: string; headline: string; body: string; headlineAm: string; bodyAm: string; ctaLabel: string; ctaUrl: string }
+export type AnnouncementSent = {
+  id: number; subject: string; headline: string; audience: number; sent: number; failed: number; skipped: number
+  status: 'SENDING' | 'DONE'; createdBy: string | null; createdAt: string; finishedAt: string | null
+}
+export type AnnouncementOverview = { audience: { members: number; withEmail: number; optedOut: number; willGet: number }; sent: AnnouncementSent[] }
+
 export const adminApi = {
+  announcements: () => request<AnnouncementOverview>('/announcements'),
+  announcementPreview: (d: AnnouncementDraft) => request<{ html: string }>('/announcements/preview', { method: 'POST', body: JSON.stringify(d) }),
+  announcementTest: (d: AnnouncementDraft) => request<{ status: string; to: string }>('/announcements/test', { method: 'POST', body: JSON.stringify(d) }),
+  announcementSend: (d: AnnouncementDraft) => request<{ id: number }>('/announcements/send', { method: 'POST', body: JSON.stringify({ draft: d, confirm: 'SEND' }) }),
   support: (status: string) => request<{ requests: SupportRequest[]; open: number }>(`/support?status=${status}`),
   supportDone: (id: number, note?: string) => request<{ done: boolean }>(`/support/${id}/done`, { method: 'POST', body: JSON.stringify({ note: note ?? null }) }),
   peopleSummary: (days: number) => request<PeopleSummary>(`/people/summary?days=${days}`),
@@ -618,6 +629,7 @@ export const EMAIL_KIND_LABEL: Record<string, string> = {
   EXPIRED: 'Expired',
   REFUNDED: 'Refunded',
   PASSWORD_CHANGED: 'Password changed',
+  ANNOUNCEMENT: 'News (announcement)',
 }
 
 export type ReportTotals = { revenue: number; paidOrders: number; orders: number; averageOrder: number; paymentSuccessRate: number; refunded: number }

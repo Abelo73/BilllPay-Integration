@@ -1,0 +1,212 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Eye, Loader2, Megaphone, Send, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { ApiError } from '@/lib/api'
+import { adminApi, type AnnouncementDraft } from '@/lib/admin-api'
+import { formatDate } from '@/lib/format'
+import { PageHeader } from './shared'
+
+/** The first announcement, ready to send: the Work from home guides. */
+const WORK_FROM_HOME: AnnouncementDraft = {
+  subject: 'New on Sodo Gebeya: earn online with work-from-home guides',
+  headline: 'Earn online from Sodo: 31 work-from-home websites',
+  body: `We added a new section to Sodo Gebeya: Work from home.
+
+It explains real websites where you can earn online from Wolaita Sodo, step by step: who can work, the skills you need, how to create your account and how to get paid in Ethiopia.
+
+- Upwork: a 12-page course, from your profile to your first client
+- Fiverr, Freelancer.com and more freelance websites
+- Teach Amharic or English online (italki, Preply)
+- Ethiopian job sites: Afriwork, Ethiojobs, HaHu Jobs, Geez Jobs
+
+All guides are free, in English and Amharic. Remember: real websites never ask you to pay to get work.`,
+  headlineAm: 'ከሶዶ ሆነው በኦንላይን ያግኙ፦ ከቤት የሚሰሩባቸው 31 ድረ-ገጾች',
+  bodyAm: `ሶዶ ገበያ ላይ አዲስ ክፍል ጨምረናል፦ ከቤት ሆነው ይስሩ።
+
+ከወላይታ ሶዶ ሆነው በኦንላይን ገቢ የሚያገኙባቸውን እውነተኛ ድረ-ገጾች ደረጃ በደረጃ ያብራራል፦ ማን መስራት እንደሚችል፣ የሚያስፈልጉ ችሎታዎች፣ ሂሳብ እንዴት እንደሚከፍቱና በኢትዮጵያ ክፍያ እንዴት እንደሚቀበሉ።
+
+ሁሉም መመሪያዎች ነጻ ናቸው። ያስታውሱ፦ እውነተኛ ድረ-ገጾች ስራ ለማግኘት እንዲከፍሉ አይጠይቁም።`,
+  ctaLabel: 'See the guides',
+  ctaUrl: '/work/remote',
+}
+
+function message(e: unknown) {
+  return e instanceof ApiError ? e.message : 'Something went wrong.'
+}
+
+/** Admin -> Announcements: write a "what's new" email, preview it, test it on yourself, then send it to members. */
+export function AdminAnnouncementsPage() {
+  const qc = useQueryClient()
+  const [draft, setDraft] = useState<AnnouncementDraft>(WORK_FROM_HOME)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [html, setHtml] = useState('')
+  const overview = useQuery({
+    queryKey: ['admin-announcements'],
+    queryFn: adminApi.announcements,
+    refetchInterval: (q) => (q.state.data?.sent.some((s) => s.status === 'SENDING') ? 2000 : false),
+  })
+  const audience = overview.data?.audience
+  const sending = overview.data?.sent.some((s) => s.status === 'SENDING') ?? false
+
+  // the preview follows the text, half a second after typing stops
+  useEffect(() => {
+    const id = setTimeout(() => {
+      adminApi.announcementPreview(draft).then((r) => setHtml(r.html)).catch(() => setHtml(''))
+    }, 500)
+    return () => clearTimeout(id)
+  }, [draft])
+
+  const test = useMutation({
+    mutationFn: () => adminApi.announcementTest(draft),
+    onSuccess: (r) => toast.success(r.status === 'SENT' ? `Test sent to ${r.to}. Check your inbox.` : `Test not sent (${r.status}). Is email turned on?`),
+    onError: (e) => toast.error(message(e)),
+  })
+  const send = useMutation({
+    mutationFn: () => adminApi.announcementSend(draft),
+    onSuccess: () => {
+      setConfirmOpen(false)
+      setTyped('')
+      toast.success('Sending started. You can leave this page; it keeps going.')
+      void qc.invalidateQueries({ queryKey: ['admin-announcements'] })
+    },
+    onError: (e) => toast.error(message(e)),
+  })
+
+  const set = (k: keyof AnnouncementDraft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft({ ...draft, [k]: e.target.value })
+  const field = (k: keyof AnnouncementDraft, label: string, hint?: string, rows?: number) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`a-${k}`}>{label}</Label>
+      {rows ? <Textarea id={`a-${k}`} rows={rows} value={draft[k]} onChange={set(k)} /> : <Input id={`a-${k}`} value={draft[k]} onChange={set(k)} />}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  )
+
+  return (
+    <>
+      <PageHeader
+        title="Announcements"
+        description="Tell members by email when something new is added. Every email has a 'Stop these emails' link; members who turned news emails off never get it."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: 'Will get this email', value: audience?.willGet, icon: Send, strong: true },
+          { label: 'Customer accounts', value: audience?.members, icon: Users },
+          { label: 'Turned news off', value: audience?.optedOut, icon: Megaphone },
+        ].map((s) => (
+          <Card key={s.label} className={s.strong ? 'border-primary/40' : undefined}>
+            <CardContent className="flex items-center gap-3 pt-6">
+              <s.icon className="size-5 text-primary" />
+              <div>
+                <p className="text-2xl font-extrabold tabular-nums">{s.value ?? '–'}</p>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      {audience && audience.members > audience.withEmail && (
+        <p className="text-sm text-muted-foreground">{audience.members - audience.withEmail} members signed up with a phone only, so they have no email.</p>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="text-base">The email</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            {field('subject', 'Subject', 'What people see in their inbox list.')}
+            {field('headline', 'Headline')}
+            {field('body', 'Message', 'Leave an empty line between paragraphs. Lines starting with "- " become a list.', 10)}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {field('ctaLabel', 'Button text')}
+              {field('ctaUrl', 'Button link', 'A page of the site like /work/remote, or a full https:// link.')}
+            </div>
+            <div className="space-y-4 rounded-2xl border border-dashed p-4">
+              <p className="text-sm font-semibold">In Amharic (shown under the English; leave empty to skip)</p>
+              {field('headlineAm', 'Amharic headline')}
+              {field('bodyAm', 'Amharic message', undefined, 6)}
+            </div>
+            <div className="flex flex-wrap gap-2 border-t pt-4">
+              <Button variant="outline" onClick={() => test.mutate()} disabled={test.isPending}>
+                {test.isPending ? <Loader2 className="animate-spin" /> : <Eye />} Send a test to me
+              </Button>
+              <Button onClick={() => setConfirmOpen(true)} disabled={!audience?.willGet || sending}>
+                <Send /> Send to {audience?.willGet ?? 0} members
+              </Button>
+              <Button variant="ghost" onClick={() => setDraft(WORK_FROM_HOME)}>Reset to the Work from home email</Button>
+            </div>
+            {sending && <p className="text-sm font-semibold text-primary">An announcement is sending now. You can send the next one when it finishes.</p>}
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <CardHeader><CardTitle className="text-base">Preview: what members get</CardTitle></CardHeader>
+          <CardContent className="p-0">
+            {html ? (
+              <iframe title="Email preview" srcDoc={html} sandbox="" className="h-[760px] w-full border-0 bg-[#F4EFE4]" />
+            ) : (
+              <p className="p-6 text-sm text-muted-foreground">Write a subject, a headline and a message to see the preview.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Sent announcements</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {(overview.data?.sent ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nothing sent yet.</p>}
+          {(overview.data?.sent ?? []).map((a) => {
+            const done = a.sent + a.failed + a.skipped
+            const pct = a.audience ? Math.round((done / a.audience) * 100) : 100
+            return (
+              <div key={a.id} className="space-y-2 rounded-xl border p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-semibold">{a.subject}</p>
+                  <p className="text-xs text-muted-foreground">{formatDate(a.createdAt)} · {a.createdBy}</p>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {a.status === 'SENDING' ? `Sending… ${done} of ${a.audience}` : `Done: ${a.audience} members`} · <b className="text-foreground">{a.sent} sent</b>
+                  {a.failed > 0 && <> · <b className="text-destructive">{a.failed} failed</b></>}
+                  {a.skipped > 0 && <> · {a.skipped} skipped</>}
+                </p>
+              </div>
+            )
+          })}
+          <p className="text-xs text-muted-foreground">Each email is also listed in Settings → Emails. Failed ones are usually wrong addresses.</p>
+        </CardContent>
+      </Card>
+
+      <Dialog open={confirmOpen} onOpenChange={(o) => { setConfirmOpen(o); setTyped('') }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send to {audience?.willGet ?? 0} members?</DialogTitle>
+            <DialogDescription>
+              "{draft.subject}" goes to every member who gets news emails. This cannot be undone. Did you send yourself a test first?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="a-confirm">Type SEND to confirm</Label>
+            <Input id="a-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>Cancel</Button>
+            <Button onClick={() => send.mutate()} disabled={typed !== 'SEND' || send.isPending}>
+              {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} Send now
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
