@@ -486,4 +486,18 @@ export const shop: Record<string, string> = {
   'Rules and fees can change. We check them, but always read the official site.': 'ደንቦችና ክፍያዎች ሊቀየሩ ይችላሉ። እኛ እናረጋግጣለን፣ ግን ሁልጊዜ ኦፊሴላዊውን ድረ-ገጽ ያንብቡ።',
   'Source': 'ምንጭ',
   'Next: {name}': 'ቀጣይ፦ {name}',
+
+  '{n} websites, checked by Sodo Gebeya': '{n} ድረ-ገጾች፣ በሶዶ ገበያ የተረጋገጡ',
+  'Search a site or a skill: design, translation, teaching…': 'ድረ-ገጽ ወይም ችሎታ ይፈልጉ፦ ዲዛይን፣ ትርጉም፣ ማስተማር…',
+  'No site matches. Try another word.': 'የሚመሳሰል ድረ-ገጽ የለም። ሌላ ቃል ይሞክሩ።',
+
+  'Clear': 'አጽዳ',
+  'More sites like this': 'ተመሳሳይ ድረ-ገጾች',
+  'See all {n} sites': 'ሁሉንም {n} ድረ-ገጾች ይመልከቱ',
+
+  'Page {n} of {total}': 'ገጽ {n} ከ{total}',
+  'Pages of this guide': 'የዚህ መመሪያ ገጾች',
+  'Previous': 'ቀዳሚ',
+  'Next': 'ቀጣይ',
+  'You finished the guide': 'መመሪያውን ጨርሰዋል',
 }

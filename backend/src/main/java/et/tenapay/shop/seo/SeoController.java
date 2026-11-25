@@ -45,8 +45,48 @@ public class SeoController {
 
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC);
 	private static final List<String> STATIC_PAGES = List.of("/", "/shop", "/categories", "/services", "/work", "/sell", "/about",
-			"/help", "/invite", "/privacy", "/work/remote", "/work/remote/upwork",
-			"/work/remote/fiverr", "/work/remote/italki", "/work/remote/andela", "/work/remote/afriwork");
+			"/help", "/invite", "/privacy");
+	/** The work-from-home guides (frontend/src/lib/remote-sites.ts and lib/remote/); add new guides here too. */
+	private static final List<String> WORK_FROM_HOME_PAGES = List.of(
+			"/work/remote",
+			"/work/remote/upwork",
+			"/work/remote/fiverr",
+			"/work/remote/italki",
+			"/work/remote/andela",
+			"/work/remote/afriwork",
+			"/work/remote/freelancer",
+			"/work/remote/peopleperhour",
+			"/work/remote/guru",
+			"/work/remote/contra",
+			"/work/remote/toptal",
+			"/work/remote/99designs",
+			"/work/remote/turing",
+			"/work/remote/arc-dev",
+			"/work/remote/wellfound",
+			"/work/remote/we-work-remotely",
+			"/work/remote/remote-ok",
+			"/work/remote/remotive",
+			"/work/remote/working-nomads",
+			"/work/remote/himalayas",
+			"/work/remote/jobgether",
+			"/work/remote/linkedin-jobs",
+			"/work/remote/preply",
+			"/work/remote/amazingtalker",
+			"/work/remote/telus-digital-ai",
+			"/work/remote/proz",
+			"/work/remote/translatorscafe",
+			"/work/remote/smartcat",
+			"/work/remote/ethiojobs",
+			"/work/remote/hahu-jobs",
+			"/work/remote/geez-jobs",
+			"/work/remote/effoysira",
+			"/work/remote/upwork/choose-your-lane",
+			"/work/remote/upwork/profile",
+			"/work/remote/upwork/find-jobs",
+			"/work/remote/upwork/proposal",
+			"/work/remote/upwork/first-client",
+			"/work/remote/upwork/do-the-work",
+			"/work/remote/upwork/reviews-and-rate");
 	/** Where index.html comes from (the frontend container); blank = this feature is off (nginx serves the page). */
 	private final String indexUrl;
 	private final String base;
@@ -71,7 +111,7 @@ public class SeoController {
 	@GetMapping(value = "/api/seo/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
 	public ResponseEntity<String> sitemap() {
 		StringBuilder x = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-		for (String p : STATIC_PAGES) {
+		for (String p : java.util.stream.Stream.concat(STATIC_PAGES.stream(), WORK_FROM_HOME_PAGES.stream()).toList()) {
 			url(x, p, null, p.equals("/") ? "1.0" : "0.6");
 		}
 		jdbc.query("select slug from categories where active = true order by sort_order, id",

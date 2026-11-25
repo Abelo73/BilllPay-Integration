@@ -119,6 +119,7 @@ const router = createBrowserRouter([
       { path: '/work/jobs/:id', element: <JobDetailPage /> },
       { path: '/work/remote', element: <RemoteSitesPage /> },
       { path: '/work/remote/:slug', element: <RemoteSitePage /> },
+      { path: '/work/remote/:slug/:chapter', element: <RemoteSitePage /> },
       { path: '/work/profile', element: <ProfilePage /> },
       { path: '/work/my-cv', element: <MyCvPage /> },
       { path: '/work/applications', element: <MyApplicationsPage /> },

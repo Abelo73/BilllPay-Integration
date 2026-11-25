@@ -7,10 +7,49 @@
  * here and its slug to SeoController's sitemap list.
  */
 
+import { BATCH_A } from '@/lib/remote/batch-a'
+import { BATCH_B } from '@/lib/remote/batch-b'
+import { BATCH_C } from '@/lib/remote/batch-c'
+import { BATCH_D } from '@/lib/remote/batch-d'
+import { UPWORK_COURSE, UPWORK_FILES } from '@/lib/remote-upwork-course'
+
 export type L = { en: string; am: string }
+
+/** One piece of a guide page. */
+export type Block =
+  | { kind: 'text'; text: L }
+  | { kind: 'steps'; title?: L; items: L[] }
+  | { kind: 'bullets'; title?: L; items: L[] }
+  | { kind: 'checks'; title?: L; items: L[] }
+  | { kind: 'chips'; title?: L; items: L[] }
+  | { kind: 'note'; title: L; items: L[] }
+  | { kind: 'warn'; title: L; items: L[] }
+  | { kind: 'tip'; text: L }
+  /** a fill-in template, kept in English because the site itself is in English */
+  | { kind: 'template'; title: L; text: string }
+  | { kind: 'table'; head: [L, L]; rows: [L, L][] }
+  | { kind: 'compare'; left: { title: L; items: L[] }; right: { title: L; items: L[] } }
+  | { kind: 'files'; title: L; items: { title: L; note: L; href: string }[] }
+
+/** One page of a guide. */
+export type Chapter = { slug: string; title: L; lead?: L; blocks: Block[] }
+
+export type Group = 'freelance' | 'tech' | 'jobs' | 'teaching' | 'translation' | 'ai' | 'ethiopian'
+
+/** The groups in the order the page shows them. */
+export const GROUPS: { key: Group; label: L }[] = [
+  { key: 'ethiopian', label: { en: 'Ethiopian sites', am: 'የኢትዮጵያ ድረ-ገጾች' } },
+  { key: 'freelance', label: { en: 'Freelance marketplaces', am: 'የፍሪላንስ ገበያዎች' } },
+  { key: 'teaching', label: { en: 'Teach online', am: 'በኦንላይን ማስተማር' } },
+  { key: 'translation', label: { en: 'Translation', am: 'ትርጉም' } },
+  { key: 'tech', label: { en: 'Tech jobs', am: 'የቴክ ስራዎች' } },
+  { key: 'jobs', label: { en: 'Remote job boards', am: 'የርቀት ስራ ማስታወቂያዎች' } },
+  { key: 'ai', label: { en: 'AI training tasks', am: 'የAI ማሰልጠኛ ስራዎች' } },
+]
 
 export type RemoteSite = {
   slug: string
+  group: Group
   name: string
   /** the site's address, opened in a new tab */
   url: string
@@ -30,6 +69,10 @@ export type RemoteSite = {
   tips: L[]
   checked: string
   sources: string[]
+  /** extra course pages, shown after "Create your account" (e.g. Upwork's profile, proposal and first-client pages) */
+  course?: Chapter[]
+  /** downloads (PDFs) shown on the first page */
+  files?: { title: L; note: L; href: string }[]
 }
 
 export const LEVEL: Record<RemoteSite['level'], L> = {
@@ -38,9 +81,10 @@ export const LEVEL: Record<RemoteSite['level'], L> = {
   experienced: { en: 'Needs work experience', am: 'የስራ ልምድ ያስፈልጋል' },
 }
 
-export const REMOTE_SITES: RemoteSite[] = [
+const FIRST: RemoteSite[] = [
   {
     slug: 'upwork',
+    group: 'freelance',
     name: 'Upwork',
     url: 'https://www.upwork.com/',
     color: '#14A800',
@@ -94,6 +138,8 @@ export const REMOTE_SITES: RemoteSite[] = [
       { en: 'Write short proposals that answer the client\'s question. Never copy and paste the same text.', am: 'የደንበኛውን ጥያቄ የሚመልስ አጭር ማመልከቻ ይጻፉ። አንድ አይነት ጽሑፍ ለሁሉም አይላኩ።' },
       { en: 'Keep all talk and payment inside Upwork. A "client" who asks you to pay first is a scam.', am: 'ሁሉንም ንግግርና ክፍያ በUpwork ውስጥ ያድርጉ። አስቀድመው እንዲከፍሉ የሚጠይቅ "ደንበኛ" አጭበርባሪ ነው።' },
     ],
+    course: UPWORK_COURSE,
+    files: UPWORK_FILES,
     checked: '25 November 2026',
     sources: [
       'https://support.upwork.com/hc/en-us/articles/211063888-How-to-withdraw-earnings-with-Direct-to-Local-Bank',
@@ -102,6 +148,7 @@ export const REMOTE_SITES: RemoteSite[] = [
   },
   {
     slug: 'fiverr',
+    group: 'freelance',
     name: 'Fiverr',
     url: 'https://www.fiverr.com/',
     color: '#1DBF73',
@@ -163,6 +210,7 @@ export const REMOTE_SITES: RemoteSite[] = [
   },
   {
     slug: 'italki',
+    group: 'teaching',
     name: 'italki',
     url: 'https://www.italki.com/',
     color: '#FF4438',
@@ -222,6 +270,7 @@ export const REMOTE_SITES: RemoteSite[] = [
   },
   {
     slug: 'andela',
+    group: 'tech',
     name: 'Andela',
     url: 'https://www.andela.com/',
     color: '#173B3F',
@@ -277,6 +326,7 @@ export const REMOTE_SITES: RemoteSite[] = [
   },
   {
     slug: 'afriwork',
+    group: 'ethiopian',
     name: 'Afriwork',
     url: 'https://afriworket.com/',
     color: '#0B6BCB',
@@ -330,6 +380,70 @@ export const REMOTE_SITES: RemoteSite[] = [
   },
 ]
 
+/** Every guide; the page groups them (GROUPS), in this order within a group. */
+export const REMOTE_SITES: RemoteSite[] = [...FIRST, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D]
+
 export function remoteSite(slug: string) {
   return REMOTE_SITES.find((s) => s.slug === slug)
+}
+
+const SAFETY: Block = {
+  kind: 'warn',
+  title: { en: 'Stay safe', am: 'ደህንነትዎን ይጠብቁ' },
+  items: [
+    { en: 'Real sites never ask you to pay to get work.', am: 'እውነተኛ ድረ-ገጾች ስራ ለማግኘት እንዲከፍሉ በፍጹም አይጠይቁም።' },
+    { en: 'Sign up only on the official site. Never share your password or a code from SMS.', am: 'በኦፊሴላዊው ድረ-ገጽ ብቻ ይመዝገቡ። የይለፍ ቃልዎን ወይም በSMS የመጣ ኮድ ለማንም አያጋሩ።' },
+    { en: 'Be careful when someone asks you to move to WhatsApp or Telegram before any contract.', am: 'ከውል በፊት ወደ WhatsApp ወይም ቴሌግራም እንዲሄዱ ሲጠየቁ ይጠንቀቁ።' },
+  ],
+}
+
+/**
+ * The pages of a site's guide: at least five for every site (what it is, who can work, how it works, create your
+ * account, getting paid), with the site's own course pages (if any) before the last one.
+ */
+export function chapters(site: RemoteSite): Chapter[] {
+  const first: Chapter[] = [
+    {
+      slug: 'overview',
+      title: { en: 'What it is', am: 'ምንድን ነው' },
+      lead: site.tagline,
+      blocks: [
+        { kind: 'text', text: site.what },
+        { kind: 'table', head: [{ en: 'In short', am: 'በአጭሩ' }, { en: '', am: '' }], rows: [
+          [{ en: 'Type', am: 'አይነት' }, site.kind],
+          [{ en: 'Who it suits', am: 'ለማን ይስማማል' }, LEVEL[site.level]],
+          [{ en: 'Getting paid', am: 'ክፍያ' }, site.pay[0]],
+        ] },
+        ...(site.check?.length ? [{ kind: 'note', title: { en: 'Check before you start', am: 'ከመጀመርዎ በፊት ያረጋግጡ' }, items: site.check } as Block] : []),
+        ...(site.files?.length ? [{ kind: 'files', title: { en: 'Download the full guide', am: 'ሙሉውን መመሪያ ያውርዱ' }, items: site.files } as Block] : []),
+      ],
+    },
+    {
+      slug: 'who-can-work',
+      title: { en: 'Who can work and the skills', am: 'ማን መስራት ይችላል እና ችሎታዎች' },
+      blocks: [
+        { kind: 'checks', title: { en: 'You need', am: 'የሚያስፈልግዎ' }, items: site.who },
+        { kind: 'chips', title: { en: 'Skills that sell', am: 'የሚፈለጉ ችሎታዎች' }, items: site.skills },
+      ],
+    },
+    { slug: 'how-it-works', title: { en: 'How it works', am: 'እንዴት ይሰራል' }, blocks: [{ kind: 'steps', items: site.how }] },
+    {
+      slug: 'create-account',
+      title: { en: 'Create your account', am: 'ሂሳብ ይክፈቱ' },
+      blocks: [
+        { kind: 'steps', items: site.signup },
+        ...(site.check?.length ? [{ kind: 'note', title: { en: 'Check before you start', am: 'ከመጀመርዎ በፊት ያረጋግጡ' }, items: site.check } as Block] : []),
+      ],
+    },
+  ]
+  const last: Chapter = {
+    slug: 'get-paid',
+    title: { en: 'Get paid, tips and safety', am: 'ክፍያ፣ ምክሮችና ደህንነት' },
+    blocks: [
+      { kind: 'bullets', title: { en: 'Getting paid in Ethiopia', am: 'በኢትዮጵያ ክፍያ መቀበል' }, items: site.pay },
+      { kind: 'bullets', title: { en: 'Tips to get your first work', am: 'የመጀመሪያ ስራዎን ለማግኘት ምክሮች' }, items: site.tips },
+      SAFETY,
+    ],
+  }
+  return [...first, ...(site.course ?? []), last]
 }
