@@ -1,4 +1,4 @@
-import { BadgeCheck, BriefcaseBusiness, FileText, Inbox, PenLine, Sparkles, UserRound } from 'lucide-react'
+import { BadgeCheck, BriefcaseBusiness, FileText, Inbox, Laptop, PenLine, Sparkles, UserRound } from 'lucide-react'
 import { Navigate, NavLink } from 'react-router'
 
 import { ApiError } from '@/lib/api'
@@ -35,6 +35,7 @@ export function WorkNav() {
   const signedIn = !!useSession((s) => s.session)
   const items = [
     { to: '/work', label: 'Jobs', icon: BriefcaseBusiness, end: true, show: f.on('job_posts') },
+    { to: '/work/remote', label: 'Work from home', icon: Laptop, show: true },
     { to: '/work/profile', label: 'My profile', icon: UserRound, show: f.on('talent_profiles') },
     { to: '/work/my-cv', label: 'Free CV', icon: FileText, show: f.on('auto_cv') },
     { to: '/work/applications', label: 'Applied', icon: Inbox, show: signedIn && f.on('one_tap_apply') },

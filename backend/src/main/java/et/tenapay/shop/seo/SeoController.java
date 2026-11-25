@@ -45,7 +45,8 @@ public class SeoController {
 
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC);
 	private static final List<String> STATIC_PAGES = List.of("/", "/shop", "/categories", "/services", "/work", "/sell", "/about",
-			"/help", "/invite", "/privacy");
+			"/help", "/invite", "/privacy", "/work/remote", "/work/remote/upwork",
+			"/work/remote/fiverr", "/work/remote/italki", "/work/remote/andela", "/work/remote/afriwork");
 	/** Where index.html comes from (the frontend container); blank = this feature is off (nginx serves the page). */
 	private final String indexUrl;
 	private final String base;

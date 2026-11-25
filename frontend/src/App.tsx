@@ -19,6 +19,7 @@ import { PostsPage } from '@/pages/posts'
 import { MyCvPage } from '@/pages/work/my-cv'
 import { ProCvPage } from '@/pages/work/pro-cv'
 import { ProfilePage } from '@/pages/work/profile'
+import { RemoteSitePage, RemoteSitesPage } from '@/pages/work/remote'
 import { ProDashboardPage } from '@/pages/pro-dashboard'
 import { ProProfilePage, ServicesPage } from '@/pages/services'
 import { ProblemPage } from '@/pages/problem'
@@ -116,6 +117,8 @@ const router = createBrowserRouter([
       { path: '/work', element: <JobsPage /> },
       { path: '/posts', element: <PostsPage /> },
       { path: '/work/jobs/:id', element: <JobDetailPage /> },
+      { path: '/work/remote', element: <RemoteSitesPage /> },
+      { path: '/work/remote/:slug', element: <RemoteSitePage /> },
       { path: '/work/profile', element: <ProfilePage /> },
       { path: '/work/my-cv', element: <MyCvPage /> },
       { path: '/work/applications', element: <MyApplicationsPage /> },
