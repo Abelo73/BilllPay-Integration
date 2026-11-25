@@ -219,62 +219,100 @@ final class EmailTemplates {
 	}
 
 	/**
-	 * A "what's new" email in the Sodo Gebeya (Gifaata) colours: a greeting, the news in short paragraphs ("- " lines
-	 * become a list), one button, the same in Amharic when given, and a footer that says why it came and how to stop it.
+	 * A "what's new" email in the Sodo Gebeya (Gifaata) look: the woven band, a dark header, a big photo, the news with
+	 * its points as numbered cards ("- " lines), one big button, the Amharic in its own box, and a dark footer that says
+	 * why it came and how to stop it. Tables and inline styles only, so Gmail and phone mail apps show it the same way.
 	 */
 	static Email announcement(String fullName, String subject, String headline, String body, String headlineAm, String bodyAm,
-			String ctaLabel, String ctaUrl, String unsubscribeUrl) {
+			String ctaLabel, String ctaUrl, String imageUrl, String siteUrl, String unsubscribeUrl) {
 		boolean am = headlineAm != null && !headlineAm.isBlank() && bodyAm != null && !bodyAm.isBlank();
 		boolean cta = ctaLabel != null && !ctaLabel.isBlank() && ctaUrl != null && !ctaUrl.isBlank();
-		String button = cta ? "<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:22px 0 6px\"><tr><td style=\"background:#C1121F;border-radius:999px\">"
-				+ "<a href=\"" + esc(ctaUrl) + "\" style=\"display:inline-block;padding:13px 26px;color:#ffffff;font-weight:800;font-size:15px;text-decoration:none\">"
-				+ esc(ctaLabel) + " &rarr;</a></td></tr></table>" : "";
+		String font = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans Ethiopic',sans-serif";
+		String button = cta
+				? "<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:26px 0 8px\"><tr><td style=\"background:#C1121F;border-radius:999px;box-shadow:0 6px 16px rgba(193,18,31,.30)\">"
+						+ "<a href=\"" + esc(ctaUrl) + "\" style=\"display:inline-block;padding:15px 30px;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;font-family:" + font + "\">"
+						+ esc(ctaLabel) + " &rarr;</a></td></tr></table>"
+				: "";
+		String photo = imageUrl == null || imageUrl.isBlank() ? ""
+				: "<tr><td style=\"padding:0;background:#161616\"><img src=\"" + esc(imageUrl) + "\" width=\"600\" alt=\"" + esc(headline)
+						+ "\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0\"></td></tr>";
 		String html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
 				+ "<meta name=\"color-scheme\" content=\"light\"><title>" + esc(subject) + "</title></head>"
-				+ "<body style=\"margin:0;padding:0;background:#F4EFE4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans Ethiopic',sans-serif;color:#161616\">"
+				+ "<body style=\"margin:0;padding:0;background:#F4EFE4;font-family:" + font + ";color:#161616\">"
 				+ "<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">" + esc(headline) + "</div>"
-				+ "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#F4EFE4\"><tr><td align=\"center\" style=\"padding:26px 12px\">"
-				+ "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:580px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(22,22,22,.10)\">"
-				// the woven band, then the name
-				+ "<tr><td style=\"height:10px;background:#C1121F;border-bottom:4px solid #F2B300\"></td></tr>"
-				+ "<tr><td style=\"background:#161616;padding:20px 28px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr>"
-				+ "<td style=\"color:#ffffff;font-size:21px;font-weight:800\">Sodo <span style=\"color:#F2B300\">Gebeya</span></td>"
-				+ "<td align=\"right\"><span style=\"background:#F2B300;color:#161616;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 10px;border-radius:999px\">NEW</span></td>"
+				+ "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#F4EFE4\"><tr><td align=\"center\" style=\"padding:24px 10px\">"
+				+ "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px rgba(22,22,22,.14)\">"
+				// the woven band (the Gifaata hem): black, red, gold, red, black
+				+ "<tr><td style=\"padding:0\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\">"
+				+ band("#161616", 3) + band("#C1121F", 7) + band("#F2B300", 4) + band("#C1121F", 7) + band("#161616", 3)
+				+ "</table></td></tr>"
+				// header
+				+ "<tr><td style=\"background:#161616;padding:18px 26px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr>"
+				+ "<td style=\"color:#ffffff;font-size:22px;font-weight:800;letter-spacing:.2px\">Sodo <span style=\"color:#F2B300\">Gebeya</span>"
+				+ "<div style=\"font-size:11px;font-weight:600;color:#bdbdbd;letter-spacing:.06em;margin-top:2px\">ሶዶ ገበያ · WOLAITA SODO</div></td>"
+				+ "<td align=\"right\" valign=\"middle\"><span style=\"display:inline-block;background:#F2B300;color:#161616;font-size:11px;font-weight:800;letter-spacing:.1em;padding:6px 12px;border-radius:999px\">NEW</span></td>"
 				+ "</tr></table></td></tr>"
-				+ "<tr><td style=\"padding:28px 28px 6px\">"
-				+ "<p style=\"margin:0 0 10px;color:#6b7280;font-size:15px\">Hi " + esc(firstName(fullName)) + ",</p>"
-				+ "<h1 style=\"margin:0 0 14px;font-size:25px;line-height:1.25;color:#161616\">" + esc(headline) + "</h1>"
-				+ paragraphs(body) + button
-				+ (am ? "<div style=\"margin-top:26px;padding-top:20px;border-top:1px dashed #e5e7eb\" lang=\"am\">"
-						+ "<h2 style=\"margin:0 0 12px;font-size:20px;line-height:1.35;color:#161616\">" + esc(headlineAm) + "</h2>"
-						+ paragraphs(bodyAm) + "</div>" : "")
+				+ photo
+				// the news
+				+ "<tr><td style=\"padding:30px 28px 10px\">"
+				+ "<p style=\"margin:0 0 8px;color:#C1121F;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase\">New on Sodo Gebeya</p>"
+				+ "<h1 style=\"margin:0 0 16px;font-size:28px;line-height:1.2;font-weight:800;color:#161616;letter-spacing:-.3px\">" + esc(headline) + "</h1>"
+				+ "<p style=\"margin:0 0 14px;color:#6b7280;font-size:15px\">Hi " + esc(firstName(fullName)) + ",</p>"
+				+ blocks(body) + button
+				+ (cta ? "<p style=\"margin:0 0 4px;font-size:12px;color:#9ca3af\">Or open: <a href=\"" + esc(ctaUrl) + "\" style=\"color:#9ca3af\">" + esc(ctaUrl) + "</a></p>" : "")
 				+ "</td></tr>"
-				+ "<tr><td style=\"padding:20px 28px 26px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6\">"
-				+ "<p style=\"margin:0 0 6px\">You get this email because you have a Sodo Gebeya account. We send news only when something new is added.</p>"
-				+ "<p style=\"margin:0 0 6px\"><a href=\"" + esc(unsubscribeUrl) + "\" style=\"color:#C1121F;font-weight:700\">Stop these emails</a> · Questions? Call or message +251 914 088 572.</p>"
-				+ "<p style=\"margin:10px 0 0;color:#9ca3af\">© Sodo Gebeya · Wolaita Sodo, Ethiopia</p>"
-				+ "</td></tr></table></td></tr></table></body></html>";
+				// Amharic, in its own box
+				+ (am ? "<tr><td style=\"padding:10px 28px 6px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" lang=\"am\" style=\"background:#FBF6EA;border-radius:16px;border-left:5px solid #F2B300\"><tr><td style=\"padding:20px 22px 8px\">"
+						+ "<p style=\"margin:0 0 6px;color:#B07D00;font-size:12px;font-weight:800;letter-spacing:.06em\">በአማርኛ</p>"
+						+ "<h2 style=\"margin:0 0 12px;font-size:20px;line-height:1.4;color:#161616\">" + esc(headlineAm) + "</h2>"
+						+ blocks(bodyAm) + "</td></tr></table></td></tr>" : "")
+				// sign-off
+				+ "<tr><td style=\"padding:22px 28px 26px\"><p style=\"margin:0;font-size:15px;line-height:1.6;color:#374151\">Thank you for being part of Sodo Gebeya.<br>"
+				+ "<strong style=\"color:#161616\">Abel and the Sodo Gebeya team</strong></p></td></tr>"
+				// footer
+				+ "<tr><td style=\"background:#161616;padding:24px 28px 26px;color:#bdbdbd;font-size:12px;line-height:1.7\">"
+				+ "<p style=\"margin:0 0 4px;color:#ffffff;font-size:16px;font-weight:800\">Sodo <span style=\"color:#F2B300\">Gebeya</span></p>"
+				+ "<p style=\"margin:0 0 12px;color:#F2B300;font-weight:700\">Buy. Sell. Grow Together.</p>"
+				+ "<p style=\"margin:0 0 4px\">Call or message: <a href=\"tel:+251914088572\" style=\"color:#ffffff;font-weight:700;text-decoration:none\">0914 088 572</a> · "
+				+ "<a href=\"tel:+251934777843\" style=\"color:#ffffff;font-weight:700;text-decoration:none\">0934 777 843</a></p>"
+				+ "<p style=\"margin:0 0 4px\">Email: <a href=\"mailto:abeladisu73@gmail.com\" style=\"color:#ffffff;font-weight:700;text-decoration:none\">abeladisu73@gmail.com</a></p>"
+				+ "<p style=\"margin:0 0 12px\"><a href=\"" + esc(siteUrl) + "\" style=\"color:#ffffff;font-weight:700\">" + esc(siteUrl.replaceFirst("^https?://", "")) + "</a></p>"
+				+ "<p style=\"margin:0 0 4px;color:#9a9a9a\">You get this email because you have a Sodo Gebeya account. We send news only when something new is added.</p>"
+				+ "<p style=\"margin:0\"><a href=\"" + esc(unsubscribeUrl) + "\" style=\"color:#F2B300;font-weight:700\">Stop these emails</a></p>"
+				+ "</td></tr></table>"
+				+ "<p style=\"margin:14px 0 0;color:#9ca3af;font-size:11px\">© Sodo Gebeya · Wolaita Sodo, Ethiopia</p>"
+				+ "</td></tr></table></body></html>";
 		String text = "Hi " + firstName(fullName) + ",\n\n" + headline + "\n\n" + body.strip() + "\n"
 				+ (cta ? "\n" + ctaLabel + ": " + ctaUrl + "\n" : "")
 				+ (am ? "\n" + headlineAm + "\n\n" + bodyAm.strip() + "\n" : "")
-				+ "\n--\nYou get this because you have a Sodo Gebeya account. Stop these emails: " + unsubscribeUrl + "\n";
+				+ "\nThank you for being part of Sodo Gebeya.\nAbel and the Sodo Gebeya team\n0914 088 572 · 0934 777 843 · abeladisu73@gmail.com · " + siteUrl
+				+ "\n\n--\nYou get this because you have a Sodo Gebeya account. Stop these emails: " + unsubscribeUrl + "\n";
 		return new Email(subject, html, text);
 	}
 
-	/** Blank lines split paragraphs; lines starting with "- " become a list. */
-	private static String paragraphs(String body) {
+	private static String band(String color, int height) {
+		return "<tr><td style=\"height:" + height + "px;line-height:" + height + "px;font-size:0;background:" + color + "\">&nbsp;</td></tr>";
+	}
+
+	/** Blank lines split paragraphs; a block of "- " lines becomes numbered cards. */
+	private static String blocks(String body) {
 		StringBuilder out = new StringBuilder();
 		for (String block : body.strip().split("\\n\\s*\\n")) {
 			String[] lines = block.strip().split("\\n");
 			boolean list = java.util.Arrays.stream(lines).allMatch(l -> l.strip().startsWith("- "));
 			if (list) {
-				out.append("<ul style=\"margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.6;color:#374151\">");
+				out.append("<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:4px 0 16px\">");
+				int n = 1;
 				for (String l : lines) {
-					out.append("<li style=\"margin:0 0 6px\">").append(esc(l.strip().substring(2))).append("</li>");
+					out.append("<tr><td style=\"padding:0 0 10px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#FBF8F1;border:1px solid #EFE7D6;border-radius:14px\"><tr>")
+							.append("<td width=\"46\" valign=\"top\" style=\"padding:14px 0 14px 14px\"><div style=\"width:30px;height:30px;line-height:30px;border-radius:999px;background:#C1121F;color:#ffffff;font-weight:800;font-size:14px;text-align:center\">")
+							.append(n++).append("</div></td>")
+							.append("<td valign=\"middle\" style=\"padding:14px 16px 14px 6px;font-size:15px;line-height:1.5;color:#1f2937;font-weight:600\">")
+							.append(esc(l.strip().substring(2))).append("</td></tr></table></td></tr>");
 				}
-				out.append("</ul>");
+				out.append("</table>");
 			} else {
-				out.append("<p style=\"margin:0 0 14px;font-size:15px;line-height:1.65;color:#374151\">")
+				out.append("<p style=\"margin:0 0 14px;font-size:16px;line-height:1.65;color:#374151\">")
 						.append(esc(block.strip()).replace("\n", "<br>")).append("</p>");
 			}
 		}

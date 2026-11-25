@@ -54,7 +54,7 @@ class AnnouncementIntegrationTest extends IntegrationTest {
 
 		Res preview = post("/api/admin/announcements/preview", draft(tag), adminToken());
 		assertThat(preview.status()).isEqualTo(200);
-		assertThat(preview.body().path("html").asString()).contains("Work from home &lt;guides&gt;").contains("<li").contains("ከቤት ሆነው ይስሩ")
+		assertThat(preview.body().path("html").asString()).contains("Work from home &lt;guides&gt;").contains(">Upwork</td>").contains(">Fiverr</td>").contains("ከቤት ሆነው ይስሩ")
 				.contains("/work/remote").contains("Stop these emails");
 
 		// a bad link in the button is refused; customers cannot send

@@ -57,7 +57,7 @@ public class AnnouncementService {
 		worker.shutdownNow();
 	}
 
-	public record Draft(String subject, String headline, String body, String headlineAm, String bodyAm, String ctaLabel, String ctaUrl) {
+	public record Draft(String subject, String headline, String body, String headlineAm, String bodyAm, String ctaLabel, String ctaUrl, String imageUrl) {
 
 		Draft clean() {
 			if (blank(subject) || blank(headline) || blank(body)) {
@@ -66,10 +66,13 @@ public class AnnouncementService {
 			if (subject.length() > 200 || headline.length() > 200 || body.length() > 6000 || (bodyAm != null && bodyAm.length() > 6000)) {
 				throw new ApiException(HttpStatus.BAD_REQUEST, "ANNOUNCEMENT_TOO_LONG", "The message is too long.");
 			}
+			if (!blank(imageUrl) && !imageUrl.strip().matches("(?i)^(https://|/)[^\\s<>\"]*$")) {
+				throw new ApiException(HttpStatus.BAD_REQUEST, "ANNOUNCEMENT_BAD_IMAGE", "The picture link must start with https:// or /.");
+			}
 			if (!blank(ctaUrl) && !ctaUrl.strip().matches("(?i)^(https://|/)[^\\s<>\"]*$")) {
 				throw new ApiException(HttpStatus.BAD_REQUEST, "ANNOUNCEMENT_BAD_LINK", "The button link must start with https:// or /.");
 			}
-			return new Draft(subject.strip(), headline.strip(), body.strip(), trim(headlineAm), trim(bodyAm), trim(ctaLabel), trim(ctaUrl));
+			return new Draft(subject.strip(), headline.strip(), body.strip(), trim(headlineAm), trim(bodyAm), trim(ctaLabel), trim(ctaUrl), trim(imageUrl));
 		}
 	}
 
@@ -127,8 +130,8 @@ public class AnnouncementService {
 		GeneratedKeyHolder keys = new GeneratedKeyHolder();
 		jdbc.update(con -> {
 			var ps = con.prepareStatement("""
-					insert into announcements (subject, headline, body, headline_am, body_am, cta_label, cta_url, audience, created_by)
-					values (?, ?, ?, ?, ?, ?, ?, ?, ?)""", new String[] { "id" });
+					insert into announcements (subject, headline, body, headline_am, body_am, cta_label, cta_url, image_url, audience, created_by)
+					values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", new String[] { "id" });
 			ps.setString(1, c.subject());
 			ps.setString(2, c.headline());
 			ps.setString(3, c.body());
@@ -136,8 +139,9 @@ public class AnnouncementService {
 			ps.setString(5, c.bodyAm());
 			ps.setString(6, c.ctaLabel());
 			ps.setString(7, c.ctaUrl());
-			ps.setInt(8, people.size());
-			ps.setString(9, createdBy);
+			ps.setString(8, c.imageUrl());
+			ps.setInt(9, people.size());
+			ps.setString(10, createdBy);
 			return ps;
 		}, keys);
 		long id = keys.getKey().longValue();
@@ -209,8 +213,12 @@ public class AnnouncementService {
 	}
 
 	private EmailTemplates.Email email(Draft c, String name, String unsubscribe) {
-		String url = c.ctaUrl() == null ? null : c.ctaUrl().startsWith("/") ? base() + c.ctaUrl() : c.ctaUrl();
-		return EmailTemplates.announcement(name, c.subject(), c.headline(), c.body(), c.headlineAm(), c.bodyAm(), c.ctaLabel(), url, unsubscribe);
+		return EmailTemplates.announcement(name, c.subject(), c.headline(), c.body(), c.headlineAm(), c.bodyAm(), c.ctaLabel(), abs(c.ctaUrl()),
+				abs(c.imageUrl()), base(), unsubscribe);
+	}
+
+	private String abs(String url) {
+		return url == null ? null : url.startsWith("/") ? base() + url : url;
 	}
 
 	private String base() {

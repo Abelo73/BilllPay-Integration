@@ -36,6 +36,7 @@ All guides are free, in English and Amharic. Remember: real websites never ask y
 ሁሉም መመሪያዎች ነጻ ናቸው። ያስታውሱ፦ እውነተኛ ድረ-ገጾች ስራ ለማግኘት እንዲከፍሉ አይጠይቁም።`,
   ctaLabel: 'See the guides',
   ctaUrl: '/work/remote',
+  imageUrl: '/brand/promo-phone-900.jpg',
 }
 
 function message(e: unknown) {
@@ -123,6 +124,7 @@ export function AdminAnnouncementsPage() {
           <CardHeader><CardTitle className="text-base">The email</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             {field('subject', 'Subject', 'What people see in their inbox list.')}
+            {field('imageUrl', 'Photo at the top', 'A picture on the site like /brand/promo-phone-900.jpg, or a full https:// link. Leave empty for no photo.')}
             {field('headline', 'Headline')}
             {field('body', 'Message', 'Leave an empty line between paragraphs. Lines starting with "- " become a list.', 10)}
             <div className="grid gap-4 sm:grid-cols-2">

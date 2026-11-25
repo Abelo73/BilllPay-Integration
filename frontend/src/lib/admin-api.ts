@@ -362,7 +362,7 @@ export type PersonDetail = {
 export type SupportRequest = { id: number; topic: string; full_name: string; phone: string; email: string | null; message: string | null; status: 'OPEN' | 'DONE'
   note: string | null; done_by: string | null; created_at: string; account_id: string | null; account_name: string | null; account_enabled: boolean | null; account_locked: boolean | null; account_role: string | null }
 
-export type AnnouncementDraft = { subject: string; headline: string; body: string; headlineAm: string; bodyAm: string; ctaLabel: string; ctaUrl: string }
+export type AnnouncementDraft = { subject: string; headline: string; body: string; headlineAm: string; bodyAm: string; ctaLabel: string; ctaUrl: string; imageUrl: string }
 export type AnnouncementSent = {
   id: number; subject: string; headline: string; audience: number; sent: number; failed: number; skipped: number
   status: 'SENDING' | 'DONE'; createdBy: string | null; createdAt: string; finishedAt: string | null
