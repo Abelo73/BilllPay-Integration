@@ -1,0 +1,285 @@
+import type { RemoteSite } from '@/lib/remote-sites'
+
+export const BATCH_E: RemoteSite[] = [
+  {
+    slug: 'topcoder',
+    hiddenByDefault: true,
+    group: 'tech',
+    name: 'Topcoder',
+    url: 'https://www.topcoder.com/',
+    color: '#0AB88A',
+    kind: { en: 'Coding and design challenges', am: 'የኮዲንግና የዲዛይን ውድድሮች' },
+    level: 'any',
+    tagline: {
+      en: 'Join online challenges in coding, design and data science. The best entries win prize money.',
+      am: 'በኮዲንግ፣ በዲዛይንና በዳታ ሳይንስ የኦንላይን ውድድሮችን ይቀላቀሉ። ምርጥ ስራዎች የገንዘብ ሽልማት ያሸንፋሉ።',
+    },
+    what: {
+      en: 'Companies give Topcoder a piece of work, for example "build this page" or "design this app screen". Topcoder turns it into a challenge. Many members send their work, reviewers score it, and the top entries win the prize. You see the prize before you join a challenge.',
+      am: 'ድርጅቶች ለTopcoder ስራ ይሰጣሉ፤ ለምሳሌ "ይህን ገጽ ይስሩ" ወይም "ይህን የአፕ ገጽ ዲዛይን ያድርጉ"። Topcoder ወደ ውድድር ይቀይረዋል። ብዙ አባላት ስራቸውን ይልካሉ፣ ገምጋሚዎች ነጥብ ይሰጣሉ፣ ከፍተኛ ነጥብ ያገኙ ስራዎች ሽልማቱን ያሸንፋሉ። ውድድር ከመቀላቀልዎ በፊት ሽልማቱን ያያሉ።',
+    },
+    who: [
+      { en: 'Developers, designers and data people, students included', am: 'ገንቢዎች፣ ዲዛይነሮችና የዳታ ባለሙያዎች፤ ተማሪዎችም ጭምር' },
+      { en: 'A computer and steady internet', am: 'ኮምፒውተርና የተረጋጋ ኢንተርኔት' },
+      { en: 'Enough English to read the challenge rules', am: 'የውድድሩን ህግ ለማንበብ በቂ እንግሊዝኛ' },
+      { en: 'An ID for the check before you are paid', am: 'ክፍያ ከመቀበልዎ በፊት ለሚደረገው ማረጋገጫ መታወቂያ' },
+    ],
+    skills: [
+      { en: 'Web development (JavaScript, React)', am: 'የድረ-ገጽ ልማት (JavaScript፣ React)' },
+      { en: 'Java, Python or Node.js', am: 'Java፣ Python ወይም Node.js' },
+      { en: 'UI/UX design', am: 'UI/UX ዲዛይን' },
+      { en: 'Testing and finding bugs', am: 'መሞከርና ስህተቶችን (bug) ማግኘት' },
+      { en: 'Data science and algorithms', am: 'ዳታ ሳይንስና አልጎሪዝም' },
+    ],
+    how: [
+      { en: 'You open the list of challenges and pick one that fits your skill. The prize is shown on the page.', am: 'የውድድሮችን ዝርዝር ከፍተው ከችሎታዎ ጋር የሚስማማውን ይመርጣሉ። ሽልማቱ በገጹ ላይ ይታያል።' },
+      { en: 'You register for the challenge and agree to its rules.', am: 'ለውድድሩ ይመዘገባሉ፣ ህጎቹንም ይቀበላሉ።' },
+      { en: 'You do the work and submit it before the deadline.', am: 'ስራውን ሰርተው ከማብቂያ ጊዜው በፊት ያስገባሉ።' },
+      { en: 'Reviewers score all entries. Only the winning places get paid, so you may not win every time.', am: 'ገምጋሚዎች ሁሉንም ስራዎች ያስመዝናሉ። የሚከፈለው ላሸነፉት ብቻ ነው፤ ስለዚህ ሁልጊዜ ላያሸንፉ ይችላሉ።' },
+      { en: 'Your prize shows on the Payments page in your Topcoder account.', am: 'ሽልማትዎ በTopcoder ሂሳብዎ "Payments" ገጽ ላይ ይታያል።' },
+    ],
+    signup: [
+      { en: 'Open topcoder.com and choose to join as a member.', am: 'topcoder.com ይክፈቱና እንደ አባል መቀላቀልን ይምረጡ።' },
+      { en: 'Choose a username (a "handle"), use your real name and verify your email.', am: 'የተጠቃሚ ስም ("handle") ይምረጡ፣ ትክክለኛ ስምዎን ይጠቀሙ፣ ኢሜይልዎን ያረጋግጡ።' },
+      { en: 'Fill in your profile: your skills, and links to your GitHub or design work.', am: 'ፕሮፋይልዎን ይሙሉ፦ ችሎታዎችዎንና የGitHub ወይም የዲዛይን ስራዎ ሊንኮችን።' },
+      { en: 'Set up payment: Topcoder now pays through Trolley. You add a withdrawal method, a tax form and an ID check there.', am: 'ክፍያን ያዘጋጁ፦ Topcoder አሁን በTrolley ይከፍላል። እዚያ የማውጫ መንገድ፣ የታክስ ፎርምና የመታወቂያ ማረጋገጫ ያስገባሉ።' },
+      { en: 'For the tax form, people outside the USA fill in a form called W-8BEN.', am: 'ለታክስ ፎርሙ፣ ከአሜሪካ ውጪ ያሉ ሰዎች W-8BEN የሚባል ፎርም ይሞላሉ።' },
+    ],
+    pay: [
+      { en: 'Topcoder says it moved payments to Trolley in October 2025 and stopped paying through Payoneer and PayPal. Trolley pays by direct bank transfer.', am: 'Topcoder ክፍያዎችን በጥቅምት 2025 ወደ Trolley እንዳዛወረና በPayoneerና PayPal መክፈል እንዳቆመ ይገልጻል። Trolley በቀጥታ የባንክ ዝውውር ይከፍላል።' },
+      { en: 'The name on your bank account must match the name on your Topcoder account and your ID.', am: 'በባንክ ሂሳብዎ ያለው ስም በTopcoder ሂሳብዎና በመታወቂያዎ ካለው ስም ጋር አንድ መሆን አለበት።' },
+    ],
+    check: [
+      {
+        en: 'We could not confirm that Trolley can send money to a bank in Ethiopia. Before you spend time on challenges, open the payment setup in your Topcoder account and check that Ethiopia and your bank are offered.',
+        am: 'Trolley ወደ ኢትዮጵያ ባንክ ገንዘብ መላክ እንደሚችል ማረጋገጥ አልቻልንም። በውድድሮች ላይ ጊዜ ከማጥፋትዎ በፊት በTopcoder ሂሳብዎ የክፍያ ማዘጋጃውን ይክፈቱና ኢትዮጵያና ባንክዎ መኖራቸውን ያረጋግጡ።',
+      },
+      {
+        en: 'Without the W-8BEN form, Topcoder says 30% tax can be held from your prize. Fill it in before your first win.',
+        am: 'W-8BEN ፎርም ከሌለ Topcoder ከሽልማትዎ 30% ታክስ ሊይዝ እንደሚችል ይገልጻል። ከመጀመሪያው ድልዎ በፊት ይሙሉት።',
+      },
+    ],
+    tips: [
+      { en: 'Start with small, easy challenges to learn how reviews work.', am: 'ግምገማ እንዴት እንደሚሰራ ለመማር በትናንሽና ቀላል ውድድሮች ይጀምሩ።' },
+      { en: 'Read the whole challenge page twice: entries that miss one rule lose points.', am: 'የውድድሩን ገጽ ሁለት ጊዜ ሙሉ በሙሉ ያንብቡ፤ አንድ ህግ የሚያመልጣቸው ስራዎች ነጥብ ያጣሉ።' },
+      { en: 'Submit early, then improve and submit again before the deadline if the rules allow it.', am: 'ቀደም ብለው ያስገቡ፣ ህጉ ከፈቀደ ከማብቂያው በፊት አሻሽለው እንደገና ያስገቡ።' },
+    ],
+    checked: '26 November 2026',
+    sources: [
+      'https://www.topcoder.com/thrive/articles/Payment',
+      'https://community-app.topcoder.com/thrive/articles/trolley-setup',
+      'https://community-app.topcoder.com/thrive/articles/payment-policies-and-instructions',
+      'https://www.topcoder.com/community/welcome',
+    ],
+  },
+  {
+    slug: 'gotranscript',
+    hiddenByDefault: true,
+    group: 'freelance',
+    name: 'GoTranscript',
+    url: 'https://gotranscript.com/',
+    color: '#2C7BE5',
+    kind: { en: 'Transcription', am: 'የድምፅ ወደ ጽሑፍ ስራ' },
+    level: 'beginner',
+    tagline: {
+      en: 'Listen to audio and type what people say. GoTranscript has transcription work in Amharic as well as English.',
+      am: 'ድምፅ አዳምጠው ሰዎች የሚሉትን ይጽፋሉ። GoTranscript በእንግሊዝኛም በአማርኛም የትራንስክሪፕሽን ስራ አለው።',
+    },
+    what: {
+      en: 'Customers send recordings: interviews, meetings, videos. You listen and type every word, following GoTranscript\'s rules. After you pass a test, files show up in your dashboard and you choose the ones you want. GoTranscript has its own page for Amharic transcribers.',
+      am: 'ደንበኞች ቅጂዎችን ይልካሉ፦ ቃለ መጠይቆች፣ ስብሰባዎች፣ ቪዲዮዎች። እርስዎ አዳምጠው እያንዳንዱን ቃል በGoTranscript ህግ መሰረት ይጽፋሉ። ፈተና ካለፉ በኋላ ፋይሎች በዳሽቦርድዎ ይታያሉ፣ የሚፈልጉትን ይመርጣሉ። GoTranscript ለአማርኛ ትራንስክራይበሮች የራሱ ገጽ አለው።',
+    },
+    who: [
+      { en: 'Very good Amharic (or English): you must hear and spell every word right', am: 'በጣም ጥሩ አማርኛ (ወይም እንግሊዝኛ)፦ እያንዳንዱን ቃል በትክክል መስማትና መጻፍ አለብዎት' },
+      { en: 'A computer, stable internet and good headphones', am: 'ኮምፒውተር፣ የተረጋጋ ኢንተርኔትና ጥሩ የጆሮ ማዳመጫ' },
+      { en: 'A quiet place to work', am: 'ለመስራት ጸጥ ያለ ቦታ' },
+      { en: 'No experience needed, but you must pass the test', am: 'ልምድ አያስፈልግም፤ ግን ፈተናውን ማለፍ አለብዎት' },
+    ],
+    skills: [
+      { en: 'Amharic transcription', am: 'የአማርኛ ትራንስክሪፕሽን' },
+      { en: 'English transcription', am: 'የእንግሊዝኛ ትራንስክሪፕሽን' },
+      { en: 'Fast, correct typing', am: 'ፈጣንና ትክክለኛ መተየብ' },
+      { en: 'Good listening', am: 'ጥሩ ማዳመጥ' },
+      { en: 'Grammar and punctuation', am: 'ሰዋስውና ስርዓተ-ነጥብ' },
+    ],
+    how: [
+      { en: 'You choose your strongest language and read GoTranscript\'s guidelines.', am: 'ጠንካራ ቋንቋዎን መርጠው የGoTranscript መመሪያዎችን ያነባሉ።' },
+      { en: 'You take a short quiz on the guidelines, then type a short audio clip as a test.', am: 'በመመሪያዎቹ ላይ አጭር ጥያቄ ይመልሳሉ፣ ከዚያ እንደ ፈተና አጭር ድምፅ ይጽፋሉ።' },
+      { en: 'GoTranscript checks your test for accuracy. For Amharic its page asks for a score of at least 95%.', am: 'GoTranscript ፈተናዎን ለትክክለኛነት ይፈትሻል። ለአማርኛ ገጹ ቢያንስ 95% ውጤት ይጠይቃል።' },
+      { en: 'Once approved, you pick files from your dashboard. You are paid per minute of audio.', am: 'ከጸደቁ በኋላ ከዳሽቦርድዎ ፋይሎችን ይመርጣሉ። የሚከፈልዎ በድምፁ ደቂቃ ልክ ነው።' },
+      { en: 'Payments are weekly, on Fridays. You request your payment with one click.', am: 'ክፍያ በየሳምንቱ አርብ ነው። ክፍያዎን በአንድ ጠቅታ ይጠይቃሉ።' },
+    ],
+    signup: [
+      { en: 'Open gotranscript.com and find "Work from home" or the transcription jobs page. There is no application fee.', am: 'gotranscript.com ይክፈቱና "Work from home" ወይም የትራንስክሪፕሽን ስራዎች ገጽን ያግኙ። የማመልከቻ ክፍያ የለም።' },
+      { en: 'Create your account with your real name and email. Make only one account.', am: 'በትክክለኛ ስምዎና ኢሜይልዎ ሂሳብ ይክፈቱ። አንድ ሂሳብ ብቻ ይክፈቱ።' },
+      { en: 'Choose Amharic (or English) and read the guidelines carefully.', am: 'አማርኛ (ወይም እንግሊዝኛ) ይምረጡና መመሪያዎቹን በጥንቃቄ ያንብቡ።' },
+      { en: 'Take the quiz and the audio test in a quiet room with headphones.', am: 'ጥያቄውንና የድምፅ ፈተናውን በጸጥታ ክፍል በጆሮ ማዳመጫ ይውሰዱ።' },
+      { en: 'Wait for the review. GoTranscript says most people hear back within a few days to a week.', am: 'ግምገማውን ይጠብቁ። GoTranscript ብዙ ሰዎች ከጥቂት ቀናት እስከ አንድ ሳምንት ውስጥ መልስ እንደሚያገኙ ይገልጻል።' },
+    ],
+    pay: [
+      { en: 'GoTranscript pays through PayPal or Payoneer. Its Amharic page also lists USDC (a digital dollar).', am: 'GoTranscript በPayPal ወይም በPayoneer ይከፍላል። የአማርኛ ገጹ USDC (ዲጂታል ዶላር) ጭምር ይዘረዝራል።' },
+      { en: 'PayPal usually cannot receive money in Ethiopia, so plan on Payoneer, then move the money to your bank.', am: 'PayPal በኢትዮጵያ ገንዘብ መቀበል ብዙውን ጊዜ አይችልም፤ ስለዚህ Payoneerን ያስቡ፣ ከዚያ ገንዘቡን ወደ ባንክዎ ያስተላልፉ።' },
+    ],
+    check: [
+      {
+        en: 'GoTranscript says payout options depend on your region. After you are approved, open the payout settings in your account and check that Payoneer is offered for Ethiopia.',
+        am: 'GoTranscript የክፍያ አማራጮች በአካባቢዎ እንደሚወሰኑ ይገልጻል። ከጸደቁ በኋላ በሂሳብዎ የክፍያ ቅንብሮችን ይክፈቱና Payoneer ለኢትዮጵያ መኖሩን ያረጋግጡ።',
+      },
+      {
+        en: 'GoTranscript\'s pages show different pay rates and one page says it is not taking new transcribers right now. Check the current rate and whether applications are open before you start.',
+        am: 'የGoTranscript ገጾች የተለያዩ የክፍያ መጠኖችን ያሳያሉ፣ አንድ ገጽ ደግሞ አሁን አዲስ ትራንስክራይበሮችን እንደማይቀበል ይላል። ከመጀመርዎ በፊት የአሁኑን መጠንና ማመልከቻ ክፍት መሆኑን ያረጋግጡ።',
+      },
+    ],
+    tips: [
+      { en: 'Read the guidelines like a school exam: most people fail on small rules, not on hearing.', am: 'መመሪያዎቹን እንደ ትምህርት ቤት ፈተና ያንብቡ፤ ብዙ ሰዎች የሚወድቁት በትናንሽ ህጎች እንጂ በመስማት አይደለም።' },
+      { en: 'Practise typing Amharic fast on your computer before the test.', am: 'ከፈተናው በፊት በኮምፒውተርዎ አማርኛ በፍጥነት መተየብ ይለማመዱ።' },
+      { en: 'Start with short, clear files to build your score, then take longer ones.', am: 'ውጤትዎን ለመገንባት በአጫጭርና ግልጽ ፋይሎች ይጀምሩ፣ ከዚያ ረዘም ያሉትን ይውሰዱ።' },
+    ],
+    checked: '26 November 2026',
+    sources: [
+      'https://gotranscript.com/amharic-transcription-job',
+      'https://gotranscript.com/transcription-jobs',
+      'https://gotranscript.com/work',
+    ],
+  },
+  {
+    slug: 'clickworker',
+    hiddenByDefault: true,
+    group: 'freelance',
+    name: 'Clickworker',
+    url: 'https://www.clickworker.com/',
+    color: '#0E7FC0',
+    kind: { en: 'Small online tasks', am: 'ትናንሽ የኦንላይን ስራዎች' },
+    level: 'beginner',
+    tagline: {
+      en: 'Do small tasks online, such as writing short texts, checking data or answering surveys. Each task pays a small amount.',
+      am: 'እንደ አጭር ጽሑፍ መጻፍ፣ ዳታ መፈተሽ ወይም መጠይቅ መመለስ ያሉ ትናንሽ ስራዎችን በኦንላይን ይስሩ። እያንዳንዱ ስራ ትንሽ ገንዘብ ይከፍላል።',
+    },
+    what: {
+      en: 'Companies split big jobs into many small tasks, and Clickworker shares them with its workers. You log in to the Clickworker workplace, choose tasks that are open for you, and do them when you have time. Some tasks first need a short test.',
+      am: 'ድርጅቶች ትልልቅ ስራዎችን ወደ ብዙ ትናንሽ ስራዎች ይከፍላሉ፣ Clickworker ለሰራተኞቹ ያከፋፍላል። ወደ Clickworker workplace ገብተው ለእርስዎ የተከፈቱ ስራዎችን ይመርጣሉ፣ ጊዜ ሲኖርዎ ይሰራሉ። አንዳንድ ስራዎች መጀመሪያ አጭር ፈተና ይፈልጋሉ።',
+    },
+    who: [
+      { en: '18 years or older', am: '18 ዓመት እና ከዚያ በላይ' },
+      { en: 'A computer or smartphone and internet', am: 'ኮምፒውተር ወይም ስማርትፎንና ኢንተርኔት' },
+      { en: 'Good written English for most tasks', am: 'ለአብዛኞቹ ስራዎች ጥሩ የእንግሊዝኛ ጽሑፍ' },
+      { en: 'A way to receive money that works in your country (see below)', am: 'በአገርዎ የሚሰራ ገንዘብ የመቀበያ መንገድ (ከታች ይመልከቱ)' },
+    ],
+    skills: [
+      { en: 'Careful reading and attention to detail', am: 'በጥንቃቄ ማንበብና ለዝርዝር ትኩረት መስጠት' },
+      { en: 'Writing short texts in English', am: 'በእንግሊዝኛ አጭር ጽሑፍ መጻፍ' },
+      { en: 'Checking and sorting data', am: 'ዳታ መፈተሽና መደርደር' },
+      { en: 'Web search and research', am: 'በኢንተርኔት መፈለግና ጥናት' },
+      { en: 'Surveys and app tests', am: 'መጠይቆችና የአፕ ሙከራዎች' },
+    ],
+    how: [
+      { en: 'You register and fill in your profile: languages, education and skills.', am: 'ይመዘገባሉ፣ ፕሮፋይልዎን ይሞላሉ፦ ቋንቋዎች፣ ትምህርትና ችሎታዎች።' },
+      { en: 'You take short assessments. Passing them opens more kinds of tasks.', am: 'አጫጭር ፈተናዎችን ይወስዳሉ። ሲያልፉ ብዙ አይነት ስራዎች ይከፈቱልዎታል።' },
+      { en: 'You choose tasks from your workplace and finish them. Each task pays a set amount.', am: 'ከworkplaceዎ ስራዎችን መርጠው ይጨርሳሉ። እያንዳንዱ ስራ የተወሰነ ክፍያ አለው።' },
+      { en: 'Clickworker pays weekly, from Wednesday to Friday, once your balance reaches the minimum for your payment method.', am: 'Clickworker ሂሳብዎ ለክፍያ መንገድዎ ዝቅተኛው መጠን ሲደርስ በየሳምንቱ ከረቡዕ እስከ አርብ ይከፍላል።' },
+    ],
+    signup: [
+      { en: 'Open clickworker.com and choose to register as a Clickworker.', am: 'clickworker.com ይክፈቱና እንደ Clickworker መመዝገብን ይምረጡ።' },
+      { en: 'Choose Ethiopia as the country you live in. If it says registration for your country is not available, stop and try again later.', am: 'የሚኖሩበትን አገር ኢትዮጵያ ብለው ይምረጡ። ለአገርዎ ምዝገባ እንደሌለ ከገለጸ፣ ያቁሙና በኋላ እንደገና ይሞክሩ።' },
+      { en: 'Never choose another country to get in: Clickworker says it finds this and closes the account.', am: 'ለመግባት በፍጹም ሌላ አገር አይምረጡ፤ Clickworker ይህን አግኝቶ ሂሳቡን እንደሚዘጋ ይገልጻል።' },
+      { en: 'Use your real name and confirm your email.', am: 'ትክክለኛ ስምዎን ይጠቀሙና ኢሜይልዎን ያረጋግጡ።' },
+      { en: 'Before any task, open "Payment details" in your account and check which payment methods you can use.', am: 'ማንኛውንም ስራ ከመጀመርዎ በፊት በሂሳብዎ "Payment details" ይክፈቱና የትኞቹን የክፍያ መንገዶች መጠቀም እንደሚችሉ ያረጋግጡ።' },
+    ],
+    pay: [
+      { en: 'Clickworker lists PayPal, Payoneer, SEPA, ACH, bank transfer in a few countries and AirTM. Not every method is offered in every country.', am: 'Clickworker PayPal፣ Payoneer፣ SEPA፣ ACH፣ በጥቂት አገሮች የባንክ ዝውውርና AirTM ይዘረዝራል። ሁሉም መንገድ በሁሉም አገር አይገኝም።' },
+      { en: 'PayPal usually cannot receive money in Ethiopia, so Payoneer is the likely way. Clickworker\'s Payoneer minimum is €20 or $20, and the Payoneer account must be in your own name.', am: 'PayPal በኢትዮጵያ ገንዘብ መቀበል ብዙውን ጊዜ አይችልም፤ ስለዚህ Payoneer የሚሆን መንገድ ነው። የClickworker የPayoneer ዝቅተኛ መጠን €20 ወይም $20 ነው፤ የPayoneer ሂሳቡ በራስዎ ስም መሆን አለበት።' },
+    ],
+    check: [
+      {
+        en: 'Clickworker closes sign-up for some countries when it has no work there, and an older Clickworker notice said this about Ethiopia. Ethiopia is in the sign-up list today, but check that registration goes through for you.',
+        am: 'Clickworker ስራ በሌለባቸው አንዳንድ አገሮች ምዝገባን ይዘጋል፤ የቆየ የClickworker ማስታወቂያ ስለ ኢትዮጵያ ይህን ብሎ ነበር። ዛሬ ኢትዮጵያ በምዝገባ ዝርዝሩ ውስጥ አለች፤ ግን ምዝገባው ለእርስዎ መሳካቱን ያረጋግጡ።',
+      },
+      {
+        en: 'Clickworker itself says: if none of its payment methods works for you, do not register. Check "Payment details" first.',
+        am: 'Clickworker ራሱ፦ ከክፍያ መንገዶቹ አንዱም ለእርስዎ ካልሰራ አይመዝገቡ ይላል። መጀመሪያ "Payment details" ያረጋግጡ።',
+      },
+    ],
+    tips: [
+      { en: 'Do the assessments early and carefully: they decide which tasks you see.', am: 'ፈተናዎቹን ቀደም ብለው በጥንቃቄ ይውሰዱ፤ የሚያዩትን ስራ የሚወስኑት እነሱ ናቸው።' },
+      { en: 'Quality matters more than speed: bad work can be rejected and not paid.', am: 'ጥራት ከፍጥነት ይበልጣል፤ መጥፎ ስራ ውድቅ ሊሆንና ላይከፈል ይችላል።' },
+      { en: 'Think of it as extra money, not a full salary: tasks pay small amounts and are not always there.', am: 'እንደ ተጨማሪ ገንዘብ ያስቡት እንጂ እንደ ሙሉ ደመወዝ አይደለም፤ ስራዎቹ ትንሽ ይከፍላሉ፣ ሁልጊዜም አይገኙም።' },
+    ],
+    checked: '26 November 2026',
+    sources: [
+      'https://support-workplace.clickworker.com/support/solutions/articles/80000671469-is-it-possible-to-work-for-clickworker-from-many-countries-all-over-the-world-',
+      'https://support-workplace.clickworker.com/en/support/solutions/articles/80000672350',
+      'https://support-workplace.clickworker.com/support/solutions/articles/80000671577-what-does-registration-for-your-home-country-is-not-available-at-the-moment-mean-',
+      'https://workplace.clickworker.com/en/users/new',
+    ],
+  },
+  {
+    slug: 'appen',
+    hiddenByDefault: true,
+    group: 'ai',
+    name: 'Appen',
+    url: 'https://appenexperts.com/',
+    color: '#F25C05',
+    kind: { en: 'AI data and rating projects', am: 'የAI ዳታና የግምገማ ፕሮጀክቶች' },
+    level: 'any',
+    tagline: {
+      en: 'Help train AI: check, rate and write answers, or transcribe speech, as a remote contractor. Appen has had Amharic projects.',
+      am: 'AIን ለማሰልጠን ያግዙ፦ መልሶችን መፈተሽ፣ መገምገምና መጻፍ፣ ወይም ንግግርን መጻፍ፣ ከቤት እንደ ኮንትራክተር። Appen የአማርኛ ፕሮጀክቶች ነበሩት።',
+    },
+    what: {
+      en: 'Appen is a big AI data company. Its work-from-home platform was called Appen Connect, then CrowdGen, and is now Appen Experts (appenexperts.com). You make one profile, get verified, and then apply to projects that fit your language or field. Each project has its own test and its own pay rate, shown before you start.',
+      am: 'Appen ትልቅ የAI ዳታ ድርጅት ነው። የከቤት ስራ መድረኩ መጀመሪያ Appen Connect፣ ከዚያ CrowdGen ይባል ነበር፤ አሁን Appen Experts (appenexperts.com) ነው። አንድ ፕሮፋይል ይሰራሉ፣ ይረጋገጣሉ፣ ከዚያ ከቋንቋዎ ወይም ከሙያዎ ጋር ለሚስማሙ ፕሮጀክቶች ያመለክታሉ። እያንዳንዱ ፕሮጀክት የራሱ ፈተናና የራሱ ክፍያ አለው፤ ከመጀመርዎ በፊት ይታያል።',
+    },
+    who: [
+      { en: 'Native Amharic speakers, for Amharic language projects', am: 'ለአማርኛ ቋንቋ ፕሮጀክቶች፣ አማርኛ የአፍ መፍቻ ቋንቋቸው የሆኑ' },
+      { en: 'People with a field of study (health, law, accounting, software) for expert projects', am: 'ለባለሙያ ፕሮጀክቶች የትምህርት ዘርፍ ያላቸው (ጤና፣ ህግ፣ ሂሳብ፣ ሶፍትዌር)' },
+      { en: 'An ID for the verification step', am: 'ለማረጋገጫ ደረጃው መታወቂያ' },
+      { en: 'A computer and reliable internet', am: 'ኮምፒውተርና አስተማማኝ ኢንተርኔት' },
+    ],
+    skills: [
+      { en: 'Amharic spelling and grammar', am: 'የአማርኛ አጻጻፍና ሰዋስው' },
+      { en: 'Transcribing Amharic speech', am: 'የአማርኛ ንግግርን መጻፍ' },
+      { en: 'Rating AI answers', am: 'የAI መልሶችን መገምገም' },
+      { en: 'Following detailed English instructions', am: 'ዝርዝር የእንግሊዝኛ መመሪያዎችን መከተል' },
+      { en: 'Knowledge in your field of study', am: 'በትምህርት ዘርፍዎ ያለ እውቀት' },
+    ],
+    how: [
+      { en: 'You create a profile on Appen Experts and pass the verification review.', am: 'በAppen Experts ፕሮፋይል ይሰራሉ፣ የማረጋገጫ ግምገማውን ያልፋሉ።' },
+      { en: 'Appen matches you to projects that fit your language and skills.', am: 'Appen ከቋንቋዎና ከችሎታዎ ጋር ከሚስማሙ ፕሮጀክቶች ጋር ያገናኝዎታል።' },
+      { en: 'Most projects have a qualification test. Pass it to start work.', am: 'አብዛኞቹ ፕሮጀክቶች የብቃት ፈተና አላቸው። ስራ ለመጀመር ያልፉት።' },
+      { en: 'You work as an independent contractor, paid in US dollars for your hours or tasks.', am: 'እንደ ነጻ ኮንትራክተር ይሰራሉ፤ ለሰሩት ሰዓት ወይም ስራ በአሜሪካ ዶላር ይከፈልዎታል።' },
+    ],
+    signup: [
+      { en: 'Open appen.com and choose "Join our workforce", or go straight to appenexperts.com.', am: 'appen.com ይክፈቱና "Join our workforce" ይምረጡ፣ ወይም በቀጥታ ወደ appenexperts.com ይሂዱ።' },
+      { en: 'Tap "Create your profile" and use your real name, as on your ID.', am: '"Create your profile" ይንኩ፣ በመታወቂያዎ ላይ እንዳለው ትክክለኛ ስምዎን ይጠቀሙ።' },
+      { en: 'Add your languages (Amharic and English), your education and your work history.', am: 'ቋንቋዎችዎን (አማርኛና እንግሊዝኛ)፣ ትምህርትዎንና የስራ ታሪክዎን ያስገቡ።' },
+      { en: 'Complete the ID verification when asked.', am: 'ሲጠየቁ የመታወቂያ ማረጋገጫውን ይጨርሱ።' },
+      { en: 'Apply to projects and take their tests. Some projects reach you by email when you are selected.', am: 'ለፕሮጀክቶች ያመልክቱና ፈተናዎቻቸውን ይውሰዱ። አንዳንድ ፕሮጀክቶች ሲመረጡ በኢሜይል ይደርሱዎታል።' },
+    ],
+    pay: [
+      { en: 'Appen lists Payoneer, PayPal, Airtm, SWIFT bank transfer, local bank transfer in some countries, and gift cards. Some are not offered in every country.', am: 'Appen Payoneer፣ PayPal፣ Airtm፣ SWIFT የባንክ ዝውውር፣ በአንዳንድ አገሮች የአገር ውስጥ ባንክ ዝውውርና የስጦታ ካርድ ይዘረዝራል። አንዳንዶቹ በሁሉም አገር አይገኙም።' },
+      { en: 'Ethiopia is not on Appen\'s local bank transfer list, and PayPal usually cannot receive money here, so plan on Payoneer.', am: 'ኢትዮጵያ በAppen የአገር ውስጥ ባንክ ዝውውር ዝርዝር ውስጥ የለችም፣ PayPal ደግሞ እዚህ ገንዘብ መቀበል ብዙውን ጊዜ አይችልም፤ ስለዚህ Payoneerን ያስቡ።' },
+      { en: 'Appen says it charges no fee itself; for Payoneer it lists $0.75 per payout (standard) plus Payoneer\'s own fees.', am: 'Appen ራሱ ክፍያ እንደማያስከፍል ይገልጻል፤ ለPayoneer በአንድ ክፍያ $0.75 (መደበኛ) እና የPayoneer የራሱን ክፍያ ይዘረዝራል።' },
+    ],
+    check: [
+      {
+        en: 'Appen has posted an "Amharic (Ethiopia)" transcription project before, but that post is closed now. Projects open and close; check which ones are open for Amharic or for Ethiopia after you create your profile.',
+        am: 'Appen ከዚህ በፊት "Amharic (Ethiopia)" የትራንስክሪፕሽን ፕሮጀክት አውጥቶ ነበር፤ አሁን ግን ተዘግቷል። ፕሮጀክቶች ይከፈታሉ ይዘጋሉ፤ ፕሮፋይል ከሰሩ በኋላ ለአማርኛ ወይም ለኢትዮጵያ የተከፈቱትን ያረጋግጡ።',
+      },
+      {
+        en: 'Check in your account which payout methods are offered for Ethiopia before you start a project.',
+        am: 'ፕሮጀክት ከመጀመርዎ በፊት ለኢትዮጵያ የሚገኙ የክፍያ መንገዶችን በሂሳብዎ ያረጋግጡ።',
+      },
+    ],
+    tips: [
+      { en: 'Fill your profile fully: Appen matches projects from what you write there.', am: 'ፕሮፋይልዎን ሙሉ በሙሉ ይሙሉ፤ Appen ፕሮጀክቶችን የሚያገናኘው እዚያ በጻፉት መሰረት ነው።' },
+      { en: 'Read each project\'s guidelines twice before the test: tests are strict.', am: 'ከፈተናው በፊት የእያንዳንዱን ፕሮጀክት መመሪያ ሁለት ጊዜ ያንብቡ፤ ፈተናዎቹ ጥብቅ ናቸው።' },
+      { en: 'Appen says it never asks you to pay to join a project. Anyone who asks is a scam.', am: 'Appen ፕሮጀክት ለመቀላቀል እንዲከፍሉ በፍጹም እንደማይጠይቅ ይገልጻል። የሚጠይቅ ሰው አጭበርባሪ ነው።' },
+    ],
+    checked: '26 November 2026',
+    sources: [
+      'https://www.appen.com/',
+      'https://appenexperts.com/',
+      'https://appenexperts.com/faq/payments/flexible-payout-options-with-dots/',
+    ],
+  },
+]

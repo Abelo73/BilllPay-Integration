@@ -13,6 +13,7 @@ import { AdminChatReportsPage } from './chat-reports'
 import { AdminDashboardPage } from './dashboard'
 import { AdminDiscountsPage } from './discounts'
 import { AdminAnnouncementsPage } from './announcements'
+import { AdminWorkFromHomePage } from './work-from-home'
 import { AdminEmailsPage } from './emails'
 import { AdminFeaturesPage } from './features'
 import { AdminFeesPage } from './fees'
@@ -85,6 +86,7 @@ const adminRoutes: RouteObject[] = [
       { path: 'refunds', element: <AdminRefundsPage /> },
       { path: 'emails', element: <AdminEmailsPage /> },
       { path: 'announcements', element: <AdminAnnouncementsPage /> },
+      { path: 'work-from-home', element: <AdminWorkFromHomePage /> },
       { path: 'sms', element: <AdminSmsPage /> },
       { path: 'reports', element: <AdminReportsPage /> },
       { path: 'load-tests', element: <AdminLoadTestsPage /> },

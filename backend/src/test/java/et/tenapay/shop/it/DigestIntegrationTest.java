@@ -45,6 +45,9 @@ class DigestIntegrationTest extends IntegrationTest {
 		req.put("active", true);
 		assertThat(post("/api/seller/products", req, seller).status()).isIn(200, 201);
 		UUID sellerId = jdbc.queryForObject("select id from users where email = ?", UUID.class, tag + "@it.test");
+		// only this test's member gets the emails (the shared test database has hundreds of accounts)
+		jdbc.update("update users set news_emails = (id = ?)", sellerId);
+		try {
 
 		// customers cannot turn it on; an admin can
 		assertThat(post("/api/admin/announcements/digest/mode?mode=WEEKLY", Map.of(), seller).status()).isEqualTo(403);
@@ -71,7 +74,10 @@ class DigestIntegrationTest extends IntegrationTest {
 		// right after, nothing is new, so there is nothing to send
 		assertThat(post("/api/admin/announcements/digest/send", Map.of("confirm", "SEND"), adminToken()).status()).isEqualTo(409);
 
-		post("/api/admin/announcements/digest/mode?mode=OFF", Map.of(), adminToken());
-		DigestService.dailyCap = 250;
+		} finally {
+			post("/api/admin/announcements/digest/mode?mode=OFF", Map.of(), adminToken());
+			DigestService.dailyCap = 250;
+			jdbc.update("update users set news_emails = true");
+		}
 	}
 }

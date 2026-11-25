@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 
 import { useT } from '@/lib/i18n'
+import { useRemoteSites } from '@/lib/remote-visibility'
 
 /**
  * A slim "what's new" bar above the header on every public page. Change NEWS for the next big feature: a new id
@@ -10,8 +11,8 @@ import { useT } from '@/lib/i18n'
  */
 const NEWS = {
   id: 'work-from-home-2026-11',
-  text: 'Work from home: 31 websites to earn online, with free step-by-step guides',
-  short: 'Earn online: 31 work-from-home guides',
+  text: 'Work from home: {n} websites to earn online, with free step-by-step guides',
+  short: 'Earn online: {n} work-from-home guides',
   cta: 'See them',
   to: '/work/remote',
 }
@@ -29,14 +30,17 @@ export function NewsBar() {
   const t = useT()
   const { pathname } = useLocation()
   const [hidden, setHidden] = useState(closed)
-  if (hidden || pathname.startsWith(NEWS.to)) return null
+  const remote = useRemoteSites()
+  // the news is about Work from home: hidden while that section is off
+  if (hidden || pathname.startsWith(NEWS.to) || !remote.loaded || !remote.on) return null
+  const n = remote.sites.length
   return (
     <div className="relative bg-[#161616] text-white print:hidden">
       <Link to={NEWS.to} className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-10 py-2 text-sm">
         <span className="shrink-0 rounded-full bg-[#F2B300] px-2 py-0.5 text-[10px] font-extrabold tracking-[0.08em] text-[#161616]">{t('NEW')}</span>
         <span className="truncate font-medium">
-          <span className="hidden sm:inline">{t(NEWS.text)}</span>
-          <span className="sm:hidden">{t(NEWS.short)}</span>
+          <span className="hidden sm:inline">{t(NEWS.text, { n })}</span>
+          <span className="sm:hidden">{t(NEWS.short, { n })}</span>
         </span>
         <span className="hidden shrink-0 items-center gap-1 font-bold text-[#F2B300] sm:inline-flex">{t(NEWS.cta)} <ArrowRight className="size-3.5" /></span>
       </Link>

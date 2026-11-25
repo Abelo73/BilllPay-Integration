@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import { useLang, useT } from '@/lib/i18n'
-import { type Block, chapters, GROUPS, type Group, LEVEL, REMOTE_SITES, remoteSite, type L, type RemoteSite } from '@/lib/remote-sites'
+import { type Block, chapters, GROUPS, type Group, LEVEL, remoteSite, type L, type RemoteSite } from '@/lib/remote-sites'
+import { isStaff, useRemoteSites } from '@/lib/remote-visibility'
 import { useSeo } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/not-found'
@@ -50,9 +51,11 @@ export function RemoteSitesPage() {
   const [params, setParams] = useSearchParams()
   const group = (params.get('g') ?? '') as Group | ''
   const [q, setQ] = useState('')
+  const remote = useRemoteSites()
+  const ALL = remote.sites
   useSeo({
     title: 'Work from home: online jobs guide',
-    description: `${REMOTE_SITES.length} real websites where people in Wolaita Sodo can earn online: freelance, teaching, translation, tech and Ethiopian job sites. Who can work, skills, how to sign up and how to get paid in Ethiopia.`,
+    description: `${ALL.length} real websites where people in Wolaita Sodo can earn online: freelance, teaching, translation, tech and Ethiopian job sites. Who can work, skills, how to sign up and how to get paid in Ethiopia.`,
   })
   const setGroup = (g: Group | '') => {
     const n = new URLSearchParams(params)
@@ -64,12 +67,15 @@ export function RemoteSitesPage() {
   const matches = (s: RemoteSite) =>
     (!group || s.group === group) &&
     (!words || [s.name, s.kind.en, s.kind.am, s.tagline.en, ...s.skills.flatMap((k) => [k.en, k.am])].some((x) => x.toLowerCase().includes(words)))
-  const shown = REMOTE_SITES.filter(matches)
+  const shown = ALL.filter(matches)
   const sections = GROUPS.map((g) => ({ ...g, sites: shown.filter((s) => s.group === g.key) })).filter((g) => g.sites.length > 0)
+
+  if (remote.loaded && !remote.on && !isStaff()) return <NotFoundPage />
 
   return (
     <>
       <WorkNav />
+      {!remote.on && <StaffNote text={t('The Work from home section is turned off: only staff see this page.')} />}
       <section className="relative overflow-hidden bg-[#161616] text-white">
         <div className="gifaata-band h-3" aria-hidden />
         <div className="pointer-events-none absolute -right-24 top-10 size-72 rounded-full bg-[#F2B300]/20 blur-3xl" />
@@ -79,7 +85,7 @@ export function RemoteSitesPage() {
           <p className="max-w-2xl text-white/75">
             {t('Each guide explains who can work, the skills you need, how it works, how to create your account and how to get paid in Ethiopia.')}
           </p>
-          <p className="text-sm font-semibold text-[#F8D35A]">{t('{n} websites, checked by Sodo Gebeya', { n: REMOTE_SITES.length })}</p>
+          <p className="text-sm font-semibold text-[#F8D35A]">{t('{n} websites, checked by Sodo Gebeya', { n: ALL.length })}</p>
         </div>
       </section>
 
@@ -98,7 +104,7 @@ export function RemoteSitesPage() {
           </label>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
             {[{ key: '' as const, label: { en: 'All', am: 'ሁሉም' } }, ...GROUPS].map((g) => {
-              const n = g.key ? REMOTE_SITES.filter((s) => s.group === g.key).length : REMOTE_SITES.length
+              const n = g.key ? ALL.filter((s) => s.group === g.key).length : ALL.length
               return (
                 <button
                   key={g.key || 'all'}
@@ -135,6 +141,11 @@ export function RemoteSitesPage() {
       </div>
     </>
   )
+}
+
+/** A yellow line shown only to staff: what visitors do not see. */
+function StaffNote({ text }: { text: string }) {
+  return <div className="bg-[#F2B300] px-4 py-2 text-center text-sm font-bold text-[#161616]">{text}</div>
 }
 
 function SiteCard({ site: s }: { site: RemoteSite }) {
@@ -350,7 +361,10 @@ export function RemoteSitePage() {
   const t = useT()
   const pick = usePick()
   const { slug = '', chapter = '' } = useParams()
-  const site = remoteSite(slug)
+  const remote = useRemoteSites()
+  const found = remoteSite(slug)
+  const hidden = !!found && (!remote.on || !remote.isVisible(found))
+  const site = found && (!hidden || isStaff()) ? found : undefined
   const pages = site ? chapters(site) : []
   const at = chapter ? pages.findIndex((c) => c.slug === chapter) : 0
   const page = pages[at]
@@ -368,13 +382,14 @@ export function RemoteSitePage() {
     // keep the current page visible in the swipe row on phones
     document.querySelector('[data-guide-pages] [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [slug, chapter])
+  if (!remote.loaded && found && !isStaff()) return null
   if (!site || !page) return <NotFoundPage />
 
   const href = (i: number) => `/work/remote/${site.slug}${i === 0 ? '' : `/${pages[i].slug}`}`
   const prev = at > 0 ? at - 1 : null
   const next = at < pages.length - 1 ? at + 1 : null
-  const same = REMOTE_SITES.filter((s) => s.group === site.group && s.slug !== site.slug)
-  const more = [...same, ...REMOTE_SITES.filter((s) => s.group !== site.group)].slice(0, 3)
+  const same = remote.sites.filter((s) => s.group === site.group && s.slug !== site.slug)
+  const more = [...same, ...remote.sites.filter((s) => s.group !== site.group)].slice(0, 3)
 
   const open = (
     <a
@@ -390,6 +405,7 @@ export function RemoteSitePage() {
   return (
     <>
       <WorkNav />
+      {hidden && <StaffNote text={t('Hidden from visitors. You see it because you are signed in to the admin. Show it in Admin → Work from home.')} />}
       <section className="bg-[#161616] text-white">
         <div className="gifaata-band h-3" aria-hidden />
         <div className="mx-auto max-w-5xl space-y-4 px-4 py-7 sm:px-6">
@@ -482,7 +498,7 @@ export function RemoteSitePage() {
                 <section className="space-y-3 pt-2">
                   <div className="flex items-baseline justify-between gap-3">
                     <h2 className="text-lg font-extrabold">{t('More sites like this')}</h2>
-                    <Link to="/work/remote" className="text-sm font-bold text-primary">{t('See all {n} sites', { n: REMOTE_SITES.length })}</Link>
+                    <Link to="/work/remote" className="text-sm font-bold text-primary">{t('See all {n} sites', { n: remote.sites.length })}</Link>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-3">
                     {more.map((s) => <SiteCard key={s.slug} site={s} />)}

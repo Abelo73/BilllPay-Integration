@@ -6,7 +6,7 @@ import { request } from '@/lib/api'
 export type FeatureMap = Record<string, string>
 
 /** Used until the real values arrive: the safest choice (online payment off). */
-const FALLBACK: FeatureMap = { online_payments: 'false', show_seller_phone: 'true' }
+const FALLBACK: FeatureMap = { online_payments: 'false', show_seller_phone: 'true', work_from_home: 'true' }
 
 export const featuresApi = {
   get: () => request<FeatureMap>('/features'),

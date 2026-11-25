@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LogoSymbol } from '@/components/logo'
 import { useNavigate } from 'react-router'
 
+import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
 import { promoApi } from '@/lib/promo-api'
 import { cn } from '@/lib/utils'
@@ -77,7 +78,8 @@ export function HeroSlider({ variant = 'hero', jobsOn = true }: { variant?: 'her
       to: b.linkUrl,
     }))
   // the five explainers with the two photo adverts in between (2nd and 5th), then banners staff add in the admin
-  const explain = EXPLAINERS.filter((e) => jobsOn || !e.jobsOnly)
+  const features = useFeatures()
+  const explain = EXPLAINERS.filter((e) => (jobsOn || !e.jobsOnly) && (e.id !== 'new-work-from-home' || features.on('work_from_home')))
   const slides: Slide[] = [...explain.slice(0, 1), ADS[0], ...explain.slice(1, 3), ADS[1], ...explain.slice(3), ...fromAdmin]
 
   const [index, setIndex] = useState(0)

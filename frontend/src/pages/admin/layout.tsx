@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
+  Laptop,
   Megaphone,
   Bike,
   ChevronDown,
@@ -103,6 +104,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   {
     label: 'Marketplace',
     items: [
+      { to: '/admin/work-from-home', label: 'Work from home', icon: Laptop },
       { to: '/admin/shops', label: 'Sellers', icon: Store, badge: 'sellers' },
       { to: '/admin/pros', label: 'Service providers', icon: Wrench },
       { to: '/admin/listing-reports', label: 'Listing reports', icon: Flag, badge: 'listings' },

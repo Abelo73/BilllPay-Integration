@@ -34,7 +34,7 @@ class AnnouncementIntegrationTest extends IntegrationTest {
 	}
 
 	long waitUntilDone(long id) throws InterruptedException {
-		for (int i = 0; i < 200; i++) {
+		for (int i = 0; i < 600; i++) {
 			String status = jdbc.queryForObject("select status from announcements where id = ?", String.class, id);
 			if ("DONE".equals(status)) {
 				return id;
@@ -51,6 +51,9 @@ class AnnouncementIntegrationTest extends IntegrationTest {
 		String member = post("/api/auth/register", Map.of("fullName", "News Reader", "email", tag + "@it.test", "phone", "0911223366",
 				"password", "News-pass-2026")).body().path("token").asString();
 		UUID memberId = jdbc.queryForObject("select id from users where email = ?", UUID.class, tag + "@it.test");
+		// only this test's member gets the emails (the shared test database has hundreds of accounts)
+		jdbc.update("update users set news_emails = (id = ?)", memberId);
+		try {
 
 		Res preview = post("/api/admin/announcements/preview", draft(tag), adminToken());
 		assertThat(preview.status()).isEqualTo(200);
@@ -89,5 +92,8 @@ class AnnouncementIntegrationTest extends IntegrationTest {
 
 		// and they can turn it back on from their account
 		assertThat(post("/api/me/news-emails?on=true", Map.of(), member).body().path("on").asBoolean()).isTrue();
+		} finally {
+			jdbc.update("update users set news_emails = true");
+		}
 	}
 }

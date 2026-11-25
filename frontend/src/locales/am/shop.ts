@@ -503,8 +503,8 @@ export const shop: Record<string, string> = {
 
   'NEW': 'አዲስ',
   'Close': 'ዝጋ',
-  'Work from home: 31 websites to earn online, with free step-by-step guides': 'ከቤት ሆነው ይስሩ፦ በኦንላይን ገቢ የሚያገኙባቸው 31 ድረ-ገጾች፣ ከነጻ ደረጃ በደረጃ መመሪያ ጋር',
-  'Earn online: 31 work-from-home guides': 'በኦንላይን ያግኙ፦ 31 ከቤት የሚሰሩ መመሪያዎች',
+  'Work from home: {n} websites to earn online, with free step-by-step guides': 'ከቤት ሆነው ይስሩ፦ በኦንላይን ገቢ የሚያገኙባቸው {n} ድረ-ገጾች፣ ከነጻ ደረጃ በደረጃ መመሪያ ጋር',
+  'Earn online: {n} work-from-home guides': 'በኦንላይን ያግኙ፦ {n} ከቤት የሚሰሩ መመሪያዎች',
   'See them': 'ይመልከቱ',
   'See the guides': 'መመሪያዎቹን ይመልከቱ',
   'Freelance': 'ፍሪላንስ',
@@ -525,4 +525,7 @@ export const shop: Record<string, string> = {
   'This link does not work': 'ይህ ሊንክ አይሰራም',
   'Sign in and turn news emails off in Account → Profile instead.': 'ይግቡና በምትኩ በመለያ → ፕሮፋይል የዜና ኢሜይሎችን ያጥፉ።',
   'Open my account': 'መለያዬን ክፈት',
+
+  'The Work from home section is turned off: only staff see this page.': 'የ"ከቤት ሆነው ይስሩ" ክፍል ጠፍቷል፦ ይህን ገጽ የሚያዩት ሰራተኞች ብቻ ናቸው።',
+  'Hidden from visitors. You see it because you are signed in to the admin. Show it in Admin → Work from home.': 'ከጎብኚዎች ተደብቋል። የሚያዩት በአድሚን ስለገቡ ነው። በAdmin → Work from home ያሳዩት።',
 }

@@ -63,6 +63,7 @@ public class Features {
 	public static final String PRO_PLAN = "pro_plan";
 	public static final String SHOP_APPROVAL = "shop_approval";
 	public static final String LATEST_AS_ADS = "latest_as_ads";
+	public static final String WORK_FROM_HOME = "work_from_home";
 	public static final String SELLER_LIVE_PHOTO = "seller_live_photo";
 	public static final String PRO_PLAN_PRICE = "pro_plan_price";
 	public static final String FREE_PLAN_MAX_PRODUCTS = "free_plan_max_products";
@@ -113,6 +114,8 @@ public class Features {
 			new Def(FEATURED_TALENT_PRICE, Type.NUMBER, "49", "Jobs and CVs", "Featured talent (birr a month)", null, true),
 			new Def(STUDENT_BADGE, Type.SWITCH, "true", "Jobs and CVs", "J7 · Verified student badge",
 					"Students upload their student ID; staff check it.", true),
+			new Def(WORK_FROM_HOME, Type.SWITCH, "true", "Jobs and CVs", "Work from home guides",
+					"The Work from home section (guides to websites to earn online), its tab, the NEW bar and the home slide. Each site can be shown or hidden in Admin → Work from home.", true),
 			new Def(SHOP_APPROVAL, Type.SWITCH, "false", "Selling", "New shops need approval",
 					"On: Sodo Gebeya checks each new shop before its products show. Off: new shops are open at once and post for free.", true),
 			new Def(SELLER_LIVE_PHOTO, Type.SWITCH, "false", "Selling", "Sellers take a live photo",

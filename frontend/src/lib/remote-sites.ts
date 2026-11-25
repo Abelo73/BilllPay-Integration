@@ -11,6 +11,8 @@ import { BATCH_A } from '@/lib/remote/batch-a'
 import { BATCH_B } from '@/lib/remote/batch-b'
 import { BATCH_C } from '@/lib/remote/batch-c'
 import { BATCH_D } from '@/lib/remote/batch-d'
+import { BATCH_E } from '@/lib/remote/batch-e'
+import { BATCH_F } from '@/lib/remote/batch-f'
 import { UPWORK_COURSE, UPWORK_FILES } from '@/lib/remote-upwork-course'
 
 export type L = { en: string; am: string }
@@ -71,6 +73,8 @@ export type RemoteSite = {
   sources: string[]
   /** extra course pages, shown after "Create your account" (e.g. Upwork's profile, proposal and first-client pages) */
   course?: Chapter[]
+  /** a new guide: hidden from visitors until an admin shows it (Admin -> Work from home; also RemoteSitesService) */
+  hiddenByDefault?: boolean
   /** downloads (PDFs) shown on the first page */
   files?: { title: L; note: L; href: string }[]
 }
@@ -381,7 +385,7 @@ const FIRST: RemoteSite[] = [
 ]
 
 /** Every guide; the page groups them (GROUPS), in this order within a group. */
-export const REMOTE_SITES: RemoteSite[] = [...FIRST, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D]
+export const REMOTE_SITES: RemoteSite[] = [...FIRST, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E, ...BATCH_F]
 
 export function remoteSite(slug: string) {
   return REMOTE_SITES.find((s) => s.slug === slug)

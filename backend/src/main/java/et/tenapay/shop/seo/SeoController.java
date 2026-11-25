@@ -80,6 +80,7 @@ public class SeoController {
 			"/work/remote/hahu-jobs",
 			"/work/remote/geez-jobs",
 			"/work/remote/effoysira",
+			"/work/remote/appen", "/work/remote/clickworker", "/work/remote/dribbble", "/work/remote/fuzu", "/work/remote/gotranscript", "/work/remote/kaggle", "/work/remote/metbaber", "/work/remote/topcoder",
 			"/work/remote/upwork/choose-your-lane",
 			"/work/remote/upwork/profile",
 			"/work/remote/upwork/find-jobs",
@@ -93,12 +94,16 @@ public class SeoController {
 	private final JdbcTemplate jdbc;
 	private final MediaProperties media;
 	private final ObjectMapper json;
+	private final et.tenapay.shop.remote.RemoteSitesService remoteSites;
+	private final et.tenapay.shop.config.Features features;
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 	private volatile String cachedIndex;
 	private volatile Instant cachedAt = Instant.EPOCH;
 
 	public SeoController(@Value("${app.seo.index-url:}") String indexUrl, @Value("${app.public-base-url:}") String base, JdbcTemplate jdbc,
-			MediaProperties media, ObjectMapper json) {
+			MediaProperties media, ObjectMapper json, et.tenapay.shop.remote.RemoteSitesService remoteSites, et.tenapay.shop.config.Features features) {
+		this.remoteSites = remoteSites;
+		this.features = features;
 		this.indexUrl = indexUrl;
 		this.base = base.replaceAll("/+$", "");
 		this.jdbc = jdbc;
@@ -111,7 +116,10 @@ public class SeoController {
 	@GetMapping(value = "/api/seo/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
 	public ResponseEntity<String> sitemap() {
 		StringBuilder x = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-		for (String p : java.util.stream.Stream.concat(STATIC_PAGES.stream(), WORK_FROM_HOME_PAGES.stream()).toList()) {
+		boolean workFromHome = features.on(et.tenapay.shop.config.Features.WORK_FROM_HOME);
+		List<String> guides = WORK_FROM_HOME_PAGES.stream()
+				.filter(p -> workFromHome && (p.equals("/work/remote") || remoteSites.visible(p.split("/")[3]))).toList();
+		for (String p : java.util.stream.Stream.concat(STATIC_PAGES.stream(), guides.stream()).toList()) {
 			url(x, p, null, p.equals("/") ? "1.0" : "0.6");
 		}
 		jdbc.query("select slug from categories where active = true order by sort_order, id",
