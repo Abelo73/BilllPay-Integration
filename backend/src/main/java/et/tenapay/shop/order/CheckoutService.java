@@ -39,8 +39,14 @@ public class CheckoutService {
 	private final OrderParcelRepository parcels;
 	private final et.tenapay.shop.config.Features features;
 	private final et.tenapay.shop.seller.ShopRepository shops;
+	private final et.tenapay.shop.chat.ChatService chat;
 
-	public record Line(Long productId, int quantity) {
+	/** {@code offerId}: an accepted chat offer whose agreed price this line uses (M10), or null. */
+	public record Line(Long productId, int quantity, Long offerId) {
+
+		public Line(Long productId, int quantity) {
+			this(productId, quantity, null);
+		}
 	}
 
 	public record CustomerInfo(String name, String phone, String email) {
@@ -97,6 +103,7 @@ public class CheckoutService {
 		for (Line line : lines) {
 			qtyByProduct.merge(line.productId(), line.quantity(), Integer::sum);
 		}
+		Map<Long, BigDecimal> agreed = agreedPrices(lines, userId);
 		// Read without locking; stock is reserved at the very end with one conditional update per product, so the
 		// product rows are locked only for the last moments of the transaction (see ProductRepository).
 		Map<Long, Product> byId = new LinkedHashMap<>();
@@ -127,7 +134,7 @@ public class CheckoutService {
 		order.setUserId(userId);
 
 		// One parcel per seller (Sodo Gebeya's own items first): each seller packs and delivers their own parcel.
-		List<Parcel> parcelPlan = plan(qtyByProduct, byId);
+		List<Parcel> parcelPlan = plan(qtyByProduct, byId, agreed);
 		BigDecimal subtotal = BigDecimal.ZERO.setScale(2);
 		for (Parcel parcel : parcelPlan) {
 			for (Map.Entry<Product, Integer> e : parcel.lines()) {
@@ -138,9 +145,9 @@ public class CheckoutService {
 				item.setShopId(parcel.shopId());
 				item.setParcelNo(parcel.no());
 				item.setProductName(p.getName());
-				item.setUnitPrice(p.getPrice());
+				item.setUnitPrice(unitPrice(p, agreed));
 				item.setQuantity(qty);
-				item.setLineTotal(p.getPrice().multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP));
+				item.setLineTotal(unitPrice(p, agreed).multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP));
 				order.addItem(item);
 			}
 			subtotal = subtotal.add(parcel.itemsTotal());
@@ -177,6 +184,12 @@ public class CheckoutService {
 		order.setDeliveryNotes(delivery.notes() == null || delivery.notes().isBlank() ? null : delivery.notes().trim());
 		order.setCreatedAt(Instant.now());
 		orders.save(order);
+		// the agreed prices are used up by this order, in the same transaction (rolled back with it)
+		for (Line line : lines) {
+			if (line.offerId() != null) {
+				chat.markOfferUsed(line.offerId(), order.getOrderNumber());
+			}
+		}
 		for (Priced pr : priced) {
 			OrderParcel parcel = new OrderParcel();
 			parcel.setOrderId(order.getId());
@@ -256,14 +269,21 @@ public class CheckoutService {
 	/** Same, with the delivery fee for this area of Sodo. */
 	@Transactional(readOnly = true)
 	public Quote quote(List<Line> lines, String discountCode, String area) {
+		return quote(lines, discountCode, area, null);
+	}
+
+	/** Same, with the signed-in buyer's agreed prices from chat (M10); the buyer's id is needed to check them. */
+	@Transactional(readOnly = true)
+	public Quote quote(List<Line> lines, String discountCode, String area, UUID userId) {
 		Map<Long, Integer> qtyByProduct = new LinkedHashMap<>();
 		for (Line line : lines) {
 			qtyByProduct.merge(line.productId(), line.quantity(), Integer::sum);
 		}
+		Map<Long, BigDecimal> agreed = agreedPrices(lines, userId);
 		Map<Long, Product> byId = new LinkedHashMap<>();
 		products.findAllById(qtyByProduct.keySet()).stream().filter(Product::sellable).forEach(p -> byId.put(p.getId(), p));
 		qtyByProduct.keySet().retainAll(byId.keySet());
-		List<Parcel> plan = plan(qtyByProduct, byId);
+		List<Parcel> plan = plan(qtyByProduct, byId, agreed);
 		BigDecimal subtotal = plan.stream().map(Parcel::itemsTotal).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
 		DiscountService.Applied applied = discountCode == null || discountCode.isBlank()
 				? new DiscountService.Applied(null, null, BigDecimal.ZERO.setScale(2))
@@ -285,7 +305,34 @@ public class CheckoutService {
 	}
 
 	/** Groups the cart by seller: Sodo Gebeya's own items first, then each shop in the order its items were added. */
-	static List<Parcel> plan(Map<Long, Integer> qtyByProduct, Map<Long, Product> byId) {
+	/**
+	 * Agreed prices from accepted chat offers (M10): product id to unit price. An offer covers one product line of
+	 * the buyer's own, with the quantity it was agreed for; it can't be combined with another line of the same item.
+	 */
+	Map<Long, BigDecimal> agreedPrices(List<Line> lines, UUID userId) {
+		Map<Long, BigDecimal> agreed = new LinkedHashMap<>();
+		Map<Long, Integer> linesPerProduct = new LinkedHashMap<>();
+		for (Line l : lines) {
+			linesPerProduct.merge(l.productId(), 1, Integer::sum);
+		}
+		for (Line l : lines) {
+			if (l.offerId() == null) {
+				continue;
+			}
+			if (userId == null || linesPerProduct.get(l.productId()) > 1 || agreed.containsKey(l.productId())) {
+				throw new ApiException(HttpStatus.CONFLICT, "OFFER_NOT_USABLE",
+						"An agreed price can only be used by its buyer, for one line of its item.");
+			}
+			agreed.put(l.productId(), chat.agreedPrice(userId, l.offerId(), l.productId(), l.quantity()));
+		}
+		return agreed;
+	}
+
+	private static BigDecimal unitPrice(Product p, Map<Long, BigDecimal> agreed) {
+		return agreed.getOrDefault(p.getId(), p.getPrice());
+	}
+
+	static List<Parcel> plan(Map<Long, Integer> qtyByProduct, Map<Long, Product> byId, Map<Long, BigDecimal> agreed) {
 		Map<Long, List<Map.Entry<Product, Integer>>> bySeller = new LinkedHashMap<>();
 		bySeller.put(null, new ArrayList<>());
 		qtyByProduct.forEach((id, qty) -> {
@@ -299,7 +346,7 @@ public class CheckoutService {
 				continue;
 			}
 			BigDecimal total = e.getValue().stream()
-					.map(l -> l.getKey().getPrice().multiply(BigDecimal.valueOf(l.getValue())).setScale(2, RoundingMode.HALF_UP))
+					.map(l -> unitPrice(l.getKey(), agreed).multiply(BigDecimal.valueOf(l.getValue())).setScale(2, RoundingMode.HALF_UP))
 					.reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
 			var shop = e.getValue().get(0).getKey().getShop();
 			out.add(new Parcel(out.size() + 1, e.getKey(), shop == null ? null : shop.getName(),

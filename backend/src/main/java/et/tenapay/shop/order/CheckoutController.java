@@ -70,7 +70,8 @@ public class CheckoutController {
 		}
 	}
 
-	public record CheckoutItem(@NotNull Long productId, @Min(1) @Max(20) int quantity) {
+	/** {@code offerId} (M10): the agreed price from an accepted chat offer for this item, if the buyer bought from the chat. */
+	public record CheckoutItem(@NotNull Long productId, @Min(1) @Max(20) int quantity, Long offerId) {
 	}
 
 	public record CustomerRequest(
@@ -200,8 +201,7 @@ public class CheckoutController {
 	/** What the cart costs: per-seller parcels and their delivery fees, plus a discount code if given. */
 	@PostMapping("/checkout/quote")
 	public CheckoutService.Quote quote(@Valid @RequestBody CartQuoteRequest req) {
-		return checkout.quote(req.items().stream().map(i -> new CheckoutService.Line(i.productId(), i.quantity())).toList(),
-				req.code(), req.area());
+		return checkout.quote(lines(req.items()), req.code(), req.area(), CurrentUser.customerId().orElse(null));
 	}
 
 	public record CartQuoteRequest(@NotEmpty @Size(max = 50) List<@Valid CheckoutItem> items, @Size(max = 40) String code,
@@ -211,8 +211,11 @@ public class CheckoutController {
 	/** Checks a discount code against the cart and returns what the order would cost. Nothing is used up. */
 	@PostMapping("/discounts/check")
 	public CheckoutService.Quote checkDiscount(@Valid @RequestBody QuoteRequest req) {
-		return checkout.quote(req.items().stream().map(i -> new CheckoutService.Line(i.productId(), i.quantity())).toList(),
-				req.code(), req.area());
+		return checkout.quote(lines(req.items()), req.code(), req.area(), CurrentUser.customerId().orElse(null));
+	}
+
+	private static List<CheckoutService.Line> lines(List<CheckoutItem> items) {
+		return items.stream().map(i -> new CheckoutService.Line(i.productId(), i.quantity(), i.offerId())).toList();
 	}
 
 	@PostMapping("/checkout")
@@ -223,7 +226,7 @@ public class CheckoutController {
 		}
 		java.util.UUID customerId = CurrentUser.customerId().orElse(null);
 		Order order = checkout.createOrder(
-				req.items().stream().map(i -> new CheckoutService.Line(i.productId(), i.quantity())).toList(),
+				lines(req.items()),
 				new CheckoutService.CustomerInfo(req.customer().name(), req.customer().phone(), req.customer().email()),
 				new CheckoutService.DeliveryInfo(req.delivery().address(), req.delivery().city(), req.delivery().notes(),
 						req.delivery().area()),

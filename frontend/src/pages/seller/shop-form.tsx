@@ -39,6 +39,8 @@ export function ShopForm({
     phone: shop?.phone ?? defaultPhone ?? '',
     area: shop?.area ?? '',
     addressLine: shop?.addressLine ?? '',
+    origin: shop?.origin ?? 'SODO',
+    originCity: shop?.originCity ?? '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = <K extends keyof ShopInput>(k: K, v: ShopInput[K]) => setForm((f) => ({ ...f, [k]: v }))
@@ -126,6 +128,20 @@ export function ShopForm({
       <div className="space-y-2">
         <Label htmlFor="shop-address">{t('Where buyers or riders can find you')} <span className="font-normal text-muted-foreground">{t('(optional)')}</span></Label>
         <Input id="shop-address" value={form.addressLine} maxLength={200} onChange={(e) => set('addressLine', e.target.value)} placeholder={t('e.g. Near Arada church, shop no. 12')} />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="shop-origin">{t('Where do you ship from?')}</Label>
+        <select id="shop-origin" value={form.origin ?? 'SODO'} onChange={(e) => set('origin', e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+          <option value="SODO">{t('Sodo')}</option>
+          <option value="ADDIS_ABABA">{t('Addis Ababa')}</option>
+          <option value="OTHER_ETHIOPIA">{t('Another Ethiopian city')}</option>
+          <option value="ABROAD">{t('Abroad')}</option>
+        </select>
+        {form.origin && form.origin !== 'SODO' && (
+          <Input id="shop-origin-city" value={form.originCity ?? ''} maxLength={80} onChange={(e) => set('originCity', e.target.value)} placeholder={t('City or country, e.g. Dubai')} />
+        )}
+        <p className="text-xs text-muted-foreground">{t('Shown as a badge, such as "From Addis Ababa". Buyers see it before they order.')}</p>
       </div>
 
       <div className="space-y-2">

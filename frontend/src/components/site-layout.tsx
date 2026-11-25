@@ -17,7 +17,8 @@ import {
   Store,
   Truck,
   User,
-  Wrench, Info, LifeBuoy } from 'lucide-react'
+  Wrench, Info, LifeBuoy, Newspaper,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 
@@ -84,6 +85,7 @@ function CartButton({ className }: { className?: string }) {
 const NAV = [
   { to: '/services', label: 'Services' },
   { to: '/work', label: 'Jobs' },
+  { to: '/posts', label: 'Posts' },
   { to: '/chats', label: 'Chats' },
   { to: '/sell', label: 'Sell' },
   { to: '/about', label: 'About' },
@@ -145,6 +147,7 @@ function MobileMenu() {
     { to: '/categories', label: 'All categories', icon: LayoutGrid },
     { to: '/services', label: 'Services', icon: Wrench },
     { to: '/work', label: 'Jobs', icon: BriefcaseBusiness },
+    { to: '/posts', label: 'Posts', icon: Newspaper },
     { to: '/favourites', label: 'Favourites', icon: Heart },
     { to: '/about', label: 'About us', icon: Info },
     { to: '/help', label: 'Help and support', icon: LifeBuoy },
@@ -260,6 +263,7 @@ function Footer() {
     { to: '/shop', label: 'Marketplace' },
     { to: '/services', label: 'Services' },
     { to: '/work', label: 'Jobs' },
+    { to: '/posts', label: 'Posts' },
     { to: '/sell', label: 'Sell on Sodo Gebeya' },
     { to: '/qr', label: 'Our QR code' },
     { to: '/invite', label: 'Invite friends' },

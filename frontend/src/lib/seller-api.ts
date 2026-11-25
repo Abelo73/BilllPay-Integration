@@ -22,6 +22,9 @@ export type MyShop = {
   phone: string | null
   area: string | null
   addressLine: string | null
+  /** SODO, ADDIS_ABABA, OTHER_ETHIOPIA or ABROAD */
+  origin?: string | null
+  originCity?: string | null
   logoUrl: string | null
   coverUrl: string | null
   status: ShopStatus
@@ -48,6 +51,8 @@ export type ShopInput = {
   phone: string
   area?: string
   addressLine?: string
+  origin?: string
+  originCity?: string
 }
 
 /** A paid order as this seller sees it: only their own lines. */

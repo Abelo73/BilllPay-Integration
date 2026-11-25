@@ -43,7 +43,7 @@ public class ShopService {
 	private final TransactionTemplate tx;
 
 	public record ShopForm(ShopKind kind, String name, String description, String phone, String area,
-			String addressLine) {
+			String addressLine, ShopOrigin origin, String originCity) {
 	}
 
 	public enum ImageKind { LOGO, COVER }
@@ -77,6 +77,8 @@ public class ShopService {
 			shop.setArea(blankToNull(f.area()));
 			areaPoint(shop);
 			shop.setAddressLine(blankToNull(f.addressLine()));
+			shop.setOrigin(f.origin() == null ? ShopOrigin.SODO : f.origin());
+			shop.setOriginCity(blankToNull(f.originCity()));
 			// approval is a switch (Admin → Features → "New shops need approval"); off = the shop is open at once
 			boolean check = features.on(et.tenapay.shop.config.Features.SHOP_APPROVAL);
 			shop.setStatus(check ? ShopStatus.PENDING : ShopStatus.APPROVED);
@@ -107,6 +109,10 @@ public class ShopService {
 			shop.setArea(blankToNull(f.area()));
 			areaPoint(shop);
 			shop.setAddressLine(blankToNull(f.addressLine()));
+			if (f.origin() != null) {
+				shop.setOrigin(f.origin());
+			}
+			shop.setOriginCity(blankToNull(f.originCity()));
 			if (shop.getStatus() == ShopStatus.REJECTED) {
 				shop.setStatus(ShopStatus.PENDING);
 				metrics.shopEvent("resubmitted");

@@ -45,7 +45,7 @@ import {
   UserPlus,
   Activity,
   Contact,
-  LifeBuoy,
+  LifeBuoy, Newspaper,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -95,6 +95,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { to: '/admin/products', label: 'Products', icon: ShoppingBag },
       { to: '/admin/categories', label: 'Categories', icon: FolderTree },
       { to: '/admin/areas', label: 'Areas', icon: MapPin },
+      { to: '/admin/posts', label: 'Posts', icon: Newspaper },
       { to: '/admin/riders', label: 'Delivery riders', icon: Bike },
     ],
   },

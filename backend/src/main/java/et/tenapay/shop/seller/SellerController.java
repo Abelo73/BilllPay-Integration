@@ -94,10 +94,11 @@ public class SellerController {
 
 	public record ShopRequest(ShopKind kind, @NotBlank @Size(min = 2, max = 120) String name,
 			@Size(max = 2000) String description, @NotBlank @Size(max = 20) String phone, @Size(max = 120) String area,
-			@Size(max = 200) String addressLine) {
+			@Size(max = 200) String addressLine, @Size(max = 20) String origin, @Size(max = 80) String originCity) {
 
 		ShopService.ShopForm form() {
-			return new ShopService.ShopForm(kind, name, description, phone, area, addressLine);
+			return new ShopService.ShopForm(kind, name, description, phone, area, addressLine,
+					ShopOrigin.parse(origin), originCity);
 		}
 	}
 

@@ -43,7 +43,11 @@ export const CONDITION_LABEL: Record<ItemCondition, string> = { NEW: 'New', LIKE
 
 export type ShopKind = 'SHOP' | 'INDIVIDUAL'
 
-export type Seller = { name: string; slug: string; kind: ShopKind; area: string | null; verified: boolean; pro?: boolean }
+/** Where the shop ships from: SODO (default), ADDIS_ABABA, OTHER_ETHIOPIA or ABROAD; originCity is free text such as "Dubai". */
+export type Seller = {
+  name: string; slug: string; kind: ShopKind; area: string | null; verified: boolean; pro?: boolean
+  origin?: string | null; originCity?: string | null
+}
 
 /** A seller's public page. */
 export type PublicShop = {
@@ -321,6 +325,8 @@ export const api = {
   storeInfo: () => request<{ sandbox: boolean }>('/store-info'),
   cartQuote: (items: { productId: number; quantity: number }[], area?: string) =>
     request<PriceQuote>('/checkout/quote', { method: 'POST', body: JSON.stringify({ items, area }) }),
+  /** Latest products from shops that ship from one place (home page sections). */
+  productsFromOrigin: (origin: string) => request<Product[]>(`/products/from/${origin}`),
   checkDiscount: (items: { productId: number; quantity: number }[], code: string, area?: string) =>
     request<PriceQuote>('/discounts/check', { method: 'POST', body: JSON.stringify({ items, code, area }) }),
 

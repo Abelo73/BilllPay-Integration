@@ -15,6 +15,7 @@ import { NotificationsPage } from '@/pages/notifications'
 import { JobPage, MyJobsPage, NewJobPage } from '@/pages/jobs'
 import { EmployerPage, MyApplicationsPage, PersonPage, PostJobPage } from '@/pages/work/employer'
 import { JobDetailPage, JobsPage } from '@/pages/work/jobs'
+import { PostsPage } from '@/pages/posts'
 import { MyCvPage } from '@/pages/work/my-cv'
 import { ProCvPage } from '@/pages/work/pro-cv'
 import { ProfilePage } from '@/pages/work/profile'
@@ -113,6 +114,7 @@ const router = createBrowserRouter([
       { path: '/jobs/new', element: <NewJobPage /> },
       { path: '/jobs/:id', element: <JobPage /> },
       { path: '/work', element: <JobsPage /> },
+      { path: '/posts', element: <PostsPage /> },
       { path: '/work/jobs/:id', element: <JobDetailPage /> },
       { path: '/work/profile', element: <ProfilePage /> },
       { path: '/work/my-cv', element: <MyCvPage /> },

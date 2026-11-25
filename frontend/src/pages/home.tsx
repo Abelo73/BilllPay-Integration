@@ -382,6 +382,7 @@ function ForYou() {
         </div>
       )}
       {rows.map((r) => <ForYouRow key={r.kind === 'category' ? `c-${r.slug}` : r.kind === 'brand' ? `b-${r.name}` : `s-${r.term}`} row={r} />)}
+      <OriginShowcase />
       <RecentlyViewed slugs={summary.viewed} />
     </section>
   )
@@ -415,6 +416,39 @@ function ForYouRow({ row }: { row: Row }) {
           : items.map((p) => <div key={p.id} className="snap-start"><ProductCard product={p} /></div>)}
       </ScrollRow>
     </div>
+  )
+}
+
+/** Promotion: the latest listings from shops that ship from Addis Ababa, other Ethiopian cities and abroad. Hidden when empty. */
+const ORIGIN_SECTIONS = [
+  { key: 'ADDIS_ABABA', title: 'From Addis Ababa' },
+  { key: 'OTHER_ETHIOPIA', title: 'From other Ethiopian cities' },
+  { key: 'ABROAD', title: 'From abroad' },
+] as const
+
+function OriginShowcase() {
+  const t = useT()
+  const results = useQueries({
+    queries: ORIGIN_SECTIONS.map((s) => ({
+      queryKey: ['origin-products', s.key],
+      queryFn: () => api.productsFromOrigin(s.key),
+      staleTime: 5 * 60_000,
+      retry: false,
+    })),
+  })
+  return (
+    <>
+      {ORIGIN_SECTIONS.map((s, i) => {
+        const items = results[i]?.data ?? []
+        if (items.length === 0) return null
+        return (
+          <div key={s.key} className="space-y-3">
+            <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg"><MapPin className="size-4 text-primary" /> {t(s.title)}</h3>
+            <ScrollRow>{items.map((p) => <div key={p.id} className="snap-start"><ProductCard product={p} /></div>)}</ScrollRow>
+          </div>
+        )
+      })}
+    </>
   )
 }
 

@@ -52,6 +52,13 @@ public class Shop {
 
 	private String addressLine;
 
+	/** Where it ships from (Sodo by default); shown as a badge and used for the home page sections. */
+	@jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+	private ShopOrigin origin = ShopOrigin.SODO;
+
+	/** Free text for the place (e.g. "Dubai"); shown with the origin badge. */
+	private String originCity;
+
 	private String logoKey;
 
 	private String coverKey;

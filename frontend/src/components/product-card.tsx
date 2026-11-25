@@ -7,6 +7,7 @@ import { ProductVisual } from '@/components/product-visual'
 import { Button } from '@/components/ui/button'
 import { VerifiedBadge } from '@/components/verified-badge'
 import { CONDITION_LABEL, type Product } from '@/lib/api'
+import { originBadge } from '@/lib/origin'
 import { formatETB } from '@/lib/format'
 import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
@@ -57,6 +58,11 @@ export function ProductCard({ product }: { product: Product }) {
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <span className="truncate">{product.seller.name}</span>
             {product.seller.verified && <VerifiedBadge compact className="px-1" />}
+            {originBadge(product.seller) && (
+              <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-[10px] font-bold text-primary">
+                {t(originBadge(product.seller)!)}
+              </span>
+            )}
           </p>
         )}
         {product.lat != null && (

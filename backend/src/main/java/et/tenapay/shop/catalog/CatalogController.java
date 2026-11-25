@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import et.tenapay.shop.seller.ShopOrigin;
 import et.tenapay.shop.common.ApiException;
 import et.tenapay.shop.common.PageDto;
 import et.tenapay.shop.media.MediaProperties;
@@ -36,11 +37,13 @@ public class CatalogController {
 	}
 
 	/** Who sells a product; null on the product = Sodo Gebeya itself. */
-	public record SellerDto(String name, String slug, String kind, String area, boolean verified, boolean pro) {
+	public record SellerDto(String name, String slug, String kind, String area, boolean verified, boolean pro,
+			String origin, String originCity) {
 
 		static SellerDto of(et.tenapay.shop.seller.Shop s) {
 			return s == null ? null
-					: new SellerDto(s.getName(), s.getSlug(), s.getKind().name(), s.getArea(), s.getVerifiedAt() != null, s.pro());
+					: new SellerDto(s.getName(), s.getSlug(), s.getKind().name(), s.getArea(), s.getVerifiedAt() != null, s.pro(),
+							s.getOrigin().name(), s.getOriginCity());
 		}
 	}
 
@@ -187,6 +190,29 @@ public class CatalogController {
 	}
 
 	/** M16: listings boosted right now, for the home page. */
+	/**
+	 * Latest products from selling shops that ship from one place (home page promotion: ADDIS_ABABA, OTHER_ETHIOPIA,
+	 * ABROAD, SODO). Newest first, at most {@code size}.
+	 */
+	@GetMapping("/products/from/{origin}")
+	public List<ProductDto> fromOrigin(@PathVariable String origin, @RequestParam(defaultValue = "8") int size) {
+		ShopOrigin o;
+		try {
+			o = ShopOrigin.parse(origin);
+		} catch (IllegalArgumentException e) {
+			throw new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "ORIGIN_UNKNOWN", "Unknown origin: " + origin);
+		}
+		int limit = Math.max(1, Math.min(size, 24));
+		List<ProductDto> found = new java.util.ArrayList<>();
+		for (et.tenapay.shop.seller.Shop shop : shops.findAll()) {
+			if (shop.getOrigin() == o && shop.getStatus().selling()) {
+				products.search(null, null, shop.getId(), PageRequest.of(0, limit, Sort.by("id").descending()))
+						.forEach(p -> found.add(ProductDto.from(p)));
+			}
+		}
+		return found.stream().sorted(java.util.Comparator.comparing(ProductDto::id).reversed()).limit(limit).toList();
+	}
+
 	@GetMapping("/products/boosted")
 	public List<ProductDto> boosted() {
 		return products.findBoostedVisible(PageRequest.of(0, 12)).stream().map(ProductDto::from).toList();
