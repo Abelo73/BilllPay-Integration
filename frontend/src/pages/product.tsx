@@ -87,7 +87,7 @@ export function ProductPage() {
       {isLoading || !p ? (
         <ProductPageSkeleton />
       ) : (
-        <div className="grid gap-10 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           <Gallery key={p.slug} name={p.name} categorySlug={p.categorySlug} images={p.images ?? []} />
           <div className="flex flex-col gap-6">
             <div className="space-y-3">
