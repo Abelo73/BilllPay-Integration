@@ -13,6 +13,7 @@ import { AccountPage } from '@/pages/account'
 import { ChatPage } from '@/pages/chat'
 import { ChatsPage } from '@/pages/chats'
 import { SupportPage } from '@/pages/support'
+import { LookPage, LooksPage } from '@/pages/looks'
 import { NotificationsPage } from '@/pages/notifications'
 import { JobPage, MyJobsPage, NewJobPage } from '@/pages/jobs'
 import { EmployerPage, MyApplicationsPage, PersonPage, PostJobPage } from '@/pages/work/employer'
@@ -114,6 +115,8 @@ const router = createBrowserRouter([
       { path: '/chats', element: <ChatsPage /> },
       { path: '/chats/:id', element: <ChatPage /> },
       { path: '/support', element: <SupportPage /> },
+      { path: '/looks', element: <LooksPage /> },
+      { path: '/looks/:id', element: <LookPage /> },
       { path: '/notifications', element: <NotificationsPage /> },
       { path: '/problems/:id', element: <ProblemPage /> },
       { path: '/searches', element: <SavedSearchesPage /> },
