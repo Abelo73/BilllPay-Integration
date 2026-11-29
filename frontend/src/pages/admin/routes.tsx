@@ -2,6 +2,7 @@ import { useRoutes, type RouteObject } from 'react-router'
 
 import { AdminAreasPage } from './areas'
 import { AdminPostsPage } from './posts'
+import { AdminBackupsPage } from './backups'
 import { AdminRidersPage } from './riders'
 import { AdminInvitesPage } from './invites'
 import { AdminTrafficPage } from './traffic'
@@ -89,6 +90,7 @@ const adminRoutes: RouteObject[] = [
       { path: 'emails', element: <AdminEmailsPage /> },
       { path: 'announcements', element: <AdminAnnouncementsPage /> },
       { path: 'work-from-home', element: <AdminWorkFromHomePage /> },
+      { path: 'backups', element: <AdminBackupsPage /> },
       { path: 'sms', element: <AdminSmsPage /> },
       { path: 'reports', element: <AdminReportsPage /> },
       { path: 'load-tests', element: <AdminLoadTestsPage /> },

@@ -917,3 +917,41 @@ export const supportAdminApi = {
   voice: (id: number, audio: Blob, seconds: number) =>
     uploadSupportFile(`/admin/support/threads/${id}/voice?seconds=${seconds}`, adminToken.get(), audio, 'voice'),
 }
+
+/** Admin → Backups (ADMIN only). Backups run on the server; "Backup now" queues one. */
+export type BackupRun = {
+  id: number
+  kind: 'DB' | 'MEDIA'
+  status: 'OK' | 'FAILED'
+  fileName: string | null
+  bytes: number
+  sha256: string | null
+  message: string | null
+  finishedAt: string
+}
+export type BackupStatus = { runs: BackupRun[]; requestPending: boolean; lastRequestedAt: string | null }
+
+export const backupAdminApi = {
+  status: () => request<BackupStatus>('/backups'),
+  backupNow: () => request<{ queued: boolean }>('/backups/now', { method: 'POST' }),
+}
+
+/** Downloads one CSV export. The file has personal data: it is saved, not shown. */
+export async function downloadExport(name: 'users' | 'shops' | 'products'): Promise<void> {
+  const token = adminToken.get()
+  const res = await fetch(`/api/admin/exports/${name}.csv`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({})))
+  const blob = await res.blob()
+  const disposition = res.headers.get('Content-Disposition') ?? ''
+  const file = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `${name}.csv`
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

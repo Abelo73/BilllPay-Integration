@@ -1,0 +1,13 @@
+[Unit]
+Description=Sodo Gebeya database backup
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+# Install path on the server: adjust if the repo lives elsewhere.
+WorkingDirectory=/home/blink/billpay
+Environment=BACKUP_CONFIG=/home/blink/.config/sodo-backup/backup.env
+ExecStart=/home/blink/billpay/ops/backup/backup-db.sh
+ExecStartPost=/home/blink/billpay/ops/backup/backup-media.sh
+User=blink
