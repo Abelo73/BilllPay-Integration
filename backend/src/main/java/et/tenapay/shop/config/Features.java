@@ -42,6 +42,8 @@ public class Features {
 	public static final String SOCIAL_INSTAGRAM = "social_instagram";
 	public static final String SOCIAL_TIKTOK = "social_tiktok";
 	public static final String SOCIAL_WHATSAPP = "social_whatsapp";
+	/** In-app voice calls between the two sides of a chat. Off by default. */
+	public static final String CALLS_ENABLED = "calls_enabled";
 	// Jobs and CVs (J1–J7)
 	public static final String TALENT_PROFILES = "talent_profiles";
 	public static final String PROFILE_PUBLIC_DEFAULT = "profile_public_default";
@@ -102,6 +104,9 @@ public class Features {
 					"Turn on once the TikTok account with this username exists.", true),
 			new Def(SOCIAL_WHATSAPP, Type.SWITCH, "false", "Social media", "Show WhatsApp",
 					"Uses the Sodo Gebeya phone number above. Turn on once that number is on WhatsApp.", true),
+			new Def(CALLS_ENABLED, Type.SWITCH, "false", "Calls", "In-app voice calls in chat",
+					"Buyers and sellers can call each other inside the app, without showing a phone number. Off by default: "
+							+ "check the telecom rules of each country before you turn it on.", true),
 
 			new Def(TALENT_PROFILES, Type.SWITCH, "true", "Jobs and CVs", "J1 · Talent profiles",
 					"Students, graduates and job seekers make a free profile.", true),
