@@ -28,6 +28,8 @@ export type Product = {
   area: string | null
   /** rent: "Per month", "Per year", ... shown after the price; null = a plain price */
   pricePer?: string | null
+  /** a post with no price: shown as "Ask for price" */
+  askPrice?: boolean
   /** product page only: the details table (brand, RAM, storage, ...) */
   specs?: SpecLine[]
   /** when it went up (ISO time) */

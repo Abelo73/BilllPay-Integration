@@ -45,39 +45,41 @@ public class ChannelPostController {
 
 	static final int MAX_IMAGES = 10;
 
-	/** The fixed categories a post can belong to: key, English label, Amharic label. Keys are stored and used in URLs. */
-	public record Category(String key, String en, String am) {
-	}
-
-	public static final List<Category> CATEGORIES = List.of(
-			new Category("shoes", "Shoes", "ጫማ"),
-			new Category("clothing", "Clothing", "ልብስ"),
-			new Category("phones", "Phones", "ስልኮች"),
-			new Category("home", "Home", "ቤት እቃ"),
-			new Category("beauty", "Beauty", "ውበት"),
-			new Category("other", "Other", "ሌሎች"));
-
-	/** A category key the posts page knows, or null when blank. Anything else is refused. */
-	static String categoryOrNull(String key) {
+	/** A shop category slug that exists, or null when blank. Anything else is refused. */
+	String categoryOrNull(String key) {
 		if (key == null || key.isBlank()) {
 			return null;
 		}
 		String k = key.trim().toLowerCase(java.util.Locale.ROOT);
-		if (CATEGORIES.stream().noneMatch(c -> c.key().equals(k))) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_CATEGORY", "Choose a category from the list.");
+		Integer n = jdbc.queryForObject("select count(*) from categories where slug = ?", Integer.class, k);
+		if (n == null || n == 0) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_CATEGORY", "That category is not in the shop.");
 		}
 		return k;
+	}
+
+	/** Shoes when the shop has it, otherwise the first shop category. */
+	private String defaultCategory() {
+		if (!jdbc.queryForList("select slug from categories where slug = 'shoes'", String.class).isEmpty()) {
+			return "shoes";
+		}
+		List<String> any = jdbc.queryForList("select slug from categories order by id limit 1", String.class);
+		if (any.isEmpty()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "NO_CATEGORIES", "Add a shop category first.");
+		}
+		return any.get(0);
 	}
 
 	private final JdbcTemplate jdbc;
 	private final MediaStorage storage;
 	private final ImageProcessor images;
 	private final MediaProperties media;
+	private final et.tenapay.shop.catalog.CatalogAdminService catalog;
 
 	public record PostForm(@NotBlank @Size(max = 200) String title, @Size(max = 4000) String body,
 			@DecimalMin("0") BigDecimal price, @Size(max = 200) String sizes, @Size(max = 200) String phones,
 			@Size(max = 100) String handle, @Size(max = 300) String link, @Size(max = 200) String footer,
-			@Size(max = 300) String tags, @Size(max = 20) String category) {
+			@Size(max = 300) String tags, @Size(max = 120) String category) {
 	}
 
 	public record PostView(long id, String title, String body, BigDecimal price, String sizes, String phones,
@@ -88,7 +90,7 @@ public class ChannelPostController {
 	public record CategoryCount(String key, String en, String am, long count) {
 	}
 
-	public record CategoryForm(@Size(max = 20) String category) {
+	public record CategoryForm(@Size(max = 120) String category) {
 	}
 
 	public record PostImage(long id, String url) {
@@ -129,7 +131,10 @@ public class ChannelPostController {
 		Map<String, Long> counts = new java.util.HashMap<>();
 		jdbc.query("select category, count(*) as n from channel_posts where category is not null group by category",
 				rs -> { counts.put(rs.getString("category"), rs.getLong("n")); });
-		return CATEGORIES.stream().map(c -> new CategoryCount(c.key(), c.en(), c.am(), counts.getOrDefault(c.key(), 0L))).toList();
+		List<CategoryCount> out = new ArrayList<>();
+		jdbc.query("select slug, name from categories order by name",
+				rs -> { out.add(new CategoryCount(rs.getString("slug"), rs.getString("name"), null, counts.getOrDefault(rs.getString("slug"), 0L))); });
+		return out;
 	}
 
 	@GetMapping("/api/posts/{id}")
@@ -142,11 +147,20 @@ public class ChannelPostController {
 	@PostMapping(path = "/api/admin/posts", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Transactional
 	public PostView create(@Valid @RequestBody PostForm f) {
+		String cat = categoryOrNull(f.category());
+		if (cat == null) {
+			cat = defaultCategory();
+		}
+		Long categoryId = jdbc.queryForObject("select id from categories where slug = ?", Long.class, cat);
 		Long id = jdbc.queryForObject(
 				"insert into channel_posts (title, body, price, sizes, phones, handle, link, footer, tags, category) "
 						+ "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id",
 				Long.class, f.title().trim(), blank(f.body()), f.price(), blank(f.sizes()), blank(f.phones()),
-				blank(f.handle()), blank(f.link()), blank(f.footer()), blank(f.tags()), categoryOrNull(f.category()));
+				blank(f.handle()), blank(f.link()), blank(f.footer()), blank(f.tags()), cat);
+		// the same post goes on sale in the shop: no price (or 0) means "ask for price"
+		java.math.BigDecimal price = f.price() == null || f.price().signum() <= 0 ? null : f.price();
+		Long productId = catalog.createFromPost(f.title(), blank(f.body()), categoryId, price).getId();
+		jdbc.update("update channel_posts set product_id = ? where id = ?", productId, id);
 		return load(id);
 	}
 
@@ -155,7 +169,13 @@ public class ChannelPostController {
 	@Transactional
 	public PostView setCategory(@PathVariable long id, @RequestBody CategoryForm f) {
 		exists(id);
-		jdbc.update("update channel_posts set category = ? where id = ?", categoryOrNull(f.category()), id);
+		String cat = categoryOrNull(f.category());
+		if (cat == null) {
+			cat = defaultCategory();
+		}
+		jdbc.update("update channel_posts set category = ? where id = ?", cat, id);
+		jdbc.update("update products set category_id = (select id from categories where slug = ?) "
+				+ "where id = (select product_id from channel_posts where id = ?)", cat, id);
 		return load(id);
 	}
 
@@ -170,11 +190,17 @@ public class ChannelPostController {
 		if (count != null && count >= MAX_IMAGES) {
 			throw new ApiException(HttpStatus.CONFLICT, "POST_PHOTOS_FULL", "A post can have up to " + MAX_IMAGES + " photos.");
 		}
-		ImageProcessor.Processed img = images.process(file.getBytes());
+		byte[] bytes = file.getBytes();
+		ImageProcessor.Processed img = images.process(bytes);
 		String key = "posts/" + id + "/" + UUID.randomUUID().toString().toLowerCase() + ".jpg";
 		storage.put(key, img.large(), "image/jpeg");
 		Integer next = jdbc.queryForObject("select coalesce(max(position), -1) + 1 from channel_post_images where post_id = ?", Integer.class, id);
 		jdbc.update("insert into channel_post_images (post_id, position, image_key) values (?, ?, ?)", id, next, key);
+		// the shop item gets the same photo
+		Long productId = jdbc.queryForObject("select product_id from channel_posts where id = ?", Long.class, id);
+		if (productId != null) {
+			catalog.addImage(productId, bytes);
+		}
 		return load(id);
 	}
 
@@ -194,8 +220,12 @@ public class ChannelPostController {
 	@Transactional
 	public void delete(@PathVariable long id) {
 		exists(id);
+		Long productId = jdbc.queryForObject("select product_id from channel_posts where id = ?", Long.class, id);
 		List<String> keys = jdbc.queryForList("select image_key from channel_post_images where post_id = ?", String.class, id);
 		jdbc.update("delete from channel_posts where id = ?", id); // photos go with it (cascade)
+		if (productId != null) {
+			jdbc.update("update products set active = false where id = ?", productId); // the shop item is hidden, not deleted
+		}
 		keys.forEach(storage::delete);
 	}
 

@@ -12,7 +12,7 @@ import { parsePost } from '@/lib/post-parse'
 import { type PostForm, postsApi } from '@/lib/posts-api'
 import { PageHeader } from './shared'
 
-const EMPTY: PostForm = { title: '', body: '', price: null, sizes: '', phones: '', handle: '', link: '', footer: 'Buy and sell in Wolaita Sodo · Sodo Gebeya', tags: '' }
+const EMPTY: PostForm = { title: '', body: '', price: null, sizes: '', phones: '', handle: '', link: '', footer: 'Buy and sell in Wolaita Sodo · Sodo Gebeya', tags: '', category: 'shoes' }
 
 /** Writes a channel post: paste the product text, check the fields, add photos, publish. Shows on the Posts page. */
 export function AdminPostsPage() {
@@ -22,6 +22,7 @@ export function AdminPostsPage() {
   const [form, setForm] = useState<PostForm>(EMPTY)
   const [freeDelivery, setFreeDelivery] = useState(true)
   const [files, setFiles] = useState<File[]>([])
+  const postCategories = useQuery({ queryKey: ['post-categories'], queryFn: postsApi.categories })
   const { data: posts } = useQuery({ queryKey: ['channel-posts-admin'], queryFn: () => postsApi.list() })
 
   const set = <K extends keyof PostForm>(k: K, v: PostForm[K]) => setForm((f) => ({ ...f, [k]: v }))
@@ -74,6 +75,14 @@ export function AdminPostsPage() {
             <h2 className="pt-2 font-bold">2. Check the fields</h2>
             <Input placeholder="Title (product name)" value={form.title} onChange={(e) => set('title', e.target.value)} />
             <Input placeholder="Hashtags, e.g. #Nike #Unisex" value={form.tags ?? ''} onChange={(e) => set('tags', e.target.value)} />
+            <label className="space-y-1">
+              <span className="text-sm font-semibold">Category (shows in the market and search)</span>
+              <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={form.category ?? 'shoes'} onChange={(e) => set('category', e.target.value)}>
+                {(postCategories.data ?? [{ key: 'shoes', en: 'Shoes', am: null, count: 0 }]).map((c) => (
+                  <option key={c.key} value={c.key}>{c.en}</option>
+                ))}
+              </select>
+            </label>
             <div className="grid grid-cols-2 gap-2">
               <Input type="number" min={0} placeholder="Price (ETB)" value={form.price ?? ''} onChange={(e) => set('price', e.target.value === '' ? null : Number(e.target.value))} />
               <Input placeholder="Sizes, e.g. 38, 39, 40" value={form.sizes ?? ''} onChange={(e) => set('sizes', e.target.value)} />

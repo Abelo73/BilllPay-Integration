@@ -56,26 +56,32 @@ public class CatalogController {
 			String categoryName, List<ImageDto> images, SellerDto seller, String condition, boolean negotiable,
 			String area, List<SpecsService.SpecLine> specs, boolean boosted, java.time.Instant listedAt, Double lat, Double lng,
 			/** rent: "Per month", "Per year", ... shown after the price; null = a plain price */
-			String pricePer) {
+			String pricePer, boolean askPrice) {
 
 		public static ProductDto from(Product p, List<ImageDto> images) {
 			return new ProductDto(p.getId(), p.getName(), p.getSlug(), p.getDescription(), p.getPrice(),
 					p.getCurrency(), Math.max(0, p.available()), p.lowStock(), p.getImageUrl(), p.isFeatured(),
 					p.getCategory().getSlug(), p.getCategory().getName(), images, SellerDto.of(p.getShop()),
 					p.getCondition() == null ? null : p.getCondition().name(), p.isNegotiable(), p.effectiveArea(), List.of(), p.boosted(),
-					p.getCreatedAt(), point(p, true), point(p, false), pricePerOf(p.getSpecs()));
+					p.getCreatedAt(), point(p, true), point(p, false), pricePerOf(p.getSpecs()), askPriceOf(p.getSpecs()));
 		}
 
 		/** The product page also shows the details table (brand, RAM, storage, ...). */
 		public ProductDto withSpecs(List<SpecsService.SpecLine> lines) {
 			return new ProductDto(id, name, slug, description, price, currency, available, lowStock, imageUrl, featured,
-					categorySlug, categoryName, images, seller, condition, negotiable, area, lines, boosted, listedAt, lat, lng, pricePer);
+					categorySlug, categoryName, images, seller, condition, negotiable, area, lines, boosted, listedAt, lat, lng, pricePer, askPrice);
 		}
 
 		private static final java.util.regex.Pattern PRICE_PER = java.util.regex.Pattern
 				.compile("\"" + VehiclePropertySpecsSeed.PRICE_PER + "\"\\s*:\\s*\"([^\"]{1,30})\"");
 
 		/** The rent period from the details, read straight from the stored JSON (lists don't load the details). */
+		/** A shop item made from a channel post with no price: shown as "Ask for price". */
+		public static boolean askPriceOf(String specsJson) {
+			// Postgres writes jsonb with a space after the colon, so allow any spacing
+			return specsJson != null && java.util.regex.Pattern.compile("\"askPrice\"\\s*:\\s*true").matcher(specsJson).find();
+		}
+
 		public static String pricePerOf(String specsJson) {
 			if (specsJson == null || !specsJson.contains(VehiclePropertySpecsSeed.PRICE_PER)) {
 				return null;

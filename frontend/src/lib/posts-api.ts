@@ -18,6 +18,8 @@ export type Post = {
   images: PostImage[]
 }
 export type PostForm = {
+  /** shop category key; empty = Shoes */
+  category?: string | null
   title: string
   body: string | null
   price: number | null
@@ -44,7 +46,11 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+export type PostCategory = { key: string; en: string; am: string | null; count: number }
+
 export const postsApi = {
+  /** The shop's categories, with how many posts each has. Staff pick one when posting (default: Shoes). */
+  categories: () => request<PostCategory[]>('/posts/categories'),
   /** Newest first; pass the id of the oldest post shown to get the next page. */
   list: (before?: number) => request<Post[]>(`/posts?size=10${before ? `&before=${before}` : ''}`),
   create: (f: PostForm) => adminRequest<Post>('/posts', { method: 'POST', body: JSON.stringify(f) }),

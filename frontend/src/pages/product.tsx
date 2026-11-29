@@ -95,7 +95,7 @@ export function ProductPage() {
                 {p.categoryName}
               </Link>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{p.name}</h1>
-              <p className="text-2xl font-semibold">{formatETB(p.price)}<PricePer per={p.pricePer} className="text-base font-semibold text-muted-foreground" /></p>
+              <p className="text-2xl font-semibold">{p.askPrice ? t('Ask for price') : <>{formatETB(p.price)}<PricePer per={p.pricePer} className="text-base font-semibold text-muted-foreground" /></>}</p>
               <div className="flex flex-wrap gap-2">
                 <HeartButton productId={p.id} withLabel product={{ ...p, brand: brandOf(p.specs) }} />
                 <ShareButton slug={p.slug} title={`${p.name} · ${formatETB(p.price)}${pricePerText(p.pricePer)}`} />

@@ -62,6 +62,32 @@ public class CatalogAdminService {
 		return create(f, null);
 	}
 
+	/**
+	 * A shop item made from a channel post: sold by Sodo Gebeya itself, always available. A null price means
+	 * "ask for price": the item keeps a placeholder price and the flag in its details.
+	 */
+	public Product createFromPost(String name, String description, Long categoryId, BigDecimal price) {
+		return tx.execute(s -> {
+			boolean ask = price == null;
+			Product p = new Product();
+			p.setShop(null);
+			p.setCategory(category(categoryId));
+			p.setName(name.trim());
+			p.setSlug(uniqueProductSlug(name, null));
+			p.setDescription(blankToNull(description));
+			p.setPrice(ask ? new BigDecimal("1.00") : money(price));
+			p.setCurrency("ETB");
+			p.setStock(999);
+			p.setLowStockThreshold(0);
+			p.setFeatured(false);
+			p.setActive(true);
+			p.setSpecs(ask ? "{\"askPrice\":true}" : "{}");
+			products.save(p);
+			record(CatalogChange.EntityType.PRODUCT, p.getId(), "CREATED", p.getName() + " · from a post");
+			return p;
+		});
+	}
+
 	/** Creates a product sold by {@code shop} (null = Sodo Gebeya itself). */
 	public Product create(ProductForm f, et.tenapay.shop.seller.Shop shop) {
 		return tx.execute(s -> {
