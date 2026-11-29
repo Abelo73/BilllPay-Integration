@@ -66,7 +66,7 @@ wait_until_up() {
 deploy() {
   check_env
   ensure_edge
-  # A verified backup before every deploy (docs/ops/BACKUP_PLAN.md). If it cannot be made, the deploy stops.
+  # A verified backup before every deploy (docs/ops-recovery-2026-11-29/ops/BACKUP_PLAN.md). If it cannot be made, the deploy stops.
   if [ -f "$HOME/.config/sodo-backup/backup.env" ]; then
     log "Pre-deploy backup (encrypted, verified)..."
     BACKUP_TAG=pre-deploy "$ROOT_DIR/ops/backup/backup-db.sh" || die "pre-deploy backup failed; deploy stopped, nothing was changed"

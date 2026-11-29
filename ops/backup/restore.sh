@@ -5,7 +5,7 @@
 #
 # Defaults: the Postgres container of BACKUP_COMPOSE_PROJECT, and a new database named restore_<timestamp>.
 # Steps: check the checksum, decrypt, read the archive back, create the empty database, restore, then print row counts.
-# Putting the data back into the live database is a manual, reviewed step; see docs/ops/RESTORE_GUIDE.md.
+# Putting the data back into the live database is a manual, reviewed step; see docs/ops-recovery-2026-11-29/ops/RESTORE_GUIDE.md.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

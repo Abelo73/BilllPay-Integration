@@ -6,7 +6,7 @@
 #   ./ops/backup/backup-media.sh --full    force a new full archive (starts a new chain)
 #
 # Restoring: decrypt the full archive, extract it, then each increment of the same chain in date order.
-# See docs/ops/RESTORE_GUIDE.md.
+# See docs/ops-recovery-2026-11-29/ops/RESTORE_GUIDE.md.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

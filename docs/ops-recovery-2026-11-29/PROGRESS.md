@@ -9,9 +9,9 @@ Time available: 1–2 hours a day.
 |---|---|---|
 | 0 Recon | done | Reported 29 Nov |
 | 1 Backups and recovery | **done in code and tests; not installed on the server** | e2e drill passes (27 checks). Needs: off-server copy chosen, timers installed, migration V54 applied |
-| 2 Audit | done (report written) | `docs/audit/2026-11-29.md`. No security fixes made yet; waiting for your choice |
-| 3 Email | plan done; **not built** | `docs/ops/EMAIL_PLAN.md`. Waiting for vendor (Brevo or Resend) and sending domain |
-| 4 Call the seller | plan only, as asked | `docs/PLAN_CALL_SELLER.md`. Waiting for your choice (recommended: option A) |
+| 2 Audit | done (report written) | `docs/ops-recovery-2026-11-29/audit/2026-11-29.md`. No security fixes made yet; waiting for your choice |
+| 3 Email | plan done; **not built** | `docs/ops-recovery-2026-11-29/ops/EMAIL_PLAN.md`. Waiting for vendor (Brevo or Resend) and sending domain |
+| 4 Call the seller | plan only, as asked | `docs/ops-recovery-2026-11-29/PLAN_CALL_SELLER.md`. Waiting for your choice (recommended: option A) |
 
 ## Done
 
@@ -20,7 +20,7 @@ Time available: 1–2 hours a day.
 - Pre-deploy backup in `deploy/deploy-server.sh deploy`; the deploy stops if the backup fails.
 - Admin → Backups and exports (ADMIN only): status, Backup now, CSV exports (users, sellers, listings; no password or lock fields). Backend: `backend/.../backup/BackupAdminController.java`, migration `V54__backup_runs.sql` (not applied anywhere). Frontend: `frontend/src/pages/admin/backups.tsx`. Type check passes; not run in a browser yet.
 - Security: `/api/admin/backups/**` and `/api/admin/exports/**` are ADMIN-only (`SecurityConfig`).
-- Docs: `docs/ops/BACKUP_PLAN.md`, `RESTORE_GUIDE.md`, `DISASTER_RUNBOOK.md`, proof `restore-drill-proof-2026-11-29.txt`.
+- Docs: `docs/ops-recovery-2026-11-29/ops/BACKUP_PLAN.md`, `RESTORE_GUIDE.md`, `DISASTER_RUNBOOK.md`, proof `restore-drill-proof-2026-11-29.txt`.
 
 ## Open decisions (yours)
 
