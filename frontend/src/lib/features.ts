@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { request } from '@/lib/api'
+import { socialLinks } from '@/lib/social-links'
 
 /** The store's switches and prices (Admin → Features). Values come as strings: "true"/"false", numbers, text. */
 export type FeatureMap = Record<string, string>
@@ -27,5 +28,9 @@ export function useFeatures() {
     /** Cash on delivery (M7): verified sellers only, orders up to {@link cashLimit} birr (0 = no limit) */
     cash: all.cash_on_delivery === 'true',
     cashLimit: Number(all.cash_limit ?? 0),
+    /** Social links: switched on, built from the one username (WhatsApp uses the Sodo phone) */
+    social: socialLinks(all),
+    /** The Sodo Gebeya phone number, set by staff in Admin → Features */
+    supportPhone: all.support_phone ?? '',
   }
 }

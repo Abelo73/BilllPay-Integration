@@ -612,6 +612,37 @@ public class ChatService {
 				c.getBlockedBy() == null ? null : c.getBlockedBy().name(), otherAvatar);
 	}
 
+	/** The account on the other side of a conversation: the shop's owner for a buyer, the buyer for a seller. */
+	public UUID otherSide(UUID userId, Long conversationId) {
+		return tx.execute(s -> {
+			Party p = party(userId, conversationId);
+			if (p.side() == Conversation.Side.BUYER) {
+				if (p.shop() == null) {
+					throw ApiException.notFound("Shop");
+				}
+				return p.shop().getOwnerId();
+			}
+			return p.c().getBuyerId();
+		});
+	}
+
+	/** Where a buyer's "Call" button goes: the product and shop of this conversation. Buyers only. */
+	public record CallTarget(Long productId, Long shopId) {
+	}
+
+	public CallTarget callTarget(UUID userId, Long conversationId) {
+		return tx.execute(s -> {
+			Party p = party(userId, conversationId);
+			if (p.side() != Conversation.Side.BUYER) {
+				throw new ApiException(HttpStatus.FORBIDDEN, "BUYERS_CALL_ONLY", "Only the buyer can call the seller from here.");
+			}
+			if (p.shop() == null) {
+				throw ApiException.notFound("Shop");
+			}
+			return new CallTarget(p.c().getProductId(), p.shop().getId());
+		});
+	}
+
 	/** The other person's details for the panel in a chat. */
 	public ContactView contact(UUID userId, Long conversationId) {
 		return tx.execute(s -> {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Ban, BadgeCheck, Camera, Check, CheckCheck, Flag, HandCoins, Loader2, MapPin, Mic, MoreVertical, Reply, Send, ShieldAlert, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Ban, BadgeCheck, Camera, Check, CheckCheck, Flag, HandCoins, Loader2, MapPin, Mic, MoreVertical, Phone, PhoneCall, Reply, Send, ShieldAlert, Trash2, X } from 'lucide-react'
 import { Fragment, useEffect, useReducer, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -18,8 +18,11 @@ import { clock, useVoiceRecorder, VoicePlayer } from '@/components/voice-note'
 import { subscribeLive, useLiveConnected } from '@/lib/live'
 import { chatApi, type ChatMessage, type ChatOffer, type ReportReason } from '@/lib/chat-api'
 import { playChime } from '@/lib/chat-sound'
+import { useCalls } from '@/components/call-provider'
+import { useFeatures } from '@/lib/features'
 import { formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { phoneHref } from '@/lib/social-links'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/store/session'
 import { chatTime } from './chats'
@@ -34,6 +37,59 @@ const STATUS_LABEL: Record<ChatOffer['status'], string> = {
   WITHDRAWN: 'Withdrawn',
   EXPIRED: 'Expired',
   USED: 'Bought',
+}
+
+/**
+ * The buyer's Call button in the chat header. The first press fetches the seller's number (logged on the server);
+ * after that the button is a direct call link with the number. Shown only when "show the seller's phone" is on.
+ */
+function CallSellerButton({ id, name }: { id: number; name: string }) {
+  const t = useT()
+  const [phone, setPhone] = useState<string | null>(null)
+  const call = useMutation({
+    mutationFn: () => chatApi.callSeller(id),
+    onSuccess: (d) => setPhone(d.phone),
+    onError: (e) => toast.error(e.message),
+  })
+  if (phone) {
+    const href = phoneHref(phone)
+    if (!href) return null
+    return (
+      <Button asChild className="h-11 shrink-0 px-3" aria-label={t('Call {name}', { name })}>
+        <a href={href}><Phone className="size-4" aria-hidden /><span className="hidden sm:inline">{phone}</span></a>
+      </Button>
+    )
+  }
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-11 shrink-0 text-primary"
+      aria-label={t('Call the seller')}
+      disabled={call.isPending}
+      onClick={() => call.mutate()}
+    >
+      {call.isPending ? <Loader2 className="animate-spin" /> : <Phone />}
+    </Button>
+  )
+}
+
+/** Calls the other side inside the app (no phone number shown). Shown only when calls are switched on. */
+function CallInAppButton({ id, name }: { id: number; name: string }) {
+  const t = useT()
+  const calls = useCalls()
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-11 shrink-0 text-primary"
+      aria-label={t('Call in the app')}
+      disabled={calls.busy}
+      onClick={() => calls.startCall(id, name)}
+    >
+      <PhoneCall />
+    </Button>
+  )
 }
 
 function OfferCard({ offer, onAnswer, busy }: { offer: ChatOffer; onAnswer: (a: 'accept' | 'decline' | 'withdraw') => void; busy: boolean }) {
@@ -429,6 +485,7 @@ export function ChatPage() {
     onError: (e) => toast.error(e.message),
   })
 
+  const features = useFeatures()
   if (!session) return <Navigate to={`/login?next=/chats/${idParam}`} replace />
   if (thread.error instanceof ApiError && thread.error.status === 404) {
     return <p className="py-20 text-center text-muted-foreground">{t('This conversation doesn’t exist.')} <Link to="/chats" className="text-brand underline">{t('Back to chats')}</Link></p>
@@ -478,6 +535,8 @@ export function ChatPage() {
               </p>
             )}
           </div>
+          {c && features.on('calls_enabled') && <CallInAppButton id={id} name={c.otherName} />}
+          {c?.side === 'BUYER' && features.on('show_seller_phone') && <CallSellerButton id={id} name={c.otherName} />}
           <ChatAlertSettings />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

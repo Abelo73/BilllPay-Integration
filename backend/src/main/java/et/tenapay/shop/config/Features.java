@@ -35,6 +35,17 @@ public class Features {
 	public static final String CASH_LIMIT = "cash_limit";
 	public static final String SHOW_SELLER_PHONE = "show_seller_phone";
 	public static final String SUPPORT_PHONE = "support_phone";
+	/** Social media: one username for every platform, and a switch per platform (off until the account exists). */
+	public static final String SOCIAL_USERNAME = "social_username";
+	public static final String SOCIAL_FACEBOOK = "social_facebook";
+	public static final String SOCIAL_TELEGRAM = "social_telegram";
+	public static final String SOCIAL_INSTAGRAM = "social_instagram";
+	/** Instagram's own account name, when it differs from the shared username. Empty = use the shared one. */
+	public static final String SOCIAL_INSTAGRAM_USERNAME = "social_instagram_username";
+	public static final String SOCIAL_TIKTOK = "social_tiktok";
+	public static final String SOCIAL_WHATSAPP = "social_whatsapp";
+	/** In-app voice calls between the two sides of a chat. Off by default. */
+	public static final String CALLS_ENABLED = "calls_enabled";
 	// Jobs and CVs (J1–J7)
 	public static final String TALENT_PROFILES = "talent_profiles";
 	public static final String PROFILE_PUBLIC_DEFAULT = "profile_public_default";
@@ -87,6 +98,23 @@ public class Features {
 					"Signed-in buyers can reveal a seller's phone number to call or message them.", true),
 			new Def(SUPPORT_PHONE, Type.TEXT, "", "Marketplace", "Sodo Gebeya phone",
 					"Shown to buyers of items sold by Sodo Gebeya itself, and for help.", true),
+			new Def(SOCIAL_USERNAME, Type.TEXT, "sodogebeya", "Social media", "Username on every platform",
+					"Used for Facebook, Telegram, Instagram and TikTok. Letters, numbers, dot or underscore only.", true),
+			new Def(SOCIAL_FACEBOOK, Type.SWITCH, "false", "Social media", "Show Facebook",
+					"Turn on once the Facebook page with this username exists.", true),
+			new Def(SOCIAL_TELEGRAM, Type.SWITCH, "false", "Social media", "Show Telegram channel",
+					"Turn on once the Telegram channel with this username exists.", true),
+			new Def(SOCIAL_INSTAGRAM, Type.SWITCH, "true", "Social media", "Show Instagram",
+					"The account https://www.instagram.com/sodogebeya7/ exists. Turn off to hide the link.", true),
+			new Def(SOCIAL_INSTAGRAM_USERNAME, Type.TEXT, "sodogebeya7", "Social media", "Instagram username",
+					"Leave as it is unless the Instagram account name changes. Letters, numbers, dots or underscores.", true),
+			new Def(SOCIAL_TIKTOK, Type.SWITCH, "false", "Social media", "Show TikTok",
+					"Turn on once the TikTok account with this username exists.", true),
+			new Def(SOCIAL_WHATSAPP, Type.SWITCH, "false", "Social media", "Show WhatsApp",
+					"Uses the Sodo Gebeya phone number above. Turn on once that number is on WhatsApp.", true),
+			new Def(CALLS_ENABLED, Type.SWITCH, "false", "Calls", "In-app voice calls in chat",
+					"Buyers and sellers can call each other inside the app, without showing a phone number. Off by default: "
+							+ "check the telecom rules of each country before you turn it on.", true),
 
 			new Def(TALENT_PROFILES, Type.SWITCH, "true", "Jobs and CVs", "J1 · Talent profiles",
 					"Students, graduates and job seekers make a free profile.", true),
@@ -199,6 +227,11 @@ public class Features {
 		return out;
 	}
 
+	/** A username for the social pages: 1–30 letters, numbers, dots or underscores. */
+	public static boolean isSocialUsername(String raw) {
+		return raw != null && raw.matches("[A-Za-z0-9._]{1,30}");
+	}
+
 	public void set(String key, String raw, String by) {
 		Def d = BY_KEY.get(key);
 		if (d == null) {
@@ -223,6 +256,14 @@ public class Features {
 			case TEXT -> {
 				if (v.length() > 200) {
 					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Keep it under 200 characters.");
+				}
+				if (SOCIAL_INSTAGRAM_USERNAME.equals(key) && !v.isEmpty() && !isSocialUsername(v)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE",
+							"Use 1 to 30 letters, numbers, dots or underscores. No spaces.");
+				}
+				if (SOCIAL_USERNAME.equals(key) && !isSocialUsername(v)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE",
+							"Use 1 to 30 letters, numbers, dots or underscores. No spaces.");
 				}
 			}
 		}
