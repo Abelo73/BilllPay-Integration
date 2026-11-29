@@ -35,6 +35,12 @@ public class Features {
 	public static final String CASH_LIMIT = "cash_limit";
 	public static final String SHOW_SELLER_PHONE = "show_seller_phone";
 	public static final String SUPPORT_PHONE = "support_phone";
+	/** Social media links shown in the footer. Empty = not shown. Must be https:// (see {@link #isSocialLink}). */
+	public static final String SOCIAL_FACEBOOK = "social_facebook";
+	public static final String SOCIAL_TELEGRAM = "social_telegram";
+	public static final String SOCIAL_INSTAGRAM = "social_instagram";
+	public static final String SOCIAL_TIKTOK = "social_tiktok";
+	public static final String SOCIAL_WHATSAPP = "social_whatsapp";
 	// Jobs and CVs (J1–J7)
 	public static final String TALENT_PROFILES = "talent_profiles";
 	public static final String PROFILE_PUBLIC_DEFAULT = "profile_public_default";
@@ -83,6 +89,16 @@ public class Features {
 					"Signed-in buyers can reveal a seller's phone number to call or message them.", true),
 			new Def(SUPPORT_PHONE, Type.TEXT, "", "Marketplace", "Sodo Gebeya phone",
 					"Shown to buyers of items sold by Sodo Gebeya itself, and for help.", true),
+			new Def(SOCIAL_FACEBOOK, Type.TEXT, "", "Social media", "Facebook page link",
+					"Paste the full link, starting https://. Leave empty to hide it.", true),
+			new Def(SOCIAL_TELEGRAM, Type.TEXT, "", "Social media", "Telegram channel link",
+					"Paste the full link, starting https://. Leave empty to hide it.", true),
+			new Def(SOCIAL_INSTAGRAM, Type.TEXT, "", "Social media", "Instagram link",
+					"Paste the full link, starting https://. Leave empty to hide it.", true),
+			new Def(SOCIAL_TIKTOK, Type.TEXT, "", "Social media", "TikTok link",
+					"Paste the full link, starting https://. Leave empty to hide it.", true),
+			new Def(SOCIAL_WHATSAPP, Type.TEXT, "", "Social media", "WhatsApp link (wa.me/...)",
+					"Paste the full link, starting https://. Leave empty to hide it.", true),
 
 			new Def(TALENT_PROFILES, Type.SWITCH, "true", "Jobs and CVs", "J1 · Talent profiles",
 					"Students, graduates and job seekers make a free profile.", true),
@@ -187,6 +203,20 @@ public class Features {
 		return out;
 	}
 
+	/** A social link is empty (hidden) or a plain https address with a host and no user name or password in it. */
+	public static boolean isSocialLink(String raw) {
+		if (raw == null || raw.isBlank()) {
+			return true;
+		}
+		try {
+			java.net.URI uri = new java.net.URI(raw.trim());
+			return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null
+					&& !raw.trim().contains(" ");
+		} catch (java.net.URISyntaxException e) {
+			return false;
+		}
+	}
+
 	public void set(String key, String raw, String by) {
 		Def d = BY_KEY.get(key);
 		if (d == null) {
@@ -211,6 +241,9 @@ public class Features {
 			case TEXT -> {
 				if (v.length() > 200) {
 					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Keep it under 200 characters.");
+				}
+				if (key.startsWith("social_") && !v.isEmpty() && !isSocialLink(v)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Paste a full link that starts with https://");
 				}
 			}
 		}

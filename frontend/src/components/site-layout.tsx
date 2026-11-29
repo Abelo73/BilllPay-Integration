@@ -247,7 +247,7 @@ const YEAR = new Date().getFullYear()
 /** Dark green footer with the hills of Sodo along the bottom. */
 function Footer() {
   const t = useT()
-  const { payments } = useFeatures()
+  const { payments, social } = useFeatures()
   const quick = [
     { to: '/', label: 'Home' },
     { to: '/shop', label: 'Marketplace' },
@@ -290,6 +290,22 @@ function Footer() {
           <Button asChild className="h-11 rounded-full bg-white px-5 font-semibold text-[#0E5A43] hover:bg-white/90">
             <Link to="/notifications"><Send /> {t('Connect Telegram')}</Link>
           </Button>
+          {social.length > 0 && (
+            <ul className="flex flex-wrap gap-2 pt-1" aria-label={t('Follow us')}>
+              {social.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center rounded-full border border-white/25 px-3 text-xs font-semibold text-white hover:bg-white/10"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/10 px-4 py-5 text-xs text-white/60 sm:flex-row sm:px-6">
