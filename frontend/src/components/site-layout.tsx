@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Menu,
   Package,
+  Phone,
   Plus,
   Send,
   ShoppingCart,
@@ -27,6 +28,7 @@ import { InboxBell } from '@/components/inbox-bell'
 import { InstallApp } from '@/components/install-app'
 import { LanguageSwitch, LanguageSync } from '@/components/language-switch'
 import { Logo } from '@/components/logo'
+import { SocialLinksBar } from '@/components/social-links-bar'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { UserMenu } from '@/components/user-menu'
 import { Button } from '@/components/ui/button'
@@ -34,6 +36,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { api } from '@/lib/api'
 import { useFeatures } from '@/lib/features'
 import { useT } from '@/lib/i18n'
+import { phoneHref } from '@/lib/social-links'
 import { cn } from '@/lib/utils'
 import { cartTotals, useCart } from '@/store/cart'
 import { toast } from 'sonner'
@@ -247,7 +250,7 @@ const YEAR = new Date().getFullYear()
 /** Dark green footer with the hills of Sodo along the bottom. */
 function Footer() {
   const t = useT()
-  const { payments, social } = useFeatures()
+  const { payments, supportPhone } = useFeatures()
   const quick = [
     { to: '/', label: 'Home' },
     { to: '/shop', label: 'Marketplace' },
@@ -290,22 +293,12 @@ function Footer() {
           <Button asChild className="h-11 rounded-full bg-white px-5 font-semibold text-[#0E5A43] hover:bg-white/90">
             <Link to="/notifications"><Send /> {t('Connect Telegram')}</Link>
           </Button>
-          {social.length > 0 && (
-            <ul className="flex flex-wrap gap-2 pt-1" aria-label={t('Follow us')}>
-              {social.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center rounded-full border border-white/25 px-3 text-xs font-semibold text-white hover:bg-white/10"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {phoneHref(supportPhone) && (
+            <a href={phoneHref(supportPhone) ?? undefined} className="inline-flex h-11 items-center gap-2 font-semibold text-white hover:underline">
+              <Phone className="size-4" aria-hidden /> {supportPhone}
+            </a>
           )}
+          <SocialLinksBar variant="footer" />
         </div>
       </div>
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/10 px-4 py-5 text-xs text-white/60 sm:flex-row sm:px-6">

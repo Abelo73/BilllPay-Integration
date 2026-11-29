@@ -10,6 +10,7 @@ import { ProductVisual } from '@/components/product-visual'
 import { ReportListing } from '@/components/report-listing'
 import { HeartButton } from '@/components/heart-button'
 import { ShareButton } from '@/components/share-button'
+import { SocialLinksBar } from '@/components/social-links-bar'
 import { ReviewsSection } from '@/components/reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -183,6 +184,7 @@ export function ProductPage() {
             </>
             )}
             {p.seller && <ReportListing productId={p.id} slug={p.slug} />}
+            <SocialLinksBar variant="inline" />
           </div>
         </div>
       )}

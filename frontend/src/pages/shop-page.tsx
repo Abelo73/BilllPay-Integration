@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { ProductCard } from '@/components/product-card'
+import { SocialLinksBar } from '@/components/social-links-bar'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { VerifiedBadge } from '@/components/verified-badge'
@@ -113,6 +114,7 @@ export function ShopPublicPage() {
           <Button variant="outline" disabled={page + 1 >= products.data.totalPages} onClick={() => setPage(page + 1)}>{t('Next')}</Button>
         </div>
       )}
+      <SocialLinksBar variant="inline" />
     </div>
   )
 }

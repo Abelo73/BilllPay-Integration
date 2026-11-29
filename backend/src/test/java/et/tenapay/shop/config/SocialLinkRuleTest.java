@@ -7,28 +7,20 @@ import org.junit.jupiter.api.Test;
 class SocialLinkRuleTest {
 
 	@Test
-	void emptyMeansHiddenAndIsAllowed() {
-		assertThat(Features.isSocialLink("")).isTrue();
-		assertThat(Features.isSocialLink("   ")).isTrue();
-		assertThat(Features.isSocialLink(null)).isTrue();
+	void acceptsSimpleUsernames() {
+		assertThat(Features.isSocialUsername("sodogebeya")).isTrue();
+		assertThat(Features.isSocialUsername("Sodo_Gebeya.2026")).isTrue();
+		assertThat(Features.isSocialUsername("a")).isTrue();
 	}
 
 	@Test
-	void acceptsPlainHttpsLinks() {
-		assertThat(Features.isSocialLink("https://www.facebook.com/SodoGebeya")).isTrue();
-		assertThat(Features.isSocialLink("https://t.me/sodogebeya_channel")).isTrue();
-		assertThat(Features.isSocialLink("https://wa.me/251900000000")).isTrue();
-		assertThat(Features.isSocialLink("  https://www.tiktok.com/@sodogebeya  ")).isTrue();
-	}
-
-	@Test
-	void rejectsUnsafeOrWrongLinks() {
-		assertThat(Features.isSocialLink("javascript:alert(1)")).isFalse();
-		assertThat(Features.isSocialLink("http://www.facebook.com/SodoGebeya")).isFalse();
-		assertThat(Features.isSocialLink("data:text/html;base64,PHNjcmlwdD4=")).isFalse();
-		assertThat(Features.isSocialLink("https://user:secret@example.com/x")).isFalse();
-		assertThat(Features.isSocialLink("www.facebook.com/SodoGebeya")).isFalse();
-		assertThat(Features.isSocialLink("https://")).isFalse();
-		assertThat(Features.isSocialLink("https://example.com/with space")).isFalse();
+	void rejectsEmptyWrongOrUnsafeUsernames() {
+		assertThat(Features.isSocialUsername("")).isFalse();
+		assertThat(Features.isSocialUsername(null)).isFalse();
+		assertThat(Features.isSocialUsername("sodo gebeya")).isFalse();
+		assertThat(Features.isSocialUsername("https://facebook.com/x")).isFalse();
+		assertThat(Features.isSocialUsername("javascript:alert(1)")).isFalse();
+		assertThat(Features.isSocialUsername("a".repeat(31))).isFalse();
+		assertThat(Features.isSocialUsername("@sodogebeya")).isFalse();
 	}
 }

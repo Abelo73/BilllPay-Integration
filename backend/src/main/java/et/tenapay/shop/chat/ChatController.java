@@ -39,6 +39,7 @@ import lombok.RequiredArgsConstructor;
 public class ChatController {
 
 	private final ChatService chat;
+	private final ChatCallService calls;
 
 	public record StartRequest(@NotNull Long productId, @Size(max = 2000) String text) {
 	}
@@ -81,6 +82,12 @@ public class ChatController {
 	@GetMapping("/{id}/contact")
 	public ContactView contact(@PathVariable Long id) {
 		return chat.contact(me(), id);
+	}
+
+	/** The buyer's "Call" button: returns the seller's number and logs the press. Buyers only; off when the switch is off. */
+	@PostMapping("/{id}/call")
+	public ChatCallService.SellerPhone call(@PathVariable Long id) {
+		return calls.call(me(), id);
 	}
 
 	@GetMapping("/{id}")

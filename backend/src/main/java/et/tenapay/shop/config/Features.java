@@ -35,7 +35,8 @@ public class Features {
 	public static final String CASH_LIMIT = "cash_limit";
 	public static final String SHOW_SELLER_PHONE = "show_seller_phone";
 	public static final String SUPPORT_PHONE = "support_phone";
-	/** Social media links shown in the footer. Empty = not shown. Must be https:// (see {@link #isSocialLink}). */
+	/** Social media: one username for every platform, and a switch per platform (off until the account exists). */
+	public static final String SOCIAL_USERNAME = "social_username";
 	public static final String SOCIAL_FACEBOOK = "social_facebook";
 	public static final String SOCIAL_TELEGRAM = "social_telegram";
 	public static final String SOCIAL_INSTAGRAM = "social_instagram";
@@ -89,16 +90,18 @@ public class Features {
 					"Signed-in buyers can reveal a seller's phone number to call or message them.", true),
 			new Def(SUPPORT_PHONE, Type.TEXT, "", "Marketplace", "Sodo Gebeya phone",
 					"Shown to buyers of items sold by Sodo Gebeya itself, and for help.", true),
-			new Def(SOCIAL_FACEBOOK, Type.TEXT, "", "Social media", "Facebook page link",
-					"Paste the full link, starting https://. Leave empty to hide it.", true),
-			new Def(SOCIAL_TELEGRAM, Type.TEXT, "", "Social media", "Telegram channel link",
-					"Paste the full link, starting https://. Leave empty to hide it.", true),
-			new Def(SOCIAL_INSTAGRAM, Type.TEXT, "", "Social media", "Instagram link",
-					"Paste the full link, starting https://. Leave empty to hide it.", true),
-			new Def(SOCIAL_TIKTOK, Type.TEXT, "", "Social media", "TikTok link",
-					"Paste the full link, starting https://. Leave empty to hide it.", true),
-			new Def(SOCIAL_WHATSAPP, Type.TEXT, "", "Social media", "WhatsApp link (wa.me/...)",
-					"Paste the full link, starting https://. Leave empty to hide it.", true),
+			new Def(SOCIAL_USERNAME, Type.TEXT, "sodogebeya", "Social media", "Username on every platform",
+					"Used for Facebook, Telegram, Instagram and TikTok. Letters, numbers, dot or underscore only.", true),
+			new Def(SOCIAL_FACEBOOK, Type.SWITCH, "false", "Social media", "Show Facebook",
+					"Turn on once the Facebook page with this username exists.", true),
+			new Def(SOCIAL_TELEGRAM, Type.SWITCH, "false", "Social media", "Show Telegram channel",
+					"Turn on once the Telegram channel with this username exists.", true),
+			new Def(SOCIAL_INSTAGRAM, Type.SWITCH, "false", "Social media", "Show Instagram",
+					"Turn on once the Instagram account with this username exists.", true),
+			new Def(SOCIAL_TIKTOK, Type.SWITCH, "false", "Social media", "Show TikTok",
+					"Turn on once the TikTok account with this username exists.", true),
+			new Def(SOCIAL_WHATSAPP, Type.SWITCH, "false", "Social media", "Show WhatsApp",
+					"Uses the Sodo Gebeya phone number above. Turn on once that number is on WhatsApp.", true),
 
 			new Def(TALENT_PROFILES, Type.SWITCH, "true", "Jobs and CVs", "J1 · Talent profiles",
 					"Students, graduates and job seekers make a free profile.", true),
@@ -203,18 +206,9 @@ public class Features {
 		return out;
 	}
 
-	/** A social link is empty (hidden) or a plain https address with a host and no user name or password in it. */
-	public static boolean isSocialLink(String raw) {
-		if (raw == null || raw.isBlank()) {
-			return true;
-		}
-		try {
-			java.net.URI uri = new java.net.URI(raw.trim());
-			return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null
-					&& !raw.trim().contains(" ");
-		} catch (java.net.URISyntaxException e) {
-			return false;
-		}
+	/** A username for the social pages: 1–30 letters, numbers, dots or underscores. */
+	public static boolean isSocialUsername(String raw) {
+		return raw != null && raw.matches("[A-Za-z0-9._]{1,30}");
 	}
 
 	public void set(String key, String raw, String by) {
@@ -242,8 +236,9 @@ public class Features {
 				if (v.length() > 200) {
 					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Keep it under 200 characters.");
 				}
-				if (key.startsWith("social_") && !v.isEmpty() && !isSocialLink(v)) {
-					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Paste a full link that starts with https://");
+				if (SOCIAL_USERNAME.equals(key) && !isSocialUsername(v)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE",
+							"Use 1 to 30 letters, numbers, dots or underscores. No spaces.");
 				}
 			}
 		}

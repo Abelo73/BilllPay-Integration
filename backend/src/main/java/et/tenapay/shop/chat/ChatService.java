@@ -613,6 +613,23 @@ public class ChatService {
 	}
 
 	/** The other person's details for the panel in a chat. */
+	/** Where a buyer's "Call" button goes: the product and shop of this conversation. Buyers only. */
+	public record CallTarget(Long productId, Long shopId) {
+	}
+
+	public CallTarget callTarget(UUID userId, Long conversationId) {
+		return tx.execute(s -> {
+			Party p = party(userId, conversationId);
+			if (p.side() != Conversation.Side.BUYER) {
+				throw new ApiException(HttpStatus.FORBIDDEN, "BUYERS_CALL_ONLY", "Only the buyer can call the seller from here.");
+			}
+			if (p.shop() == null) {
+				throw ApiException.notFound("Shop");
+			}
+			return new CallTarget(p.c().getProductId(), p.shop().getId());
+		});
+	}
+
 	public ContactView contact(UUID userId, Long conversationId) {
 		return tx.execute(s -> {
 			Party p = party(userId, conversationId);

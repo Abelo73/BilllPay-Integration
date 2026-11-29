@@ -30,7 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class FeaturesController {
 
 	/** A buyer may reveal at most this many numbers a day (stops scraping sellers' phones). */
-	static final int MAX_REVEALS_PER_DAY = 40;
+	public static final int MAX_REVEALS_PER_DAY = 40;
 
 	private final Features features;
 	private final ProductRepository products;

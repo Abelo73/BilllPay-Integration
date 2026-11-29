@@ -87,6 +87,8 @@ export const chatApi = {
   start: (productId: number, text?: string) => request<Conversation>('/chats', json({ productId, text })),
   thread: (id: number, after = 0) => request<ChatThread>(`/chats/${id}?after=${after}`),
   contact: (id: number) => request<ChatContact>(`/chats/${id}/contact`),
+  /** The buyer's Call button: the seller's number. Each press is logged. Buyers only. */
+  callSeller: (id: number) => request<{ name: string; phone: string }>(`/chats/${id}/call`, { method: 'POST' }),
   send: (id: number, text: string, replyToId?: number) => request<ChatMessage>(`/chats/${id}/messages`, json({ text, replyToId })),
   /** Tells the other side this person is typing (they see it for a few seconds). */
   typing: (id: number) => request<{ ok: boolean }>(`/chats/${id}/typing`, json({})),
