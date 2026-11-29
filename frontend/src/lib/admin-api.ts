@@ -1,6 +1,7 @@
 import { ApiError, type Page } from '@/lib/api'
 import type { MyShop } from '@/lib/seller-api'
 import type { SpecField, SpecType, Specs } from '@/lib/specs-api'
+import { type SupportMessage, uploadSupportFile } from '@/lib/support-api'
 import type { Session } from '@/store/session'
 
 const STAFF_KEY = 'tenashop-staff-session'
@@ -821,4 +822,18 @@ export const staffDevice = {
       /* private mode */
     }
   },
+}
+
+/** Admin → Support chats: the team's side of the customer chat (text, photos, voice). */
+export type SupportThreadRow = { id: number; name: string; email: string; lastPreview: string | null; lastMessageAt: string; unread: boolean }
+export type SupportThreadDetail = { customer: SupportThreadRow; messages: SupportMessage[] }
+
+export const supportAdminApi = {
+  threads: (page = 0) => request<SupportThreadRow[]>(`/support/threads?page=${page}`),
+  open: (email: string) => request<SupportThreadDetail>('/support/threads', json('POST', { email })),
+  thread: (id: number, after = 0) => request<SupportThreadDetail>(`/support/threads/${id}?after=${after}`),
+  send: (id: number, text: string) => request<SupportMessage>(`/support/threads/${id}/messages`, json('POST', { text })),
+  image: (id: number, file: File) => uploadSupportFile(`/admin/support/threads/${id}/images`, adminToken.get(), file, 'photo'),
+  voice: (id: number, audio: Blob, seconds: number) =>
+    uploadSupportFile(`/admin/support/threads/${id}/voice?seconds=${seconds}`, adminToken.get(), audio, 'voice'),
 }

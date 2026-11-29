@@ -263,6 +263,7 @@ function Footer() {
     ...(payments ? [{ to: '/orders/track', label: 'Track your order' }] : []),
     { to: '/categories', label: 'All categories' },
     { to: '/work/cv', label: 'Professional CV' },
+    { to: '/support', label: 'Contact Sodo Gebeya' },
     { to: '/docs/Sodo_Gebeya_How_To_Use.pdf', label: 'How to use (PDF)' },
   ]
   return (
