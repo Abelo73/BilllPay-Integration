@@ -8,12 +8,21 @@ export type SocialPlatform = {
   color: string
   /** built from the one username; null = not a username page (WhatsApp uses the Sodo phone) */
   href: ((username: string) => string) | null
+  /** a setting with this platform's own username; empty = use the shared username */
+  usernameKey?: string
 }
 
 export const SOCIAL_PLATFORMS: SocialPlatform[] = [
   { key: 'social_facebook', label: 'Facebook', mark: 'f', color: '#1877F2', href: (u) => `https://www.facebook.com/${u}` },
   { key: 'social_telegram', label: 'Telegram', mark: 't', color: '#229ED9', href: (u) => `https://t.me/${u}` },
-  { key: 'social_instagram', label: 'Instagram', mark: 'ig', color: '#E1306C', href: (u) => `https://www.instagram.com/${u}/` },
+  {
+    key: 'social_instagram',
+    label: 'Instagram',
+    mark: 'ig',
+    color: '#E1306C',
+    href: (u) => `https://www.instagram.com/${u}/`,
+    usernameKey: 'social_instagram_username',
+  },
   { key: 'social_tiktok', label: 'TikTok', mark: 'tt', color: '#111111', href: (u) => `https://www.tiktok.com/@${u}` },
   { key: 'social_whatsapp', label: 'WhatsApp', mark: 'w', color: '#25D366', href: null },
 ]
@@ -43,7 +52,9 @@ export function socialLinks(values: Record<string, string | undefined>): SocialL
   const username = values.social_username ?? ''
   return SOCIAL_PLATFORMS.flatMap((p) => {
     if (values[p.key] !== 'true') return []
-    const href = p.href ? (isUsername(username) ? p.href(username) : null) : whatsappHref(values.support_phone)
+    const own = p.usernameKey ? values[p.usernameKey] : undefined
+    const name = own && own.trim() ? own.trim() : username
+    const href = p.href ? (isUsername(name) ? p.href(name) : null) : whatsappHref(values.support_phone)
     return href ? [{ key: p.key, label: p.label, mark: p.mark, color: p.color, href }] : []
   })
 }

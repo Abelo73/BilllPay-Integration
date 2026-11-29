@@ -17,6 +17,18 @@ test('one username builds every page link', () => {
   ])
 })
 
+test('Instagram uses its own account name, and falls back to the shared one when empty', () => {
+  const own = socialLinks({
+    social_username: 'sodogebeya', social_instagram: 'true', social_instagram_username: 'sodogebeya7',
+  })
+  assert.equal(own[0].href, 'https://www.instagram.com/sodogebeya7/')
+  const shared = socialLinks({ social_username: 'sodogebeya', social_instagram: 'true', social_instagram_username: '' })
+  assert.equal(shared[0].href, 'https://www.instagram.com/sodogebeya/')
+  // other platforms keep the shared name
+  const fb = socialLinks({ social_username: 'sodogebeya', social_facebook: 'true', social_instagram_username: 'sodogebeya7' })
+  assert.equal(fb[0].href, 'https://www.facebook.com/sodogebeya')
+})
+
 test('a platform is shown only when its switch is on', () => {
   assert.deepEqual(socialLinks({ social_username: 'sodogebeya' }), [])
   assert.deepEqual(socialLinks({ social_username: 'sodogebeya', social_facebook: 'false' }), [])

@@ -40,6 +40,8 @@ public class Features {
 	public static final String SOCIAL_FACEBOOK = "social_facebook";
 	public static final String SOCIAL_TELEGRAM = "social_telegram";
 	public static final String SOCIAL_INSTAGRAM = "social_instagram";
+	/** Instagram's own account name, when it differs from the shared username. Empty = use the shared one. */
+	public static final String SOCIAL_INSTAGRAM_USERNAME = "social_instagram_username";
 	public static final String SOCIAL_TIKTOK = "social_tiktok";
 	public static final String SOCIAL_WHATSAPP = "social_whatsapp";
 	/** In-app voice calls between the two sides of a chat. Off by default. */
@@ -98,8 +100,10 @@ public class Features {
 					"Turn on once the Facebook page with this username exists.", true),
 			new Def(SOCIAL_TELEGRAM, Type.SWITCH, "false", "Social media", "Show Telegram channel",
 					"Turn on once the Telegram channel with this username exists.", true),
-			new Def(SOCIAL_INSTAGRAM, Type.SWITCH, "false", "Social media", "Show Instagram",
-					"Turn on once the Instagram account with this username exists.", true),
+			new Def(SOCIAL_INSTAGRAM, Type.SWITCH, "true", "Social media", "Show Instagram",
+					"The account https://www.instagram.com/sodogebeya7/ exists. Turn off to hide the link.", true),
+			new Def(SOCIAL_INSTAGRAM_USERNAME, Type.TEXT, "sodogebeya7", "Social media", "Instagram username",
+					"Leave as it is unless the Instagram account name changes. Letters, numbers, dots or underscores.", true),
 			new Def(SOCIAL_TIKTOK, Type.SWITCH, "false", "Social media", "Show TikTok",
 					"Turn on once the TikTok account with this username exists.", true),
 			new Def(SOCIAL_WHATSAPP, Type.SWITCH, "false", "Social media", "Show WhatsApp",
@@ -240,6 +244,10 @@ public class Features {
 			case TEXT -> {
 				if (v.length() > 200) {
 					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE", "Keep it under 200 characters.");
+				}
+				if (SOCIAL_INSTAGRAM_USERNAME.equals(key) && !v.isEmpty() && !isSocialUsername(v)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE",
+							"Use 1 to 30 letters, numbers, dots or underscores. No spaces.");
 				}
 				if (SOCIAL_USERNAME.equals(key) && !isSocialUsername(v)) {
 					throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VALUE",
