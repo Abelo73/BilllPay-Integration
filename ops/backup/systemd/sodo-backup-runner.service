@@ -1,0 +1,9 @@
+[Unit]
+Description=Sodo Gebeya: run a backup requested from the admin page
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/blink/billpay
+Environment=BACKUP_CONFIG=/home/blink/.config/sodo-backup/backup.env
+ExecStart=/home/blink/billpay/ops/backup/backup-runner.sh
+User=blink

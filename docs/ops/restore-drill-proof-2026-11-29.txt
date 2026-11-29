@@ -1,0 +1,28 @@
+PASS  built the schema from 54 migrations
+PASS  loaded the demo seed
+PASS  backup #1 succeeded
+PASS  backup #2 succeeded
+PASS  status file says ok
+PASS  two same-day runs leave one daily copy (newest kept, per the daily rule)
+PASS  pre-deploy tagged backup succeeded
+PASS  tagged pre-deploy dump written
+PASS  daily and tagged dumps both kept
+PASS  watchdog says all OK (media not set up, so not checked)
+PASS  the dump file is encrypted (no readable text in it)
+PASS  restore into a new database succeeded
+PASS  row counts match for all 70 tables (971 rows)
+PASS  tampered backup refused (checksum mismatch)
+PASS  no database created for the tampered copy
+PASS  restore refuses the live database name
+PASS  media full archive succeeded
+PASS  media increment succeeded
+PASS  one full and one incremental archive on disk
+PASS  media status file says ok
+PASS  media restore (full + increment) matches the volume: 3 files
+PASS  runner ran the requested backup
+PASS  request marked DONE
+PASS  the runner's backup is on disk
+PASS  backup_runs has 4 OK row(s) for the admin page
+PASS  runner with nothing pending does nothing
+
+ALL CHECKS PASSED

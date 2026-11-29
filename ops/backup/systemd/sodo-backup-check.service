@@ -1,0 +1,9 @@
+[Unit]
+Description=Sodo Gebeya backup watchdog (alerts if a backup failed or is older than 26 h)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/blink/billpay
+Environment=BACKUP_CONFIG=/home/blink/.config/sodo-backup/backup.env
+ExecStart=/home/blink/billpay/ops/backup/check-backups.sh
+User=blink
