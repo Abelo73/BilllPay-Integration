@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
+import { CategoryStories, CategoryStoriesSkeleton } from '@/components/category-stories'
 import { HeartButton } from '@/components/heart-button'
 import { PricePer } from '@/components/price-per'
 import { HomeBanners, TopListings } from '@/components/home-promos'
@@ -36,7 +37,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { api, type Product } from '@/lib/api'
-import { categoryLook, type MainCategory, useCategoryTree } from '@/lib/category-tree'
+import { categoryLook, useCategoryTree } from '@/lib/category-tree'
 import { useFeatures } from '@/lib/features'
 import { formatETB } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -266,42 +267,6 @@ function RecentSearches() {
 
 // ------------------------------------------------------------------ popular categories
 
-/** Chosen photos for main categories whose newest listing may not show them well (e.g. a black phone screen). */
-const CATEGORY_PHOTOS: Record<string, string> = {
-  electronics: '/demo/demo-surface-laptop-5.jpg',
-}
-
-/** A real photo for a category: a chosen one, else the newest listing in it that has one. */
-function useCategoryPhoto(slug: string) {
-  const { data } = useQuery({
-    queryKey: ['category-photo', slug],
-    queryFn: () => api.products({ category: slug, size: 6 }),
-    staleTime: 10 * 60_000,
-  })
-  return CATEGORY_PHOTOS[slug] ?? data?.content.find((p) => p.imageUrl)?.imageUrl ?? null
-}
-
-function CategoryTile({ to, name, photo, icon: Icon, tint }: { to: string; name: string; photo: string | null; icon: LucideIcon; tint: string }) {
-  return (
-    <Link to={to} className="group block overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10">
-      <span className={cn('relative block aspect-[4/3] overflow-hidden bg-gradient-to-br', tint)}>
-        {photo ? (
-          <img src={photo} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
-        ) : (
-          <span className="grid size-full place-items-center"><Icon className="size-10" strokeWidth={1.6} /></span>
-        )}
-      </span>
-      <span className="block truncate px-2 py-2.5 text-center text-sm font-bold sm:text-[15px]">{name}</span>
-    </Link>
-  )
-}
-
-function MainCategoryTile({ main }: { main: MainCategory }) {
-  const t = useT()
-  const look = categoryLook(main.slug)
-  return <CategoryTile to={`/shop?category=${main.slug}`} name={t(main.name)} photo={useCategoryPhoto(main.slug)} {...look} />
-}
-
 /** Six tiles: the visitor's own top categories first (then the ones with most listings), then Services and Jobs. */
 function PopularCategories({ jobsOn }: { jobsOn: boolean }) {
   const t = useT()
@@ -324,16 +289,17 @@ function PopularCategories({ jobsOn }: { jobsOn: boolean }) {
   return (
     <section className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
       <SectionTitle title={t('Popular Categories')} to="/categories" link={t('Browse all')} />
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-6">
-        {isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[4/3.9] rounded-2xl" style={{ animationDelay: `${120 + i * 60}ms` }} />)}
-        {mains.map((m) => <MainCategoryTile key={m.id} main={m} />)}
-        {!isLoading && (
-          <>
-            <CategoryTile to="/services" name={t('Services')} photo="/demo/demo-cordless-drill-18-v.jpg" icon={Wrench} tint="from-amber-500/15 to-amber-500/5 text-amber-700" />
-            {jobsOn && <CategoryTile to="/work" name={t('Jobs')} photo={null} icon={BriefcaseBusiness} tint="from-amber-500/25 to-amber-200/40 text-amber-800" />}
-          </>
-        )}
-      </div>
+      {isLoading ? (
+        <CategoryStoriesSkeleton />
+      ) : (
+        <CategoryStories
+          items={[
+            ...mains.map((m) => ({ key: m.slug, to: `/shop?category=${m.slug}`, name: t(m.name), icon: categoryLook(m.slug).icon })),
+            { key: 'services', to: '/services', name: t('Services'), icon: Wrench },
+            ...(jobsOn ? [{ key: 'jobs', to: '/work', name: t('Jobs'), icon: BriefcaseBusiness }] : []),
+          ]}
+        />
+      )}
     </section>
   )
 }
