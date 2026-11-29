@@ -70,7 +70,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span className="text-base font-extrabold tabular-nums">{product.askPrice ? t('Ask for price') : <>{formatETB(product.price)}<PricePer per={product.pricePer} /></>}</span>
-          <HeartButton productId={product.id} product={product} className="ml-auto size-9" />
+          <HeartButton productId={product.id} product={product} className="ml-auto size-11" />
           {payments && <Button
             size="icon"
             variant={soldOut ? 'outline' : 'default'}
