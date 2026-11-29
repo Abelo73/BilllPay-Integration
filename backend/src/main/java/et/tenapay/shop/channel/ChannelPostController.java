@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -43,6 +45,30 @@ public class ChannelPostController {
 
 	static final int MAX_IMAGES = 10;
 
+	/** The fixed categories a post can belong to: key, English label, Amharic label. Keys are stored and used in URLs. */
+	public record Category(String key, String en, String am) {
+	}
+
+	public static final List<Category> CATEGORIES = List.of(
+			new Category("shoes", "Shoes", "ጫማ"),
+			new Category("clothing", "Clothing", "ልብስ"),
+			new Category("phones", "Phones", "ስልኮች"),
+			new Category("home", "Home", "ቤት እቃ"),
+			new Category("beauty", "Beauty", "ውበት"),
+			new Category("other", "Other", "ሌሎች"));
+
+	/** A category key the posts page knows, or null when blank. Anything else is refused. */
+	static String categoryOrNull(String key) {
+		if (key == null || key.isBlank()) {
+			return null;
+		}
+		String k = key.trim().toLowerCase(java.util.Locale.ROOT);
+		if (CATEGORIES.stream().noneMatch(c -> c.key().equals(k))) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_CATEGORY", "Choose a category from the list.");
+		}
+		return k;
+	}
+
 	private final JdbcTemplate jdbc;
 	private final MediaStorage storage;
 	private final ImageProcessor images;
@@ -51,11 +77,18 @@ public class ChannelPostController {
 	public record PostForm(@NotBlank @Size(max = 200) String title, @Size(max = 4000) String body,
 			@DecimalMin("0") BigDecimal price, @Size(max = 200) String sizes, @Size(max = 200) String phones,
 			@Size(max = 100) String handle, @Size(max = 300) String link, @Size(max = 200) String footer,
-			@Size(max = 300) String tags) {
+			@Size(max = 300) String tags, @Size(max = 20) String category) {
 	}
 
 	public record PostView(long id, String title, String body, BigDecimal price, String sizes, String phones,
-			String handle, String link, String footer, String tags, Instant createdAt, List<PostImage> images) {
+			String handle, String link, String footer, String tags, String category, Instant createdAt,
+			List<PostImage> images) {
+	}
+
+	public record CategoryCount(String key, String en, String am, long count) {
+	}
+
+	public record CategoryForm(@Size(max = 20) String category) {
 	}
 
 	public record PostImage(long id, String url) {
@@ -65,15 +98,38 @@ public class ChannelPostController {
 
 	/** Newest first. {@code before}: the id of the last post the page showed (for "more"). */
 	@GetMapping("/api/posts")
-	public List<PostView> list(@RequestParam(required = false) Long before, @RequestParam(defaultValue = "10") int size) {
+	public List<PostView> list(@RequestParam(required = false) Long before, @RequestParam(defaultValue = "10") int size,
+			@RequestParam(required = false) String category) {
 		int limit = Math.max(1, Math.min(size, 30));
-		String sql = "select id from channel_posts " + (before == null ? "" : "where id < ? ") + "order by id desc limit ?";
-		List<Long> ids = before == null ? jdbc.queryForList(sql, Long.class, limit) : jdbc.queryForList(sql, Long.class, before, limit);
+		String cat = categoryOrNull(category);
+		List<Object> args = new ArrayList<>();
+		List<String> where = new ArrayList<>();
+		if (before != null) {
+			where.add("id < ?");
+			args.add(before);
+		}
+		if (cat != null) {
+			where.add("category = ?");
+			args.add(cat);
+		}
+		args.add(limit);
+		String sql = "select id from channel_posts " + (where.isEmpty() ? "" : "where " + String.join(" and ", where))
+				+ " order by id desc limit ?";
+		List<Long> ids = jdbc.queryForList(sql, Long.class, args.toArray());
 		List<PostView> out = new ArrayList<>();
 		for (Long id : ids) {
 			out.add(load(id));
 		}
 		return out;
+	}
+
+	/** The categories a post can have, with how many posts each has (only categories with posts are counted). */
+	@GetMapping("/api/posts/categories")
+	public List<CategoryCount> categories() {
+		Map<String, Long> counts = new java.util.HashMap<>();
+		jdbc.query("select category, count(*) as n from channel_posts where category is not null group by category",
+				rs -> { counts.put(rs.getString("category"), rs.getLong("n")); });
+		return CATEGORIES.stream().map(c -> new CategoryCount(c.key(), c.en(), c.am(), counts.getOrDefault(c.key(), 0L))).toList();
 	}
 
 	@GetMapping("/api/posts/{id}")
@@ -87,10 +143,19 @@ public class ChannelPostController {
 	@Transactional
 	public PostView create(@Valid @RequestBody PostForm f) {
 		Long id = jdbc.queryForObject(
-				"insert into channel_posts (title, body, price, sizes, phones, handle, link, footer, tags) "
-						+ "values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning id",
+				"insert into channel_posts (title, body, price, sizes, phones, handle, link, footer, tags, category) "
+						+ "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id",
 				Long.class, f.title().trim(), blank(f.body()), f.price(), blank(f.sizes()), blank(f.phones()),
-				blank(f.handle()), blank(f.link()), blank(f.footer()), blank(f.tags()));
+				blank(f.handle()), blank(f.link()), blank(f.footer()), blank(f.tags()), categoryOrNull(f.category()));
+		return load(id);
+	}
+
+	/** Sets or clears a post's category (null or blank clears it). */
+	@PutMapping(path = "/api/admin/posts/{id}/category", consumes = MediaType.APPLICATION_JSON_VALUE)
+	@Transactional
+	public PostView setCategory(@PathVariable long id, @RequestBody CategoryForm f) {
+		exists(id);
+		jdbc.update("update channel_posts set category = ? where id = ?", categoryOrNull(f.category()), id);
 		return load(id);
 	}
 
@@ -146,10 +211,11 @@ public class ChannelPostController {
 	private PostView load(long id) {
 		try {
 			return jdbc.queryForObject(
-					"select id, title, body, price, sizes, phones, handle, link, footer, tags, created_at from channel_posts where id = ?",
+					"select id, title, body, price, sizes, phones, handle, link, footer, tags, category, created_at from channel_posts where id = ?",
 					(rs, n) -> new PostView(rs.getLong("id"), rs.getString("title"), rs.getString("body"), rs.getBigDecimal("price"),
 							rs.getString("sizes"), rs.getString("phones"), rs.getString("handle"), rs.getString("link"),
-							rs.getString("footer"), rs.getString("tags"), rs.getTimestamp("created_at").toInstant(), images(id)),
+							rs.getString("footer"), rs.getString("tags"), rs.getString("category"),
+							rs.getTimestamp("created_at").toInstant(), images(id)),
 					id);
 		} catch (EmptyResultDataAccessException e) {
 			throw ApiException.notFound("Post");
