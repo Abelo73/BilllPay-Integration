@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 
+import { CallProvider } from '@/components/call-provider'
 import { SiteLayout } from '@/components/site-layout'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MessageAlerts } from '@/components/message-alerts'
@@ -69,7 +70,11 @@ const router = createBrowserRouter([
     ),
   },
   {
-    element: <SiteLayout />,
+    element: (
+      <CallProvider>
+        <SiteLayout />
+      </CallProvider>
+    ),
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/shop', element: <ShopPage /> },
